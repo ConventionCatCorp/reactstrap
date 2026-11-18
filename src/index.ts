@@ -239,6 +239,32 @@ export {
   type PlaceholderButtonProps,
 } from './PlaceholderButton';
 export {
+  default as Avatar,
+  type AvatarProps,
+  type AvatarSize,
+  type AvatarStatus,
+} from './Avatar';
+export { default as AvatarStack, type AvatarStackProps } from './AvatarStack';
+export { default as Chip, type ChipProps } from './Chip';
+export {
+  default as PasswordStrength,
+  scorePassword,
+  usePasswordStrength,
+  type PasswordStrengthProps,
+  type PasswordStrengthLevel,
+  type PasswordStrengthWeights,
+  type PasswordScoreOptions,
+  type PasswordStrengthOptions,
+  type PasswordStrengthResult,
+} from './PasswordStrength';
+export { default as Prose, type ProseProps } from './Prose';
+export {
+  default as Stepper,
+  type StepperProps,
+  type StepperBreakpoint,
+} from './Stepper';
+export { default as StepperItem, type StepperItemProps } from './StepperItem';
+export {
   MenuContext,
   type MenuAutoClose,
   type MenuContextValue,
