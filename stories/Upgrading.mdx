@@ -2,33 +2,33 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta title="Home/Upgrading" />
 
-# Upgrading to Reactstrap 9
+# Upgrading to reactstrap 12 (Bootstrap 6)
 
-Reactstrap 9+ now requires on [Bootstrap 5.1+](https://getbootstrap.com/docs/5.3/getting-started/introduction/).
-Do not upgrade to Reactstrap v9 if you are using Bootstrap version 4.
+reactstrap 12 renders [Bootstrap 6](https://getbootstrap.com/docs/6.0/getting-started/introduction/) markup
+(currently `6.0.0-alpha.1`). Do not upgrade while your app still loads Bootstrap 5 CSS.
 
-Please see the Bootstrap [Migration Guide](https://getbootstrap.com/docs/5.3/migration/#components) for more details.
+The full list of changes is in
+[v12-migration.md](https://github.com/ConventionCatCorp/reactstrap/blob/master/v12-migration.md); Bootstrap's own
+[migration guide](https://getbootstrap.com/docs/6.0/guides/migration/) covers utilities and Sass.
+
+### Renamed components
+
+- `Modal*` → `Dialog`, `DialogHeader`, `DialogBody`, `DialogFooter` (native `<dialog>`, rendered in place).
+- `Offcanvas*` → `Drawer`, `DrawerHeader`, `DrawerBody`, `DrawerFooter`.
+- `Dropdown*` → `Menu`, `MenuToggle`, `MenuList`, `MenuItem`; `ButtonDropdown` → `ButtonMenu`;
+  `UncontrolledDropdown` → `UncontrolledMenu`.
 
 ### Removed components
 
-- InputGroupAddon -
-  This in no longer needed in Bootstrap 5, you can now add Buttons, Inputs directly to InputGroups in the order you wish.
-- InputGroupButtonDropdown -
-  This can now be replaced with a regular Dropdown component.
-- CustomInput -
-  These are no longer needed in Bootstrap 5, since all form inputs will be styled by Bootstrap instead of browser default.
-  The existing Input component now supports file, select, switch, and range types.
-- Jumbotron -
-  Jumbotrons have been removed from Bootstrap 5, can be replaced with `<div class="rounded px-3 px-sm-4 py-3 py-sm-5">`.
-  Jumbotron fluid can be replaced with `<div class="bg-light mb-4 py-3 py-sm-5">`
+- `CardLink` and `CarouselCaption`: Bootstrap 6 has no equivalent markup.
+- `InputGroup type="dropdown"`: put a `Menu` inside the `InputGroup`.
 
-### Components with breaking changes:
+### Common prop changes
 
-- Tooltip/Popover/DropdownMenu -
-  Since v11, positioning uses [Floating UI](https://floating-ui.com/): `modifiers` is replaced by `middleware`
-  and `offset` takes Floating UI [`OffsetOptions`](https://floating-ui.com/docs/offset).
-- ModalHeader/ToastHeader -
-  Bootstrap 5 no longer supports custom close icons, so this feature was removed from ModalHeader and ToastHeader.
-- Dropdown/DropdownMenu -
-  The `left` and `right` properties are deprecated, but still supported for backwards compatibility.
-  Now replaced with `start` and `end` in Bootstrap 5.
+- Colors are `.theme-*` classes. `light`/`dark` are gone: use `accent`, `inverse` or `data-bs-theme="dark"`.
+- `Button outline` → `variant="outline"`; `color="link"` → `variant="link"`.
+- Breakpoint `xxl` → `2xl` (the `xxl` prop on `Col`/`Row` stays and emits `2xl:` classes).
+- `Navbar light`/`dark` are removed; collapse the nav into a `Drawer` instead of `Collapse navbar`.
+- `FormGroup check`/`floating` → `FormField` / `FormFloating`; `Input addon` is removed.
+- `Carousel ride` → `autoplay` (off by default).
+- `Tooltip autohide` now defaults to `false`.

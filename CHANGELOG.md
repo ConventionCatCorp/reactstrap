@@ -1,3 +1,21 @@
+# 12.0.0 (unreleased)
+
+Bootstrap 6 (`6.0.0-alpha.1`). Breaking for every app: the components render Bootstrap 6 markup, so they need
+Bootstrap 6 CSS. Full list and code changes in [v12-migration.md](v12-migration.md).
+
+- Colors are `.theme-*` classes (`ThemeColor` gains `accent`/`inverse`, loses `light`/`dark`); responsive classes
+  use the prefix syntax (`md:col-6`), and `xxl` is `2xl`.
+- Renamed, no aliases: `Modal*` → `Dialog*` and `Offcanvas*` → `Drawer*` (native `<dialog>`, rendered in place),
+  `Dropdown*` → `Menu*` (no wrapper element).
+- Accordion uses `<details>`/`<summary>`; Carousel uses CSS scroll-snap with opt-in `autoplay`; Alert, Toast,
+  Collapse, tooltips and popovers animate in CSS.
+- Button `outline` → `variant`; Navbar `light`/`dark` removed; `FormGroup` split into `FormField`, `FormFloating`
+  and v6's `.form-group`; Tooltip `autohide` defaults to `false`.
+- Removed: `CardLink`, `CarouselCaption`, `InputGroup type="dropdown"`, scrollbar helpers in `Util`.
+- New: `Range`, `ButtonCheck`, `FormField`, `FormFloating`, `FormAdorn`, `Avatar`, `Chip`, `ChipInput`, `Stepper`,
+  `Prose`, `PasswordStrength`, `OtpInput`, `Submenu`, and `Datepicker` (separate
+  `@conventioncatcorp/reactstrap/datepicker` entry, optional peer `vanilla-calendar-pro`).
+
 # 11.1.0 (2026-11-17)
 
 Props that map to a fixed set of Bootstrap classes are typed as string unions instead of `string`. Runtime output is

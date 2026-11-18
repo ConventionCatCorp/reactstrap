@@ -4,7 +4,7 @@
 
 # @conventioncatcorp/reactstrap
 
-Stateless React components for Bootstrap 5. A maintained fork of [reactstrap](https://github.com/reactstrap/reactstrap) (v9), published to GitHub Packages.
+Stateless React components for Bootstrap 6. A maintained fork of [reactstrap](https://github.com/reactstrap/reactstrap) (v9), published to GitHub Packages.
 
 ```ini
 # .npmrc
@@ -13,12 +13,12 @@ Stateless React components for Bootstrap 5. A maintained fork of [reactstrap](ht
 
 ## Getting Started
 
-reactstrap 10 targets **React 19+** and **Bootstrap 5** and ships as ESM with bundled TypeScript types.
+reactstrap 12 targets **React 19+** and **Bootstrap 6** (currently `6.0.0-alpha.1`) and ships as ESM with bundled TypeScript types.
 
 ```sh
 npm create vite@latest my-app -- --template react-ts
 cd my-app
-npm i @conventioncatcorp/reactstrap bootstrap
+npm i @conventioncatcorp/reactstrap bootstrap@6.0.0-alpha.1
 ```
 
 Import Bootstrap CSS once (e.g. `src/main.tsx`):
@@ -33,7 +33,8 @@ Then use components:
 import { Button } from '@conventioncatcorp/reactstrap';
 ```
 
-Upgrading from 9.x? See [v10-migration.md](v10-migration.md).
+Upgrading from 11.x (Bootstrap 5)? See [v12-migration.md](v12-migration.md). From 9.x, start with
+[v10-migration.md](v10-migration.md).
 
 ### Dependencies
 
@@ -43,11 +44,16 @@ These libraries are not bundled with Reactstrap and required at runtime:
 
 - [**react**](https://www.npmjs.com/package/react) `>=19`
 - [**react-dom**](https://www.npmjs.com/package/react-dom) `>=19`
-- [**bootstrap**](https://getbootstrap.com/docs/5.3/) 5.x CSS (not a package dependency; you load it)
+- [**bootstrap**](https://getbootstrap.com/docs/6.0/) 6.x CSS (not a package dependency; you load it)
+
+##### Optional Peer Dependencies
+
+- [**vanilla-calendar-pro**](https://www.npmjs.com/package/vanilla-calendar-pro) `^3.4.0`, only for `Datepicker`, which is
+  imported from its own entry point: `import { Datepicker } from '@conventioncatcorp/reactstrap/datepicker'`.
 
 ## About the Project
 
-This library contains React Bootstrap components that favor composition and control. The library does not depend on jQuery or Bootstrap javascript. However, [Floating UI](https://floating-ui.com/) (`@floating-ui/react-dom`) is relied upon for advanced positioning of content like Tooltips, Popovers, and auto-flipping Dropdowns.
+This library contains React Bootstrap components that favor composition and control. The library does not depend on jQuery or Bootstrap javascript. However, [Floating UI](https://floating-ui.com/) (`@floating-ui/react-dom`) is relied upon for advanced positioning of content like Tooltips, Popovers, and auto-flipping Menus.
 
 There are a few core concepts to understand in order to make the most out of this library.
 

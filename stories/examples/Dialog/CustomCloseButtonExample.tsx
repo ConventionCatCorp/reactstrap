@@ -13,7 +13,7 @@ function Example({ className }: { className?: string }) {
 
   const closeBtn = (
     <button
-      className="btn btn-sm btn-outline-secondary"
+      className="btn btn-sm btn-outline theme-secondary"
       onClick={toggle}
       type="button"
     >
