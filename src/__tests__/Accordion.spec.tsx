@@ -123,15 +123,16 @@ describe('Accordion', () => {
     expect(screen.getByTestId('item-3')).not.toHaveAttribute('open');
   });
 
-  it('reverts a native toggle that bypassed the header', () => {
+  it('forwards a native toggle that bypassed the header to `toggle`', () => {
+    const toggle = vi.fn();
     render(
-      <Accordion open="1" toggle={() => {}}>
+      <Accordion open="1" toggle={toggle}>
         {items}
       </Accordion>,
     );
     const item = screen.getByTestId('item-1') as HTMLDetailsElement;
     item.open = false;
     fireEvent(item, new Event('toggle'));
-    expect(item.open).toBe(true);
+    expect(toggle).toHaveBeenCalledExactlyOnceWith('1');
   });
 });

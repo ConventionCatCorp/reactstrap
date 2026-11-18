@@ -11,9 +11,9 @@ import {
   composeDialogHandlers,
   renderDialog,
   useDialogBase,
-  useMergedRef,
   type DialogToggle,
 } from './useDialogBase';
+import { useMergedRef } from './hooks';
 
 export interface DialogProps extends Omit<
   ComponentPropsWithRef<'dialog'>,

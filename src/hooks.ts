@@ -1,5 +1,7 @@
 import {
   useCallback,
+  type Ref,
+  type RefCallback,
   useLayoutEffect,
   useRef,
   useState,
@@ -95,4 +97,33 @@ export function useControllableState<T>(
     [controlled, onChange],
   );
   return [current, set];
+}
+
+function attachRef<T>(ref: Ref<T> | undefined, node: T): () => void {
+  if (typeof ref === 'function') {
+    const cleanup = ref(node);
+    return typeof cleanup === 'function' ? cleanup : () => ref(null);
+  }
+  if (!ref) return () => {};
+  ref.current = node;
+  return () => {
+    ref.current = null;
+  };
+}
+
+/** One callback ref that sets every given ref. */
+export function useMergedRef<T>(
+  ...refs: (Ref<T> | undefined)[]
+): RefCallback<T> {
+  const latestRefs = useRef(refs);
+  useLayoutEffect(() => {
+    latestRefs.current = refs;
+  });
+  return useCallback((node: T | null) => {
+    if (node === null) return undefined;
+    const cleanups = latestRefs.current.map((r) => attachRef(r, node));
+    return () => {
+      for (const c of cleanups) c();
+    };
+  }, []);
 }

@@ -17,9 +17,9 @@ import {
   renderDialog,
   useCloseWhenStatic,
   useDialogBase,
-  useMergedRef,
   type DialogToggle,
 } from './useDialogBase';
+import { useMergedRef } from './hooks';
 import { NavbarContext } from './NavbarContext';
 
 /** Edge a drawer slides in from, or `'fullscreen'`. */

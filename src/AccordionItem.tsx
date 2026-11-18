@@ -1,12 +1,15 @@
 import {
   useContext,
+  useLayoutEffect,
   useMemo,
+  useRef,
   type DetailsHTMLAttributes,
   type Ref,
   type ToggleEvent,
 } from 'react';
 import classNames from 'classnames';
 import { mapToCssModules, type CSSModule } from './utils';
+import { useMergedRef } from './hooks';
 import { AccordionContext } from './AccordionContext';
 import { AccordionItemContext } from './AccordionItemContext';
 
@@ -34,7 +37,7 @@ function AccordionItem({
   onToggle,
   ...attributes
 }: AccordionItemProps) {
-  const { open } = useContext(AccordionContext);
+  const { open, toggle } = useContext(AccordionContext);
   const isOpen = Array.isArray(open)
     ? open.includes(targetId)
     : open === targetId;
@@ -46,11 +49,21 @@ function AccordionItem({
 
   const itemContext = useMemo(() => ({ targetId, isOpen }), [targetId, isOpen]);
 
-  // The header cancels the native toggle and asks the parent instead; anything else that flips
-  // `open` behind React's back (scripts, devtools) is reverted to the controlled state.
+  const nodeRef = useRef<HTMLDetailsElement>(null);
+  const setRef = useMergedRef(nodeRef, innerRef ?? ref);
+
+  // React only writes `open` when `isOpen` changes, so re-assert it after every render: if the
+  // parent ignored a native toggle request (below), the element snaps back on its next render.
+  useLayoutEffect(() => {
+    const el = nodeRef.current;
+    if (el && el.open !== isOpen) el.open = isOpen;
+  });
+
+  // The header cancels the native toggle and asks the parent instead. Anything else that flips
+  // `open` natively (find-in-page, `#hash` navigation, scripts) is forwarded to the parent as a
+  // toggle request, so controlled state follows the browser rather than undoing it.
   const handleToggle = (e: ToggleEvent<HTMLDetailsElement>) => {
-    const el = e.currentTarget;
-    if (el.open !== isOpen) el.open = isOpen;
+    if (e.currentTarget.open !== isOpen) toggle?.(targetId);
     onToggle?.(e);
   };
 
@@ -61,7 +74,7 @@ function AccordionItem({
         className={classes}
         open={isOpen}
         onToggle={handleToggle}
-        ref={innerRef ?? ref}
+        ref={setRef}
       />
     </AccordionItemContext.Provider>
   );

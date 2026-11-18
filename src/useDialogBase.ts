@@ -9,8 +9,6 @@ import {
   type MouseEventHandler,
   type ReactElement,
   type ReactNode,
-  type Ref,
-  type RefCallback,
   type RefObject,
   type SyntheticEvent,
 } from 'react';
@@ -243,34 +241,6 @@ export function useDialogBase(options: DialogBaseOptions): DialogBase {
 }
 
 /** Set `ref` to `node`; returns how to unset it. */
-function attachRef<T>(ref: Ref<T> | undefined, node: T): () => void {
-  if (typeof ref === 'function') {
-    const cleanup = ref(node);
-    return typeof cleanup === 'function' ? cleanup : () => ref(null);
-  }
-  if (!ref) return () => {};
-  ref.current = node;
-  return () => {
-    ref.current = null;
-  };
-}
-
-/** One callback ref that sets every given ref. */
-export function useMergedRef<T>(
-  ...refs: (Ref<T> | undefined)[]
-): RefCallback<T> {
-  const latestRefs = useRef(refs);
-  useLayoutEffect(() => {
-    latestRefs.current = refs;
-  });
-  return useCallback((node: T | null) => {
-    if (node === null) return undefined;
-    const cleanups = latestRefs.current.map((r) => attachRef(r, node));
-    return () => {
-      for (const c of cleanups) c();
-    };
-  }, []);
-}
 
 /** Close an open drawer that stops being `position: fixed` (an expanding navbar shows it inline). */
 export function useCloseWhenStatic(
