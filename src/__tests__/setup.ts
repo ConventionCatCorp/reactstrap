@@ -39,4 +39,28 @@ vi.mock('@floating-ui/dom', async (importOriginal) => {
   return { ...mod, computePosition };
 });
 
+// jsdom has `HTMLDialogElement` but none of its methods. Minimal stand-ins: `showModal` marks the
+// dialog (`data-test-modal`) so specs can tell modal from non-modal; `close` fires `close`.
+const dialogProto = HTMLDialogElement.prototype;
+dialogProto.show ??= function show(this: HTMLDialogElement) {
+  this.setAttribute('open', '');
+};
+dialogProto.showModal ??= function showModal(this: HTMLDialogElement) {
+  this.setAttribute('open', '');
+  this.dataset.testModal = '';
+};
+dialogProto.close ??= function close(this: HTMLDialogElement) {
+  if (!this.open) return;
+  this.removeAttribute('open');
+  delete this.dataset.testModal;
+  this.dispatchEvent(new Event('close'));
+};
+
+// jsdom has no ResizeObserver; components fall back gracefully, specs can override.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+
 afterEach(() => cleanup());

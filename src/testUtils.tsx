@@ -67,3 +67,12 @@ export function middleware(name: string) {
   const m = lastFloating().middleware?.find((x) => x && x.name === name);
   return m ? { options: (m.options as [unknown])[0] } : undefined;
 }
+
+/**
+ * Escape on an open `<dialog>`: jsdom never turns Escape into `cancel`, so dispatch it and close
+ * unless a handler prevented it (the browser's behavior).
+ */
+export function pressEscape(dialog: HTMLDialogElement) {
+  const cancel = new Event('cancel', { cancelable: true });
+  if (dialog.dispatchEvent(cancel)) dialog.close();
+}

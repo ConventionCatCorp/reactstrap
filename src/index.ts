@@ -218,7 +218,10 @@ export type {
   TransitionTimeout,
 } from './Transition';
 export type {
+  BadgeVariant,
   Breakpoint,
+  ButtonSize,
+  ButtonVariant,
   CSSModule,
   InnerRef,
   Size,

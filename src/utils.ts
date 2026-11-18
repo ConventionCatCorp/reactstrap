@@ -16,26 +16,38 @@ export type Target =
   string | Element | RefObject<Element | null> | (() => Element | null);
 
 /**
- * Bootstrap theme color. Open-ended (`string & {}`) so colors added to `$theme-colors` still
- * type-check while the defaults autocomplete.
+ * Bootstrap theme color (`.theme-*`). Open-ended (`string & {}`) so colors added to `$theme-colors`
+ * still type-check while the defaults autocomplete.
  */
 export type ThemeColor =
   | 'primary'
+  | 'accent'
   | 'secondary'
   | 'success'
   | 'danger'
   | 'warning'
   | 'info'
-  | 'light'
-  | 'dark'
+  | 'inverse'
   | (string & {});
 
-/** Grid breakpoint. Open-ended so custom `$grid-breakpoints` (and `widths`) still type-check. */
+/**
+ * Breakpoint. Open-ended so custom `$breakpoints` (and `widths`) still type-check. `xxl` is accepted
+ * as an alias of `2xl`, since JSX props can't start with a digit (`<Col xxl={3}>`).
+ */
 export type Breakpoint =
-  'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | (string & {});
+  'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | (string & {});
 
-/** Component size modifier shared by buttons, input groups, pagination and form labels. */
+/** Component size modifier shared by input groups, pagination and form controls. */
 export type Size = 'sm' | 'lg';
+
+/** Button size (`.btn-xs`, `.btn-sm`, `.btn-lg`). */
+export type ButtonSize = 'xs' | 'sm' | 'lg';
+
+/** Button style; composed with a `.theme-*` color (`btn-solid theme-primary`). */
+export type ButtonVariant = 'solid' | 'outline' | 'subtle' | 'text' | 'link';
+
+/** Badge style; `solid` is the default and adds no class. */
+export type BadgeVariant = 'solid' | 'subtle' | 'outline';
 
 /** Event that opens a tooltip/popover. */
 export type TriggerEvent = 'click' | 'hover' | 'focus' | 'legacy' | 'manual';
@@ -120,6 +132,87 @@ export function conditionallyUpdateScrollbar(): void {
   if (isBodyOverflowing()) {
     setScrollbarWidth(bodyPadding + scrollbarWidth);
   }
+}
+
+/** v6 breakpoint name for a JSX prop name: `xxl` → `2xl`. */
+export function breakpointName(breakpoint: string): string {
+  return breakpoint === 'xxl' ? '2xl' : breakpoint;
+}
+
+/**
+ * Responsive class in Bootstrap 6 prefix syntax: `cls` for `xs`/`true`, else `${bp}:${cls}`
+ * (`md:col-6`, `2xl:container`).
+ */
+export function responsiveClass(breakpoint: Breakpoint | true, cls: string) {
+  if (breakpoint === true || breakpoint === 'xs') return cls;
+  return `${breakpointName(breakpoint)}:${cls}`;
+}
+
+/** "Below breakpoint" variant: `${bp}-down:${cls}` (`sm-down:dialog-fullscreen`). */
+export function responsiveDownClass(breakpoint: Breakpoint, cls: string) {
+  return `${breakpointName(breakpoint)}-down:${cls}`;
+}
+
+/** `.theme-*` class for a color; nothing for `null`/`undefined` (the neutral v6 look). */
+export function themeClass(color: ThemeColor | null | undefined) {
+  return color ? `theme-${color}` : undefined;
+}
+
+/** First computed transition duration + delay of `el`, in ms (what Bootstrap's JS waits for). */
+export function getTransitionDuration(el: Element): number {
+  const { transitionDuration, transitionDelay } = window.getComputedStyle(el);
+  const duration = Number.parseFloat(transitionDuration.split(',')[0] ?? '');
+  const delay = Number.parseFloat(transitionDelay.split(',')[0] ?? '');
+  if (!duration) return 0;
+  return (duration + (delay || 0)) * 1000;
+}
+
+/**
+ * Calls `cb` once `el`'s CSS transition ends, mirroring Bootstrap 6's `executeAfterTransition`:
+ * immediately for a zero duration (`-instant` classes, reduced motion, jsdom), else on
+ * `transitionend` with a timeout fallback. Returns a cancel function.
+ */
+export function afterTransition(
+  el: Element | null | undefined,
+  cb: () => void,
+): () => void {
+  const duration = el ? getTransitionDuration(el) : 0;
+  if (!el || !duration) {
+    cb();
+    return () => {};
+  }
+  let done = false;
+  const onEnd = (event: Event) => {
+    if (event.target === el) finish();
+  };
+  const cancel = () => {
+    done = true;
+    el.removeEventListener('transitionend', onEnd);
+    clearTimeout(timer);
+  };
+  const finish = () => {
+    if (done) return;
+    cancel();
+    cb();
+  };
+  el.addEventListener('transitionend', onEnd);
+  const timer = setTimeout(finish, duration + 5);
+  return cancel;
+}
+
+/**
+ * Container for floating content: an open modal `<dialog>` is in the top layer, so content
+ * portaled to `body` would render behind it. Use the dialog instead (as Bootstrap 6's tooltip does).
+ */
+export function resolveContainer(
+  container: Element,
+  reference: Element | null | undefined,
+): Element {
+  if (container === document.body) {
+    const dialog = reference?.closest('dialog[open]');
+    if (dialog) return dialog;
+  }
+  return container;
 }
 
 let globalCssModule: CSSModule | undefined;
