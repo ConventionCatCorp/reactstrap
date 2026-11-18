@@ -14,7 +14,11 @@ export default {
     config.build = { ...config.build, chunkSizeWarningLimit: 1500 };
     config.resolve = {
       ...config.resolve,
+      // Most specific first: a string alias also matches `<key>/…` subpaths.
       alias: {
+        '@conventioncatcorp/reactstrap/datepicker': fileURLToPath(
+          new URL('../src/datepicker.ts', import.meta.url),
+        ),
         '@conventioncatcorp/reactstrap': fileURLToPath(
           new URL('../src/index.ts', import.meta.url),
         ),

@@ -8,7 +8,10 @@ const external = [
 
 export default defineConfig({
   build: {
-    lib: { entry: 'src/index.ts', formats: ['es'] },
+    lib: {
+      entry: { index: 'src/index.ts', datepicker: 'src/datepicker.ts' },
+      formats: ['es'],
+    },
     sourcemap: true,
     minify: false,
     rolldownOptions: {
