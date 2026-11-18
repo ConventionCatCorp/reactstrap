@@ -1,10 +1,12 @@
 import {
   Button,
   ButtonGroup,
-  UncontrolledDropdown,
-  DropdownToggle,
-  DropdownMenu,
-  DropdownItem,
+  UncontrolledButtonMenu,
+  MenuToggle,
+  MenuList,
+  MenuItem,
+  MenuHeader,
+  MenuDivider,
 } from '@conventioncatcorp/reactstrap';
 
 function Example() {
@@ -12,18 +14,16 @@ function Example() {
     <ButtonGroup className="my-2">
       <Button color="secondary">Left</Button>
       <Button color="secondary">Middle</Button>
-      <ButtonGroup>
-        <UncontrolledDropdown>
-          <DropdownToggle caret>Dropdown</DropdownToggle>
-          <DropdownMenu>
-            <DropdownItem header>Header</DropdownItem>
-            <DropdownItem disabled>Action</DropdownItem>
-            <DropdownItem>Another Action</DropdownItem>
-            <DropdownItem divider />
-            <DropdownItem>Another Action</DropdownItem>
-          </DropdownMenu>
-        </UncontrolledDropdown>
-      </ButtonGroup>
+      <UncontrolledButtonMenu>
+        <MenuToggle>Menu</MenuToggle>
+        <MenuList>
+          <MenuHeader>Header</MenuHeader>
+          <MenuItem disabled>Action</MenuItem>
+          <MenuItem>Another Action</MenuItem>
+          <MenuDivider />
+          <MenuItem>Another Action</MenuItem>
+        </MenuList>
+      </UncontrolledButtonMenu>
     </ButtonGroup>
   );
 }
@@ -34,7 +34,7 @@ Example.parameters = {
   docs: {
     description: {
       story:
-        'Place a `ButtonGroup` within another `ButtonGroup` when you want dropdown menus mixed with a series of buttons.',
+        'Place a `ButtonGroup` within another `ButtonGroup` when you want menus mixed with a series of buttons.',
     },
   },
 };

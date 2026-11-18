@@ -3,17 +3,19 @@ import {
   InputGroup,
   Input,
   Button,
-  ButtonDropdown,
-  DropdownToggle,
-  DropdownMenu,
-  DropdownItem,
+  Menu,
+  MenuToggle,
+  MenuList,
+  MenuItem,
+  MenuHeader,
+  MenuDivider,
 } from '@conventioncatcorp/reactstrap';
 
 function Example() {
-  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [splitButtonOpen, setSplitButtonOpen] = useState(false);
 
-  const toggleDropDown = () => setDropdownOpen(!dropdownOpen);
+  const toggleMenu = () => setMenuOpen(!menuOpen);
 
   const toggleSplit = () => setSplitButtonOpen(!splitButtonOpen);
 
@@ -26,30 +28,30 @@ function Example() {
       <br />
       <InputGroup>
         <Input />
-        <ButtonDropdown isOpen={dropdownOpen} toggle={toggleDropDown}>
-          <DropdownToggle caret>Button Dropdown</DropdownToggle>
-          <DropdownMenu>
-            <DropdownItem header>Header</DropdownItem>
-            <DropdownItem disabled>Action</DropdownItem>
-            <DropdownItem>Another Action</DropdownItem>
-            <DropdownItem divider />
-            <DropdownItem>Another Action</DropdownItem>
-          </DropdownMenu>
-        </ButtonDropdown>
+        <Menu isOpen={menuOpen} toggle={toggleMenu} placement="bottom-end">
+          <MenuToggle>Button Menu</MenuToggle>
+          <MenuList>
+            <MenuHeader>Header</MenuHeader>
+            <MenuItem disabled>Action</MenuItem>
+            <MenuItem>Another Action</MenuItem>
+            <MenuDivider />
+            <MenuItem>Another Action</MenuItem>
+          </MenuList>
+        </Menu>
       </InputGroup>
       <br />
       <InputGroup>
-        <ButtonDropdown isOpen={splitButtonOpen} toggle={toggleSplit}>
-          <Button variant="outline">Split Button</Button>
-          <DropdownToggle split variant="outline" />
-          <DropdownMenu>
-            <DropdownItem header>Header</DropdownItem>
-            <DropdownItem disabled>Action</DropdownItem>
-            <DropdownItem>Another Action</DropdownItem>
-            <DropdownItem divider />
-            <DropdownItem>Another Action</DropdownItem>
-          </DropdownMenu>
-        </ButtonDropdown>
+        <Button variant="outline">Split Button</Button>
+        <Menu isOpen={splitButtonOpen} toggle={toggleSplit}>
+          <MenuToggle split variant="outline" />
+          <MenuList>
+            <MenuHeader>Header</MenuHeader>
+            <MenuItem disabled>Action</MenuItem>
+            <MenuItem>Another Action</MenuItem>
+            <MenuDivider />
+            <MenuItem>Another Action</MenuItem>
+          </MenuList>
+        </Menu>
         <Input placeholder="and..." />
         <Button color="secondary">I&lsquo;m a button</Button>
       </InputGroup>

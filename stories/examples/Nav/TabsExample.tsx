@@ -2,17 +2,19 @@ import { useState } from 'react';
 import {
   Nav,
   NavItem,
-  Dropdown,
-  DropdownItem,
-  DropdownToggle,
-  DropdownMenu,
+  Menu,
+  MenuItem,
+  MenuToggle,
+  MenuList,
+  MenuHeader,
+  MenuDivider,
   NavLink,
 } from '@conventioncatcorp/reactstrap';
 
 function Example() {
-  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
-  const toggle = () => setDropdownOpen(!dropdownOpen);
+  const toggle = () => setMenuOpen(!menuOpen);
 
   return (
     <Nav tabs>
@@ -21,18 +23,19 @@ function Example() {
           Link
         </NavLink>
       </NavItem>
-      <Dropdown nav isOpen={dropdownOpen} toggle={toggle}>
-        <DropdownToggle nav caret>
-          Dropdown
-        </DropdownToggle>
-        <DropdownMenu>
-          <DropdownItem header>Header</DropdownItem>
-          <DropdownItem disabled>Action</DropdownItem>
-          <DropdownItem>Another Action</DropdownItem>
-          <DropdownItem divider />
-          <DropdownItem>Another Action</DropdownItem>
-        </DropdownMenu>
-      </Dropdown>
+      {/* Bootstrap 6 styles the open tab through `.nav-item.show`. */}
+      <NavItem className={menuOpen ? 'show' : undefined}>
+        <Menu isOpen={menuOpen} toggle={toggle}>
+          <MenuToggle nav>Menu</MenuToggle>
+          <MenuList>
+            <MenuHeader>Header</MenuHeader>
+            <MenuItem disabled>Action</MenuItem>
+            <MenuItem>Another Action</MenuItem>
+            <MenuDivider />
+            <MenuItem>Another Action</MenuItem>
+          </MenuList>
+        </Menu>
+      </NavItem>
       <NavItem>
         <NavLink href="#">Link</NavLink>
       </NavItem>

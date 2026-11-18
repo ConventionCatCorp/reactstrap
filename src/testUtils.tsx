@@ -1,7 +1,7 @@
 import type { ComponentType, ReactNode } from 'react';
 import { render, screen } from '@testing-library/react';
 import { useFloating } from '@floating-ui/react-dom';
-import { DropdownContext, type DropdownContextValue } from './DropdownContext';
+import { MenuContext, type MenuContextValue } from './MenuContext';
 
 type AnyComponent = ComponentType<any>;
 
@@ -47,15 +47,23 @@ export function testForChildrenInComponent(Component: AnyComponent) {
   expect(screen.getByText('Yo!')).toBeInTheDocument();
 }
 
-/** Render with a DropdownContext provider. */
-export const customDropdownRender = (
+/** Render with a MenuContext provider. */
+export const customMenuRender = (
   ui: ReactNode,
-  providerProps: Partial<DropdownContextValue>,
+  providerProps: Partial<MenuContextValue>,
 ) =>
   render(
-    <DropdownContext.Provider value={providerProps as DropdownContextValue}>
+    <MenuContext.Provider
+      value={
+        {
+          toggle: () => {},
+          placement: 'bottom-start',
+          ...providerProps,
+        } as MenuContextValue
+      }
+    >
       {ui}
-    </DropdownContext.Provider>,
+    </MenuContext.Provider>,
   );
 
 /** Options of the last `useFloating` call (spied in `__tests__/setup.ts`). */

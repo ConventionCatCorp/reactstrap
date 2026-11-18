@@ -9,10 +9,11 @@ import {
   Nav,
   NavItem,
   NavLink,
-  UncontrolledDropdown,
-  DropdownToggle,
-  DropdownMenu,
-  DropdownItem,
+  UncontrolledMenu,
+  MenuToggle,
+  MenuList,
+  MenuItem,
+  MenuDivider,
   NavbarText,
   type NavbarProps,
 } from '@conventioncatcorp/reactstrap';
@@ -52,17 +53,17 @@ function Example(args: NavbarProps) {
                   GitHub
                 </NavLink>
               </NavItem>
-              <UncontrolledDropdown nav inNavbar>
-                <DropdownToggle nav caret>
-                  Options
-                </DropdownToggle>
-                <DropdownMenu end>
-                  <DropdownItem>Option 1</DropdownItem>
-                  <DropdownItem>Option 2</DropdownItem>
-                  <DropdownItem divider />
-                  <DropdownItem>Reset</DropdownItem>
-                </DropdownMenu>
-              </UncontrolledDropdown>
+              <NavItem>
+                <UncontrolledMenu placement="bottom-end">
+                  <MenuToggle nav>Options</MenuToggle>
+                  <MenuList>
+                    <MenuItem>Option 1</MenuItem>
+                    <MenuItem>Option 2</MenuItem>
+                    <MenuDivider />
+                    <MenuItem>Reset</MenuItem>
+                  </MenuList>
+                </UncontrolledMenu>
+              </NavItem>
             </Nav>
             <NavbarText>Simple Text</NavbarText>
           </DrawerBody>

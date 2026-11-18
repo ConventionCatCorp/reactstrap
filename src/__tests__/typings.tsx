@@ -6,14 +6,14 @@ import {
   Breadcrumb,
   BreadcrumbItem,
   Button,
-  ButtonDropdown,
+  ButtonMenu,
   ButtonGroup,
   ButtonToggle,
   ButtonToolbar,
-  Dropdown,
-  DropdownItem,
-  DropdownMenu,
-  DropdownToggle,
+  Menu,
+  MenuItem,
+  MenuList,
+  MenuToggle,
   Card,
   CardBody,
   CardFooter,
@@ -67,8 +67,8 @@ import {
   PopoverHeader,
   Progress,
   TabPane,
-  UncontrolledButtonDropdown,
-  UncontrolledDropdown,
+  UncontrolledButtonMenu,
+  UncontrolledMenu,
   UncontrolledTooltip,
   UncontrolledCollapse,
   UncontrolledCarousel,
@@ -505,7 +505,7 @@ class ExampleButtonToggle extends React.Component {
   }
 }
 
-// ------------- Button Dropdown
+// ------------- Button Menu
 class Example15 extends React.Component<any, any> {
   override state: any;
   constructor(props: any) {
@@ -525,91 +525,83 @@ class Example15 extends React.Component<any, any> {
 
   override render() {
     return (
-      <ButtonDropdown isOpen={this.state.dropdownOpen} toggle={this.toggle}>
-        <DropdownToggle caret>Button Dropdown</DropdownToggle>
-        <DropdownMenu>
-          <DropdownItem header>Header</DropdownItem>
-          <DropdownItem disabled>Action</DropdownItem>
-          <DropdownItem>Another Action</DropdownItem>
-          <DropdownItem divider />
-          <DropdownItem
+      <ButtonMenu isOpen={this.state.dropdownOpen} toggle={this.toggle}>
+        <MenuToggle>Button Menu</MenuToggle>
+        <MenuList>
+          <MenuItem header>Header</MenuItem>
+          <MenuItem disabled>Action</MenuItem>
+          <MenuItem>Another Action</MenuItem>
+          <MenuItem divider />
+          <MenuItem
             onClick={(event: React.MouseEvent<HTMLElement>) => {
               // something happens here
             }}
           >
             Another Action
-          </DropdownItem>
-        </DropdownMenu>
-      </ButtonDropdown>
+          </MenuItem>
+        </MenuList>
+      </ButtonMenu>
     );
   }
 }
 
 const Example16 = (
-  <ButtonDropdown isOpen={true} toggle={() => true}>
-    <DropdownToggle caret color="primary">
-      Text
-    </DropdownToggle>
-    <DropdownMenu>
-      <DropdownItem header>Header</DropdownItem>
-      <DropdownItem disabled>Action</DropdownItem>
-      <DropdownItem>Another Action</DropdownItem>
-      <DropdownItem divider />
-      <DropdownItem>Another Action</DropdownItem>
-    </DropdownMenu>
-  </ButtonDropdown>
+  <ButtonMenu isOpen={true} toggle={() => true}>
+    <MenuToggle color="primary">Text</MenuToggle>
+    <MenuList>
+      <MenuItem header>Header</MenuItem>
+      <MenuItem disabled>Action</MenuItem>
+      <MenuItem>Another Action</MenuItem>
+      <MenuItem divider />
+      <MenuItem>Another Action</MenuItem>
+    </MenuList>
+  </ButtonMenu>
 );
 
 const Example17 = (props: any) => (
-  <ButtonDropdown isOpen={true} toggle={() => true}>
+  <ButtonMenu isOpen={true} toggle={() => true}>
     <Button id="caret" color="primary">
       {props.text}
     </Button>
-    <DropdownToggle caret color="primary" />
-    <DropdownMenu>
-      <DropdownItem header>Header</DropdownItem>
-      <DropdownItem disabled>Action</DropdownItem>
-      <DropdownItem>Another Action</DropdownItem>
-      <DropdownItem divider />
-      <DropdownItem>Another Action</DropdownItem>
-    </DropdownMenu>
-  </ButtonDropdown>
+    <MenuToggle color="primary" />
+    <MenuList>
+      <MenuItem header>Header</MenuItem>
+      <MenuItem disabled>Action</MenuItem>
+      <MenuItem>Another Action</MenuItem>
+      <MenuItem divider />
+      <MenuItem>Another Action</MenuItem>
+    </MenuList>
+  </ButtonMenu>
 );
 
 const Example18 = (
   <div>
-    <ButtonDropdown isOpen={true} toggle={() => true}>
-      <DropdownToggle caret size="lg">
-        Large Button
-      </DropdownToggle>
-      <DropdownMenu>
-        <DropdownItem>Another Action</DropdownItem>
-        <DropdownItem>Another Action</DropdownItem>
-      </DropdownMenu>
-    </ButtonDropdown>
+    <ButtonMenu isOpen={true} toggle={() => true}>
+      <MenuToggle size="lg">Large Button</MenuToggle>
+      <MenuList>
+        <MenuItem>Another Action</MenuItem>
+        <MenuItem>Another Action</MenuItem>
+      </MenuList>
+    </ButtonMenu>
 
-    <ButtonDropdown isOpen={true} toggle={() => true}>
-      <DropdownToggle caret size="sm">
-        Small Button
-      </DropdownToggle>
-      <DropdownMenu>
-        <DropdownItem>Another Action</DropdownItem>
-        <DropdownItem>Another Action</DropdownItem>
-      </DropdownMenu>
-    </ButtonDropdown>
+    <ButtonMenu isOpen={true} toggle={() => true}>
+      <MenuToggle size="sm">Small Button</MenuToggle>
+      <MenuList>
+        <MenuItem>Another Action</MenuItem>
+        <MenuItem>Another Action</MenuItem>
+      </MenuList>
+    </ButtonMenu>
   </div>
 );
 
 const Example19 = (
-  <ButtonDropdown isOpen={true} toggle={() => true} direction="up">
-    <DropdownToggle caret size="lg">
-      Dropup
-    </DropdownToggle>
-    <DropdownMenu>
-      <DropdownItem>Another Action</DropdownItem>
-      <DropdownItem>Another Action</DropdownItem>
-    </DropdownMenu>
-  </ButtonDropdown>
+  <ButtonMenu isOpen={true} toggle={() => true} placement="top-start">
+    <MenuToggle size="lg">Dropup</MenuToggle>
+    <MenuList>
+      <MenuItem>Another Action</MenuItem>
+      <MenuItem>Another Action</MenuItem>
+    </MenuList>
+  </ButtonMenu>
 );
 
 // --------------- ButtonGroup
@@ -672,13 +664,13 @@ const Example23 = (props: any) => (
   <ButtonGroup>
     <Button>1</Button>
     <Button>2</Button>
-    <ButtonDropdown isOpen={true} toggle={() => true}>
-      <DropdownToggle caret>Dropdown</DropdownToggle>
-      <DropdownMenu>
-        <DropdownItem>Dropdown Link</DropdownItem>
-        <DropdownItem>Dropdown Link</DropdownItem>
-      </DropdownMenu>
-    </ButtonDropdown>
+    <ButtonMenu isOpen={true} toggle={() => true}>
+      <MenuToggle>Menu</MenuToggle>
+      <MenuList>
+        <MenuItem>Menu Link</MenuItem>
+        <MenuItem>Menu Link</MenuItem>
+      </MenuList>
+    </ButtonMenu>
   </ButtonGroup>
 );
 
@@ -686,13 +678,13 @@ const Example24 = (props: any) => (
   <ButtonGroup vertical>
     <Button>1</Button>
     <Button>2</Button>
-    <ButtonDropdown isOpen={props.dropdownOpen} toggle={() => true}>
-      <DropdownToggle caret>Dropdown</DropdownToggle>
-      <DropdownMenu>
-        <DropdownItem>Dropdown Link</DropdownItem>
-        <DropdownItem>Dropdown Link</DropdownItem>
-      </DropdownMenu>
-    </ButtonDropdown>
+    <ButtonMenu isOpen={props.dropdownOpen} toggle={() => true}>
+      <MenuToggle>Menu</MenuToggle>
+      <MenuList>
+        <MenuItem>Menu Link</MenuItem>
+        <MenuItem>Menu Link</MenuItem>
+      </MenuList>
+    </ButtonMenu>
   </ButtonGroup>
 );
 
@@ -1296,7 +1288,7 @@ class Example38 extends React.Component<any, any> {
   }
 }
 
-// ------- Dropdown
+// ------- Menu
 
 class Example39 extends React.Component<any, any> {
   override state: any;
@@ -1317,54 +1309,54 @@ class Example39 extends React.Component<any, any> {
 
   override render() {
     return (
-      <Dropdown isOpen={this.state.dropdownOpen} toggle={this.toggle}>
-        <DropdownToggle caret>Dropdown</DropdownToggle>
-        <DropdownMenu>
-          <DropdownItem header>Header</DropdownItem>
-          <DropdownItem disabled>Action</DropdownItem>
-          <DropdownItem>Another Action</DropdownItem>
-          <DropdownItem divider />
-          <DropdownItem>Another Action</DropdownItem>
-        </DropdownMenu>
-      </Dropdown>
+      <Menu isOpen={this.state.dropdownOpen} toggle={this.toggle}>
+        <MenuToggle>Menu</MenuToggle>
+        <MenuList>
+          <MenuItem header>Header</MenuItem>
+          <MenuItem disabled>Action</MenuItem>
+          <MenuItem>Another Action</MenuItem>
+          <MenuItem divider />
+          <MenuItem>Another Action</MenuItem>
+        </MenuList>
+      </Menu>
     );
   }
 }
 
 const Example40 = (props: any) => (
-  <Dropdown isOpen={false} toggle={() => false}>
-    <DropdownToggle caret>Dropdown</DropdownToggle>
-    <DropdownMenu end>
-      <DropdownItem header>Header</DropdownItem>
-      <DropdownItem disabled>Action</DropdownItem>
-      <DropdownItem>Another Action</DropdownItem>
-      <DropdownItem divider />
-      <DropdownItem>Another Action</DropdownItem>
-    </DropdownMenu>
-  </Dropdown>
+  <Menu isOpen={false} toggle={() => false}>
+    <MenuToggle>Menu</MenuToggle>
+    <MenuList>
+      <MenuItem header>Header</MenuItem>
+      <MenuItem disabled>Action</MenuItem>
+      <MenuItem>Another Action</MenuItem>
+      <MenuItem divider />
+      <MenuItem>Another Action</MenuItem>
+    </MenuList>
+  </Menu>
 );
 
-const Example41 = (props: any) => <DropdownItem header>Header</DropdownItem>;
+const Example41 = (props: any) => <MenuItem header>Header</MenuItem>;
 
 const Example42 = (props: any) => (
   <div>
-    <DropdownItem divider />
-    <DropdownItem>Action</DropdownItem>
-    <DropdownItem disabled>Action</DropdownItem>
-    <Dropdown group isOpen={true} size="lg" toggle={() => true}>
-      <DropdownToggle caret>asdfasd</DropdownToggle>
-      <DropdownMenu>sadfas</DropdownMenu>
-    </Dropdown>
+    <MenuItem divider />
+    <MenuItem>Action</MenuItem>
+    <MenuItem disabled>Action</MenuItem>
+    <ButtonMenu isOpen={true} size="lg" toggle={() => true}>
+      <MenuToggle>asdfasd</MenuToggle>
+      <MenuList>sadfas</MenuList>
+    </ButtonMenu>
 
-    <Dropdown isOpen={true} toggle={() => true}>
-      <DropdownToggle caret>sadfasd</DropdownToggle>
-      <DropdownMenu>sadf</DropdownMenu>
-    </Dropdown>
+    <Menu isOpen={true} toggle={() => true}>
+      <MenuToggle>sadfasd</MenuToggle>
+      <MenuList>sadf</MenuList>
+    </Menu>
 
-    <Dropdown group isOpen={true} size="sm" toggle={() => true}>
-      <DropdownToggle caret>asdf</DropdownToggle>
-      <DropdownMenu>sasdfsdf</DropdownMenu>
-    </Dropdown>
+    <ButtonMenu isOpen={true} size="sm" toggle={() => true}>
+      <MenuToggle>asdf</MenuToggle>
+      <MenuList>sasdfsdf</MenuList>
+    </ButtonMenu>
   </div>
 );
 
@@ -1387,38 +1379,38 @@ class Example43 extends React.Component<any, any> {
 
   override render() {
     return (
-      <Dropdown isOpen={this.state.dropdownOpen} toggle={this.toggle}>
+      <Menu isOpen={this.state.dropdownOpen} toggle={this.toggle}>
         <span
           onClick={this.toggle}
           data-toggle="dropdown"
           aria-haspopup="true"
           aria-expanded={this.state.dropdownOpen}
         >
-          Custom Dropdown Content
+          Custom Menu Content
         </span>
-        <DropdownMenu>
+        <MenuList>
           <div onClick={this.toggle}>Custom dropdown item</div>
           <div onClick={this.toggle}>Custom dropdown item</div>
           <div onClick={this.toggle}>Custom dropdown item</div>
           <div onClick={this.toggle}>Custom dropdown item</div>
-        </DropdownMenu>
-      </Dropdown>
+        </MenuList>
+      </Menu>
     );
   }
 }
 
 function Example44() {
   return (
-    <UncontrolledDropdown className="some-class">
-      <DropdownToggle caret>Dropdown</DropdownToggle>
-      <DropdownMenu>
-        <DropdownItem header>Header</DropdownItem>
-        <DropdownItem disabled>Action</DropdownItem>
-        <DropdownItem>Another Action</DropdownItem>
-        <DropdownItem divider />
-        <DropdownItem>Another Action</DropdownItem>
-      </DropdownMenu>
-    </UncontrolledDropdown>
+    <UncontrolledMenu placement="end" autoClose="outside">
+      <MenuToggle>Menu</MenuToggle>
+      <MenuList>
+        <MenuItem header>Header</MenuItem>
+        <MenuItem disabled>Action</MenuItem>
+        <MenuItem>Another Action</MenuItem>
+        <MenuItem divider />
+        <MenuItem>Another Action</MenuItem>
+      </MenuList>
+    </UncontrolledMenu>
   );
 }
 
@@ -2984,17 +2976,15 @@ class Example75 extends React.Component<any, any> {
                   Github
                 </NavLink>
               </NavItem>
-              <UncontrolledDropdown nav inNavbar onToggle={() => {}} a11y>
-                <DropdownToggle nav caret>
-                  Options
-                </DropdownToggle>
-                <DropdownMenu>
-                  <DropdownItem>Option 1</DropdownItem>
-                  <DropdownItem>Option 2</DropdownItem>
-                  <DropdownItem divider />
-                  <DropdownItem>Reset</DropdownItem>
-                </DropdownMenu>
-              </UncontrolledDropdown>
+              <UncontrolledMenu inNavbar onToggle={() => {}} a11y>
+                <MenuToggle nav>Options</MenuToggle>
+                <MenuList>
+                  <MenuItem>Option 1</MenuItem>
+                  <MenuItem>Option 2</MenuItem>
+                  <MenuItem divider />
+                  <MenuItem>Reset</MenuItem>
+                </MenuList>
+              </UncontrolledMenu>
             </Nav>
             <NavbarText>Simple Text</NavbarText>
           </Collapse>
@@ -3142,18 +3132,16 @@ class Example79 extends React.Component<any, any> {
               Link
             </NavLink>
           </NavItem>
-          <Dropdown nav isOpen={this.state.dropdownOpen} toggle={this.toggle}>
-            <DropdownToggle nav caret>
-              Dropdown
-            </DropdownToggle>
-            <DropdownMenu>
-              <DropdownItem header>Header</DropdownItem>
-              <DropdownItem disabled>Action</DropdownItem>
-              <DropdownItem>Another Action</DropdownItem>
-              <DropdownItem divider />
-              <DropdownItem>Another Action</DropdownItem>
-            </DropdownMenu>
-          </Dropdown>
+          <Menu isOpen={this.state.dropdownOpen} toggle={this.toggle}>
+            <MenuToggle nav>Menu</MenuToggle>
+            <MenuList>
+              <MenuItem header>Header</MenuItem>
+              <MenuItem disabled>Action</MenuItem>
+              <MenuItem>Another Action</MenuItem>
+              <MenuItem divider />
+              <MenuItem>Another Action</MenuItem>
+            </MenuList>
+          </Menu>
           <NavItem>
             <NavLink href="#">Link</NavLink>
           </NavItem>
@@ -3197,18 +3185,16 @@ class Example80 extends React.Component<any, any> {
               Link
             </NavLink>
           </NavItem>
-          <Dropdown nav isOpen={this.state.dropdownOpen} toggle={this.toggle}>
-            <DropdownToggle nav caret>
-              Dropdown
-            </DropdownToggle>
-            <DropdownMenu>
-              <DropdownItem header>Header</DropdownItem>
-              <DropdownItem disabled>Action</DropdownItem>
-              <DropdownItem>Another Action</DropdownItem>
-              <DropdownItem divider />
-              <DropdownItem>Another Action</DropdownItem>
-            </DropdownMenu>
-          </Dropdown>
+          <Menu isOpen={this.state.dropdownOpen} toggle={this.toggle}>
+            <MenuToggle nav>Menu</MenuToggle>
+            <MenuList>
+              <MenuItem header>Header</MenuItem>
+              <MenuItem disabled>Action</MenuItem>
+              <MenuItem>Another Action</MenuItem>
+              <MenuItem divider />
+              <MenuItem>Another Action</MenuItem>
+            </MenuList>
+          </Menu>
           <NavItem>
             <NavLink href="#">Link</NavLink>
           </NavItem>
@@ -4302,7 +4288,7 @@ function Example104() {
 
 function Example105() {
   return (
-    <Dropdown className="main-nav-avatar" isOpen={true} aria-labelledby="menu">
+    <Menu isOpen={true} menuRole="listbox">
       <a
         href="javascript:void(0)"
         id="menu"
@@ -4313,10 +4299,10 @@ function Example105() {
         Toggle
       </a>
 
-      <DropdownMenu end className="asdf">
+      <MenuList className="asdf">
         <div className="d-block">Item</div>
-      </DropdownMenu>
-    </Dropdown>
+      </MenuList>
+    </Menu>
   );
 }
 
@@ -4731,9 +4717,8 @@ function Example117() {
   <Carousel ref={ref} next={null as any} previous={null as any} />;
   <CarouselItem ref={ref} />;
   <Collapse ref={ref} />;
-  <Dropdown ref={ref} />;
-  <DropdownItem ref={ref} />;
-  <DropdownToggle ref={ref} />;
+  <MenuItem ref={ref} />;
+  <MenuToggle ref={ref} />;
   <Form ref={ref} />;
   <Input ref={ref} />;
   <Dialog ref={ref} />;
@@ -4741,8 +4726,6 @@ function Example117() {
   <TabContent ref={ref} />;
   <Tooltip ref={ref} target={null as any} />;
   <UncontrolledAlert ref={ref} />;
-  <UncontrolledButtonDropdown ref={ref} />;
-  <UncontrolledDropdown ref={ref} />;
   <UncontrolledTooltip ref={ref} target={null as any} />;
   <UncontrolledCollapse ref={ref} toggler="#foobar" />;
 }
@@ -4761,7 +4744,7 @@ import { default as Badge_ } from '../Badge';
 import { default as Breadcrumb_ } from '../Breadcrumb';
 import { default as BreadcrumbItem_ } from '../BreadcrumbItem';
 import { default as Button_, type ButtonProps } from '../Button';
-import { default as ButtonDropdown_ } from '../ButtonDropdown';
+import { default as ButtonMenu_ } from '../ButtonMenu';
 import { default as ButtonGroup_ } from '../ButtonGroup';
 import { default as ButtonToolbar_ } from '../ButtonToolbar';
 import { default as Card_ } from '../Card';
@@ -4782,10 +4765,10 @@ import { default as CarouselCaption_ } from '../CarouselCaption';
 import { default as Col_ } from '../Col';
 import { default as Collapse_ } from '../Collapse';
 import { default as Container_ } from '../Container';
-import { default as Dropdown_ } from '../Dropdown';
-import { default as DropdownItem_ } from '../DropdownItem';
-import { default as DropdownMenu_ } from '../DropdownMenu';
-import { default as DropdownToggle_ } from '../DropdownToggle';
+import { default as Menu_ } from '../Menu';
+import { default as MenuItem_ } from '../MenuItem';
+import { default as MenuList_ } from '../MenuList';
+import { default as MenuToggle_ } from '../MenuToggle';
 import { default as Fade_ } from '../Fade';
 import { default as Form_ } from '../Form';
 import { default as FormFeedback_ } from '../FormFeedback';
@@ -4822,8 +4805,8 @@ import { default as Table_ } from '../Table';
 import { default as TabPane_ } from '../TabPane';
 import { default as Tooltip_ } from '../Tooltip';
 import { UncontrolledAlert as UncontrolledAlert_ } from '..';
-import { UncontrolledButtonDropdown as UncontrolledButtonDropdown_ } from '..';
-import { UncontrolledDropdown as UncontrolledDropdown_ } from '..';
+import { UncontrolledButtonMenu as UncontrolledButtonMenu_ } from '..';
+import { UncontrolledMenu as UncontrolledMenu_ } from '..';
 import { UncontrolledTooltip as UncontrolledTooltip_ } from '..';
 import { UncontrolledCollapse as UncontrolledCollapse_ } from '..';
 
@@ -4867,16 +4850,16 @@ class Example120 extends React.Component<any, any> {
 class Example121 extends React.Component<any, any> {
   override render() {
     return (
-      <UncontrolledDropdown className="some-class" setActiveFromChild>
-        <DropdownToggle caret>Dropdown</DropdownToggle>
-        <DropdownMenu>
-          <DropdownItem header>Header</DropdownItem>
-          <DropdownItem disabled>Action</DropdownItem>
-          <DropdownItem>Another Action</DropdownItem>
-          <DropdownItem divider />
-          <DropdownItem>Another Action</DropdownItem>
-        </DropdownMenu>
-      </UncontrolledDropdown>
+      <UncontrolledMenu defaultOpen>
+        <MenuToggle>Menu</MenuToggle>
+        <MenuList>
+          <MenuItem header>Header</MenuItem>
+          <MenuItem disabled>Action</MenuItem>
+          <MenuItem>Another Action</MenuItem>
+          <MenuItem divider />
+          <MenuItem>Another Action</MenuItem>
+        </MenuList>
+      </UncontrolledMenu>
     );
   }
 }
@@ -4900,16 +4883,16 @@ class Example122 extends React.Component<any, any> {
 
   override render() {
     return (
-      <Dropdown isOpen={this.state.dropdownOpen} toggle={this.toggle}>
-        <DropdownToggle caret>Dropdown</DropdownToggle>
-        <DropdownMenu persist>
-          <DropdownItem header>Header</DropdownItem>
-          <DropdownItem disabled>Action</DropdownItem>
-          <DropdownItem>Another Action</DropdownItem>
-          <DropdownItem divider />
-          <DropdownItem>Another Action</DropdownItem>
-        </DropdownMenu>
-      </Dropdown>
+      <Menu isOpen={this.state.dropdownOpen} toggle={this.toggle}>
+        <MenuToggle>Menu</MenuToggle>
+        <MenuList persist>
+          <MenuItem header>Header</MenuItem>
+          <MenuItem disabled>Action</MenuItem>
+          <MenuItem>Another Action</MenuItem>
+          <MenuItem divider />
+          <MenuItem>Another Action</MenuItem>
+        </MenuList>
+      </Menu>
     );
   }
 }
@@ -5063,16 +5046,16 @@ class Example129 extends React.Component<any, any> {
 
   override render() {
     return (
-      <Dropdown isOpen={this.state.dropdownOpen} toggle={this.toggle}>
-        <DropdownToggle caret>Dropdown</DropdownToggle>
-        <DropdownMenu persist strategy="fixed">
-          <DropdownItem header>Header</DropdownItem>
-          <DropdownItem disabled>Action</DropdownItem>
-          <DropdownItem>Another Action</DropdownItem>
-          <DropdownItem divider />
-          <DropdownItem>Another Action</DropdownItem>
-        </DropdownMenu>
-      </Dropdown>
+      <Menu isOpen={this.state.dropdownOpen} toggle={this.toggle}>
+        <MenuToggle>Menu</MenuToggle>
+        <MenuList persist strategy="fixed">
+          <MenuItem header>Header</MenuItem>
+          <MenuItem disabled>Action</MenuItem>
+          <MenuItem>Another Action</MenuItem>
+          <MenuItem divider />
+          <MenuItem>Another Action</MenuItem>
+        </MenuList>
+      </Menu>
     );
   }
 }
@@ -5254,10 +5237,9 @@ const MegaTest = () => {
       <Col ref={React.createRef<any>()} {...htmlProps} />
       <Collapse ref={React.createRef<any>()} {...htmlProps} />
       <Container ref={React.createRef<any>()} {...htmlProps} />
-      <Dropdown ref={React.createRef<any>()} {...htmlProps} />
-      <DropdownItem ref={React.createRef<any>()} {...htmlProps} />
-      <DropdownMenu ref={React.createRef<any>()} {...htmlProps} />
-      <DropdownToggle ref={React.createRef<any>()} {...htmlProps} />
+      <MenuItem ref={React.createRef<any>()} {...htmlProps} />
+      <MenuList ref={React.createRef<any>()} {...htmlProps} />
+      <MenuToggle ref={React.createRef<any>()} {...htmlProps} />
       <Fade ref={React.createRef<any>()} {...htmlProps} />
       <Form ref={React.createRef<any>()} {...htmlProps} />
       <FormFeedback ref={React.createRef<any>()} {...htmlProps} />

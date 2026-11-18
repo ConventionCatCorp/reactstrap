@@ -1,4 +1,4 @@
-import type { ElementType, MouseEvent, Ref } from 'react';
+import { useContext, type ElementType, type MouseEvent, type Ref } from 'react';
 import classNames from 'classnames';
 import {
   mapToCssModules,
@@ -10,6 +10,7 @@ import {
   type PolymorphicExtras,
 } from './utils';
 import CloseButton from './CloseButton';
+import { InputGroupContext } from './InputGroupContext';
 
 export interface ButtonOwnProps {
   /** Manually set the visual state of the button to active */
@@ -63,6 +64,7 @@ function Button<T extends ElementType = 'button'>({
   href,
   ...attributes
 }: ButtonProps<T>) {
+  const { insideInputGroup } = useContext(InputGroupContext);
   if (close) {
     return (
       <CloseButton {...attributes} onClick={onClick} disabled={disabled} />
@@ -87,6 +89,8 @@ function Button<T extends ElementType = 'button'>({
       icon && 'btn-icon',
       size && `btn-${size}`,
       block && 'w-100',
+      // Bootstrap 6 lifts input-group buttons above the control (z-index) with this class.
+      insideInputGroup && 'input-group-btn',
       { active, disabled },
     ),
     cssModule,

@@ -46,7 +46,6 @@ export const ok = (
     <Input ref={(el: HTMLInputElement | null) => void el} />
     <Input tag={Link} to="/" />
     <InputGroup size="lg" tag={Link} to="/" />
-    <InputGroup type="dropdown" isOpen toggle={() => {}} />
     <InputGroupText tag={Link} to="/" />
     <Label for="x" sm={2} md={{ size: 4, offset: 1 }} check />
     <Label tag={Link} to="/" hidden />

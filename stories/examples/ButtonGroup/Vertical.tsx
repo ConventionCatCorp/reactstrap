@@ -16,7 +16,7 @@ Example.parameters = {
   docs: {
     description: {
       story:
-        'Make a set of buttons appear vertically stacked rather than horizontally. **Split button dropdowns are not supported here.**',
+        'Make a set of buttons appear vertically stacked rather than horizontally. **Split button menus are not supported here.**',
     },
   },
 };

@@ -1,10 +1,12 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
+  Button,
   InputGroup,
-  DropdownMenu,
-  DropdownToggle,
-  DropdownItem,
+  Menu,
+  MenuList,
+  MenuToggle,
+  MenuItem,
   Input,
 } from '..';
 import {
@@ -42,31 +44,63 @@ describe('InputGroup', () => {
     testForCustomTag(InputGroup);
   });
 
-  describe('When type="dropdown"', () => {
-    it('should render Dropdown', () => {
-      render(<InputGroup type="dropdown" data-testid="drpdwn" />);
-      expect(screen.getByTestId('drpdwn')).toHaveClass('dropdown');
-    });
+  it('should give buttons and menu toggles .input-group-btn', () => {
+    render(
+      <InputGroup>
+        <Button>Go</Button>
+        <Input />
+        <Menu isOpen toggle={() => {}}>
+          <MenuToggle>Toggle</MenuToggle>
+          <MenuList>
+            <MenuItem>Test</MenuItem>
+            <Button>Nested</Button>
+          </MenuList>
+        </Menu>
+      </InputGroup>,
+    );
+    expect(screen.getByText('Go')).toHaveClass('input-group-btn');
+    expect(screen.getByText('Toggle')).toHaveClass('input-group-btn');
+    // Buttons inside the menu are not input-group buttons.
+    expect(screen.getByText('Nested')).not.toHaveClass('input-group-btn');
+  });
 
-    it('should call toggle when input is clicked', async () => {
-      const toggle = vi.fn();
+  it('should render the menu as a direct child (no wrapper)', () => {
+    render(
+      <InputGroup data-testid="group">
+        <Input />
+        <Menu isOpen toggle={() => {}}>
+          <MenuToggle>Toggle</MenuToggle>
+          <MenuList>
+            <MenuItem>Test</MenuItem>
+          </MenuList>
+        </Menu>
+      </InputGroup>,
+    );
+    const children = [...screen.getByTestId('group').children];
+    expect(children).toHaveLength(3);
+    expect(children[0]).toHaveClass('form-control');
+    expect(children[1]).toHaveClass('btn', 'show');
+    expect(children[2]).toHaveClass('menu', 'show');
+  });
 
-      render(
-        <InputGroup type="dropdown" isOpen toggle={toggle}>
-          <Input />
-          <DropdownToggle>Toggle</DropdownToggle>
-          <DropdownMenu end>
-            <DropdownItem>Test</DropdownItem>
-            <DropdownItem id="divider" divider />
-          </DropdownMenu>
-        </InputGroup>,
-      );
+  it('should close the menu when the input is clicked', async () => {
+    const toggle = vi.fn();
+    render(
+      <InputGroup>
+        <Input />
+        <Menu isOpen toggle={toggle}>
+          <MenuToggle>Toggle</MenuToggle>
+          <MenuList>
+            <MenuItem>Test</MenuItem>
+          </MenuList>
+        </Menu>
+      </InputGroup>,
+    );
 
-      expect(toggle).not.toHaveBeenCalled();
-      await userEvent
-        .setup()
-        .click(document.querySelector('input.form-control')!);
-      expect(toggle).toHaveBeenCalled();
-    });
+    expect(toggle).not.toHaveBeenCalled();
+    await userEvent
+      .setup()
+      .click(document.querySelector('input.form-control')!);
+    expect(toggle).toHaveBeenCalledTimes(1);
   });
 });

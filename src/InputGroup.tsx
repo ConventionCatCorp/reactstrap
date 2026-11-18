@@ -6,7 +6,6 @@ import {
   type Size,
   type PolymorphicExtras,
 } from './utils';
-import Dropdown, { type DropdownProps } from './Dropdown';
 import { InputGroupContext } from './InputGroupContext';
 
 export interface InputGroupOwnProps {
@@ -16,26 +15,21 @@ export interface InputGroupOwnProps {
   cssModule?: CSSModule;
   /** Sets size of InputGroup */
   size?: Size;
-  /** Only `'dropdown'` is meaningful (see `InputGroupDropdownProps`) */
-  type?: undefined;
 }
 
-/** `type="dropdown"`: renders a `Dropdown`, which receives the remaining props. */
-export type InputGroupDropdownProps = Omit<DropdownProps, 'type'> & {
-  type: 'dropdown';
-};
-
 export type InputGroupProps<T extends ElementType = 'div'> =
-  | (InputGroupOwnProps & PolymorphicExtras<InputGroupOwnProps, T>)
-  | InputGroupDropdownProps;
+  InputGroupOwnProps & PolymorphicExtras<InputGroupOwnProps, T>;
 
 const contextValue = { insideInputGroup: true };
 
+/**
+ * `.input-group`. `Button`s (and the default `MenuToggle`) inside get `.input-group-btn`; a
+ * `MenuToggle` + `MenuList` can sit directly inside (Bootstrap 6 menus have no wrapper).
+ */
 function InputGroup<T extends ElementType = 'div'>({
   className,
   cssModule,
   tag,
-  type,
   size,
   ...attributes
 }: InputGroupProps<T>) {
@@ -43,10 +37,6 @@ function InputGroup<T extends ElementType = 'div'>({
     classNames(className, 'input-group', size && `input-group-${size}`),
     cssModule,
   );
-
-  if (type === 'dropdown') {
-    return <Dropdown {...(attributes as DropdownProps)} className={classes} />;
-  }
 
   const Tag: ElementType = tag ?? 'div';
   return (

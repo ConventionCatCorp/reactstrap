@@ -3,13 +3,12 @@ import userEvent from '@testing-library/user-event';
 import { createRef } from 'react';
 import {
   Alert,
-  ButtonDropdown,
-  DropdownToggle,
-  DropdownMenu,
-  DropdownItem,
+  MenuToggle,
+  MenuList,
+  MenuItem,
   UncontrolledAlert,
-  UncontrolledButtonDropdown,
-  UncontrolledDropdown,
+  UncontrolledButtonMenu,
+  UncontrolledMenu,
   UncontrolledPopover,
   UncontrolledTooltip,
 } from '..';
@@ -45,178 +44,97 @@ describe('UncontrolledAlert', () => {
   });
 });
 
-describe('UncontrolledButtonDropdown', () => {
-  it('should be an ButtonDropdown', async () => {
-    testForDefaultClass(ButtonDropdown, 'btn-group');
-  });
-
-  it('should be open by default', async () => {
-    render(<UncontrolledButtonDropdown>Yo!</UncontrolledButtonDropdown>);
+describe('UncontrolledButtonMenu', () => {
+  it('should render a .btn-group', async () => {
+    render(
+      <UncontrolledButtonMenu data-testid="group">Yo!</UncontrolledButtonMenu>,
+    );
+    expect(screen.getByTestId('group')).toHaveClass('btn-group');
     expect(screen.getByText('Yo!')).toBeInTheDocument();
   });
 
-  it('should toggle isOpen when toggle is called', async () => {
+  it('should toggle when the toggle is clicked', async () => {
+    const onToggle = vi.fn();
     render(
-      <UncontrolledButtonDropdown>
-        <DropdownToggle caret>Dropdown</DropdownToggle>
-        <DropdownMenu>
-          <DropdownItem header>Header</DropdownItem>
-        </DropdownMenu>
-      </UncontrolledButtonDropdown>,
+      <UncontrolledButtonMenu onToggle={onToggle}>
+        <MenuToggle>Menu</MenuToggle>
+        <MenuList>
+          <MenuItem header>Header</MenuItem>
+        </MenuList>
+      </UncontrolledButtonMenu>,
     );
 
-    await user.click(screen.getByText('Dropdown'));
-    act(() => vi.advanceTimersByTime(1000));
+    await user.click(screen.getByText('Menu'));
     expect(screen.getByRole('menu')).toHaveClass('show');
+    expect(onToggle).toHaveBeenLastCalledWith(expect.anything(), true);
   });
 });
 
-describe('UncontrolledDropdown', () => {
-  it('should be an Dropdown', async () => {
-    testForDefaultClass(UncontrolledDropdown, 'dropdown');
-  });
+describe('UncontrolledMenu', () => {
+  const renderMenu = (
+    props: { defaultOpen?: boolean; onToggle?: () => void } = {},
+  ) =>
+    render(
+      <>
+        <UncontrolledMenu {...props}>
+          <MenuToggle>Toggle</MenuToggle>
+          <MenuList>
+            <MenuItem>Test</MenuItem>
+          </MenuList>
+        </UncontrolledMenu>
+        <p>outside</p>
+      </>,
+    );
 
   it('should be closed by default', async () => {
-    render(
-      <UncontrolledDropdown>
-        <DropdownToggle caret>Dropdown</DropdownToggle>
-        <DropdownMenu data-testid="sandman">
-          <DropdownItem header>Header</DropdownItem>
-        </DropdownMenu>
-      </UncontrolledDropdown>,
+    renderMenu();
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    expect(screen.getByText('Toggle')).toHaveAttribute(
+      'aria-expanded',
+      'false',
     );
-
-    expect(screen.getByTestId('sandman')).not.toHaveClass('show');
   });
 
-  it('should toggle on button click', async () => {
-    render(
-      <UncontrolledDropdown>
-        <DropdownToggle caret>Dropdown</DropdownToggle>
-        <DropdownMenu data-testid="sandman">
-          <DropdownItem header>Header</DropdownItem>
-        </DropdownMenu>
-      </UncontrolledDropdown>,
-    );
-
-    expect(screen.getByTestId('sandman')).not.toHaveClass('show');
-    await user.click(screen.getByText('Dropdown'));
-    act(() => vi.advanceTimersByTime(1000));
-    expect(screen.getByTestId('sandman')).toHaveClass('show');
+  it('should honour defaultOpen', async () => {
+    renderMenu({ defaultOpen: true });
+    expect(screen.getByRole('menu')).toHaveClass('show');
   });
 
-  describe('onToggle', () => {
-    it('should be closed on document body click', async () => {
-      render(
-        <UncontrolledDropdown defaultOpen>
-          <DropdownToggle id="toggle">Toggle</DropdownToggle>
-          <DropdownMenu data-testid="sandman">
-            <DropdownItem>Test</DropdownItem>
-            <DropdownItem id="divider" divider />
-          </DropdownMenu>
-        </UncontrolledDropdown>,
-      );
+  it('should toggle on toggle click', async () => {
+    renderMenu();
+    await user.click(screen.getByText('Toggle'));
+    expect(screen.getByRole('menu')).toHaveClass('show');
+    await user.click(screen.getByText('Toggle'));
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
 
-      expect(screen.getByTestId('sandman')).toHaveClass('show');
-      await user.click(document.body);
-      act(() => vi.advanceTimersByTime(1000));
-      expect(screen.getByTestId('sandman')).not.toHaveClass('show');
-    });
+  it('should close on outside click and call onToggle once', async () => {
+    const onToggle = vi.fn();
+    renderMenu({ defaultOpen: true, onToggle });
+    await user.click(screen.getByText('outside'));
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    expect(onToggle).toHaveBeenCalledTimes(1);
+    expect(onToggle).toHaveBeenLastCalledWith(expect.anything(), false);
+  });
 
-    it('should be closed on container click', async () => {
-      const { container } = render(
-        <UncontrolledDropdown id="test" defaultOpen>
-          <DropdownToggle id="toggle">Toggle</DropdownToggle>
-          <DropdownMenu data-testid="dream">
-            <DropdownItem>Test</DropdownItem>
-            <DropdownItem id="divider" divider />
-          </DropdownMenu>
-        </UncontrolledDropdown>,
-      );
+  it('should close once on item click', async () => {
+    const onToggle = vi.fn();
+    renderMenu({ defaultOpen: true, onToggle });
+    await user.click(screen.getByText('Test'));
+    expect(onToggle).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
 
-      expect(screen.getByTestId('dream')).toHaveClass('show');
-      await user.click(container);
-      act(() => vi.advanceTimersByTime(1000));
-      expect(screen.getByTestId('dream')).not.toHaveClass('show');
-    });
-
-    it('should toggle when toggle button is clicked', async () => {
-      render(
-        <UncontrolledDropdown id="test" defaultOpen={false}>
-          <DropdownToggle id="toggle">Toggle</DropdownToggle>
-          <DropdownMenu data-testid="lucien">
-            <DropdownItem>Test</DropdownItem>
-            <DropdownItem id="divider" divider />
-          </DropdownMenu>
-        </UncontrolledDropdown>,
-      );
-
-      expect(screen.getByTestId('lucien')).not.toHaveClass('show');
-      await user.click(screen.getByText('Toggle'));
-
-      act(() => vi.advanceTimersByTime(1000));
-      expect(screen.getByTestId('lucien')).toHaveClass('show');
-    });
-
-    it('onToggle should be called on toggler click when opened', async () => {
-      render(
-        <UncontrolledDropdown id="test" defaultOpen>
-          <DropdownToggle id="toggle">Toggle</DropdownToggle>
-          <DropdownMenu data-testid="lucien">
-            <DropdownItem>Test</DropdownItem>
-            <DropdownItem id="divider" divider />
-          </DropdownMenu>
-        </UncontrolledDropdown>,
-      );
-
-      expect(screen.getByTestId('lucien')).toHaveClass('show');
-      await user.click(screen.getByText('Toggle'));
-
-      act(() => vi.advanceTimersByTime(1000));
-      expect(screen.getByTestId('lucien')).not.toHaveClass('show');
-    });
-
-    it('onToggle should be called on key closing', async () => {
-      const handleToggle = vi.fn();
-      render(
-        <UncontrolledDropdown id="test" onToggle={handleToggle} defaultOpen>
-          <DropdownToggle id="toggle">Toggle</DropdownToggle>
-          <DropdownMenu>
-            <DropdownItem>Test</DropdownItem>
-            <DropdownItem id="divider" divider />
-          </DropdownMenu>
-        </UncontrolledDropdown>,
-      );
-
-      screen.getByText('Toggle').focus();
-      expect(handleToggle.mock.calls.length).toBe(0);
-
-      await user.keyboard('{Escape}');
-      expect(handleToggle.mock.calls.length).toBe(1);
-    });
-
-    it('onToggle should be called on key opening', async () => {
-      const handleToggle = vi.fn();
-      render(
-        <UncontrolledDropdown
-          id="test"
-          onToggle={handleToggle}
-          defaultOpen={false}
-        >
-          <DropdownToggle id="toggle">Toggle</DropdownToggle>
-          <DropdownMenu>
-            <DropdownItem>Test</DropdownItem>
-            <DropdownItem id="divider" divider />
-          </DropdownMenu>
-        </UncontrolledDropdown>,
-      );
-
-      screen.getByText('Toggle').focus();
-      expect(handleToggle.mock.calls.length).toBe(0);
-
-      await user.keyboard('[ArrowDown]');
-      expect(handleToggle.mock.calls.length).toBe(1);
-    });
+  it('should open with ArrowDown and close with Escape', async () => {
+    const onToggle = vi.fn();
+    renderMenu({ onToggle });
+    screen.getByText('Toggle').focus();
+    await user.keyboard('{ArrowDown}');
+    expect(onToggle).toHaveBeenLastCalledWith(expect.anything(), true);
+    expect(screen.getByText('Test')).toHaveFocus();
+    await user.keyboard('{Escape}');
+    expect(onToggle).toHaveBeenLastCalledWith(expect.anything(), false);
+    expect(screen.getByText('Toggle')).toHaveFocus();
   });
 });
 

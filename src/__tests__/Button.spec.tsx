@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Button } from '..';
+import { Button, InputGroup } from '..';
 import {
   testForChildrenInComponent,
   testForDefaultClass,
@@ -129,6 +129,19 @@ describe('Button', () => {
     expect(screen.getByText(/tiny/i)).toHaveClass('btn-xs');
     expect(screen.getByText(/small/i)).toHaveClass('btn-sm');
     expect(screen.getByText(/large/i)).toHaveClass('btn-lg');
+  });
+
+  it('should add .input-group-btn only inside an InputGroup', () => {
+    render(
+      <>
+        <Button>Plain</Button>
+        <InputGroup>
+          <Button>Grouped</Button>
+        </InputGroup>
+      </>,
+    );
+    expect(screen.getByText('Plain')).not.toHaveClass('input-group-btn');
+    expect(screen.getByText('Grouped')).toHaveClass('input-group-btn');
   });
 
   it('should render block level buttons with w-100 only', () => {

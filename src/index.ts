@@ -30,29 +30,20 @@ export {
   default as ButtonToggle,
   type ButtonToggleProps,
 } from './ButtonToggle';
-export {
-  default as ButtonDropdown,
-  type ButtonDropdownProps,
-} from './ButtonDropdown';
 export { default as ButtonGroup, type ButtonGroupProps } from './ButtonGroup';
 export {
   default as ButtonToolbar,
   type ButtonToolbarProps,
 } from './ButtonToolbar';
 export { default as CloseButton, type CloseButtonProps } from './CloseButton';
-export { default as Dropdown, type DropdownProps } from './Dropdown';
-export {
-  default as DropdownItem,
-  type DropdownItemProps,
-} from './DropdownItem';
-export {
-  default as DropdownMenu,
-  type DropdownMenuProps,
-} from './DropdownMenu';
-export {
-  default as DropdownToggle,
-  type DropdownToggleProps,
-} from './DropdownToggle';
+export { default as Menu, type MenuProps } from './Menu';
+export { default as MenuToggle, type MenuToggleProps } from './MenuToggle';
+export { default as MenuList, type MenuListProps } from './MenuList';
+export { default as MenuItem, type MenuItemProps } from './MenuItem';
+export { default as MenuHeader, type MenuHeaderProps } from './MenuHeader';
+export { default as MenuDivider, type MenuDividerProps } from './MenuDivider';
+export { default as Submenu, type SubmenuProps } from './Submenu';
+export { default as ButtonMenu, type ButtonMenuProps } from './ButtonMenu';
 export { default as Fade, type FadeProps } from './Fade';
 export { default as Accordion, type AccordionProps } from './Accordion';
 export {
@@ -206,17 +197,17 @@ export {
   type UncontrolledAlertProps,
 } from './UncontrolledAlert';
 export {
-  default as UncontrolledButtonDropdown,
-  type UncontrolledButtonDropdownProps,
-} from './UncontrolledButtonDropdown';
+  default as UncontrolledButtonMenu,
+  type UncontrolledButtonMenuProps,
+} from './UncontrolledButtonMenu';
 export {
   default as UncontrolledCollapse,
   type UncontrolledCollapseProps,
 } from './UncontrolledCollapse';
 export {
-  default as UncontrolledDropdown,
-  type UncontrolledDropdownProps,
-} from './UncontrolledDropdown';
+  default as UncontrolledMenu,
+  type UncontrolledMenuProps,
+} from './UncontrolledMenu';
 export {
   default as UncontrolledTooltip,
   type UncontrolledTooltipProps,
@@ -227,7 +218,12 @@ export {
   default as PlaceholderButton,
   type PlaceholderButtonProps,
 } from './PlaceholderButton';
-export { DropdownContext, type DropdownContextValue } from './DropdownContext';
+export {
+  MenuContext,
+  type MenuAutoClose,
+  type MenuContextValue,
+  type MenuPlacement,
+} from './MenuContext';
 export {
   AccordionContext,
   type AccordionContextValue,

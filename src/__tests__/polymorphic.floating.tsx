@@ -1,17 +1,20 @@
-// Compile-only: polymorphic `tag` typing (floating, dropdown, carousel groups).
+// Compile-only: polymorphic `tag` typing (floating, menu, carousel groups).
 import type { ReactNode } from 'react';
 import {
-  ButtonDropdown,
+  ButtonMenu,
   CarouselItem,
-  Dropdown,
-  DropdownItem,
-  DropdownMenu,
-  DropdownToggle,
+  Menu,
+  MenuDivider,
+  MenuHeader,
+  MenuItem,
+  MenuList,
+  MenuToggle,
+  Submenu,
   PopoverBody,
   PopoverHeader,
   FloatingContent,
-  UncontrolledButtonDropdown,
-  UncontrolledDropdown,
+  UncontrolledButtonMenu,
+  UncontrolledMenu,
   type PopoverProps,
   type UncontrolledTooltipProps,
 } from '..';
@@ -28,21 +31,32 @@ export const tooltipProps: UncontrolledTooltipProps = { target: 'x' };
 
 export const ok = (
   <>
-    <DropdownItem tag={Link} to="/" replace />
-    <DropdownItem href="/x" onClick={(e) => e.preventDefault()} />
-    <DropdownItem tag="a" href="/x" target="_blank" />
-    <DropdownItem ref={(el: HTMLButtonElement | null) => void el} />
-    <DropdownToggle tag={Link} to="/" caret />
-    <DropdownToggle tag={cond ? 'button' : 'a'} onClick={() => {}} caret />
-    <DropdownToggle color="primary" variant="outline" size="sm" href="/x" />
-    <DropdownToggle nav caret data-testid="x" />
-    <DropdownMenu tag="ul" end data-testid="x" />
-    <DropdownMenu tag={Link} to="/" />
-    <Dropdown tag="li" isOpen toggle={() => {}} />
-    <Dropdown tag={Link} to="/" />
-    <ButtonDropdown direction="up" isOpen toggle={() => {}} />
-    <UncontrolledDropdown tag="li" onToggle={(_e, isOpen) => void isOpen} />
-    <UncontrolledButtonDropdown defaultOpen />
+    <MenuItem tag={Link} to="/" replace />
+    <MenuItem href="/x" onClick={(e) => e.preventDefault()} />
+    <MenuItem tag="a" href="/x" target="_blank" />
+    <MenuItem ref={(el: HTMLButtonElement | null) => void el} />
+    <MenuItem selected check description="x" icon={<svg />} />
+    <MenuToggle tag={Link} to="/" />
+    <MenuToggle tag={cond ? 'button' : 'a'} onClick={() => {}} />
+    <MenuToggle color="primary" variant="outline" size="sm" href="/x" split />
+    <MenuToggle nav data-testid="x" />
+    <MenuList tag="ul" translucent scrollable data-testid="x" />
+    <MenuList tag={Link} to="/" />
+    <MenuList persist container="body" onOpened={() => {}} />
+    <MenuHeader tag="h5" id="x" />
+    <MenuDivider tag="div" />
+    <Menu isOpen toggle={() => {}} placement="end-start" autoClose="inside" />
+    <Menu menuRole="listbox" inNavbar a11y={false} />
+    <Submenu
+      label="More"
+      trigger="click"
+      delay={200}
+      menuProps={{ translucent: true }}
+    />
+    <ButtonMenu placement="top-start" isOpen toggle={() => {}} size="sm" />
+    <ButtonMenu tag="span" vertical />
+    <UncontrolledMenu onToggle={(_e, isOpen) => void isOpen} />
+    <UncontrolledButtonMenu defaultOpen tag="span" />
     <PopoverBody tag={Link} to="/" />
     <PopoverHeader tag="h5" id="x" />
     <FloatingContent tag="span" target="x" id="x">
@@ -66,23 +80,33 @@ export const ok = (
 export const bad = (
   <>
     {/* @ts-expect-error typo on Link prop */}
-    <DropdownItem tag={Link} too="/" />
+    <MenuItem tag={Link} too="/" />
     {/* @ts-expect-error `to` is required by Link */}
-    <DropdownItem tag={Link} />
+    <MenuItem tag={Link} />
     {/* @ts-expect-error unknown prop */}
-    <DropdownItem colour="x" />
+    <MenuItem colour="x" />
     {/* @ts-expect-error typo on Link prop */}
-    <DropdownToggle tag={Link} too="/" />
+    <MenuToggle tag={Link} too="/" />
     {/* @ts-expect-error unknown prop */}
-    <DropdownToggle colour="x" />
+    <MenuToggle colour="x" />
+    {/* @ts-expect-error `caret` was removed */}
+    <MenuToggle caret />
     {/* @ts-expect-error typo on DOM prop */}
-    <DropdownToggle tag={cond ? 'button' : 'a'} onClik={() => {}} />
+    <MenuToggle tag={cond ? 'button' : 'a'} onClik={() => {}} />
     {/* @ts-expect-error typo on Link prop */}
-    <DropdownMenu tag={Link} too="/" />
+    <MenuList tag={Link} too="/" />
+    {/* @ts-expect-error `end` was removed (use placement) */}
+    <MenuList end />
+    {/* @ts-expect-error Menu renders no element: no tag */}
+    <Menu tag="li" />
+    {/* @ts-expect-error `direction` was replaced by `placement` */}
+    <Menu direction="up" />
+    {/* @ts-expect-error invalid autoClose */}
+    <Menu autoClose="always" />
     {/* @ts-expect-error typo on Link prop */}
-    <Dropdown tag={Link} too="/" />
+    <ButtonMenu tag={Link} too="/" />
     {/* @ts-expect-error unknown prop */}
-    <UncontrolledDropdown defaultopen />
+    <UncontrolledMenu defaultopen />
     {/* @ts-expect-error unknown prop */}
     <PopoverBody colour="x" />
     {/* @ts-expect-error typo on Link prop */}
@@ -99,13 +123,15 @@ export const bad = (
 export const badStringTag = (
   <>
     {/* @ts-expect-error typo on DOM prop */}
-    <DropdownToggle tag="a" onClik={() => {}} />
+    <MenuToggle tag="a" onClik={() => {}} />
     {/* @ts-expect-error typo on DOM prop */}
-    <DropdownMenu tag="ul" onClik={() => {}} />
+    <MenuList tag="ul" onClik={() => {}} />
     {/* @ts-expect-error typo on DOM prop */}
-    <Dropdown tag="li" onClik={() => {}} />
+    <MenuItem tag="a" onClik={() => {}} />
     {/* @ts-expect-error typo on DOM prop */}
-    <UncontrolledDropdown tag="li" onClik={() => {}} />
+    <ButtonMenu tag="span" onClik={() => {}} />
+    {/* @ts-expect-error typo on DOM prop */}
+    <UncontrolledButtonMenu tag="span" onClik={() => {}} />
     {/* @ts-expect-error typo on DOM prop */}
     <FloatingContent tag="span" target="x" onClik={() => {}}>
       x
