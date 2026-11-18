@@ -120,13 +120,16 @@ function MenuItem<T extends ElementType = 'button'>({
     cssModule,
   );
 
-  const itemProps = inert
-    ? { tabIndex: -1 }
-    : {
-        tabIndex: 0,
-        role: listbox ? 'option' : 'menuitem',
-        'aria-selected': listbox ? !!selected : undefined,
-      };
+  // A disabled listbox option is still an option (`aria-disabled`), just not focusable.
+  const option = listbox && disabled && !header && !divider && !text;
+  const itemProps =
+    inert && !option
+      ? { tabIndex: -1 }
+      : {
+          tabIndex: inert ? -1 : 0,
+          role: listbox ? 'option' : 'menuitem',
+          'aria-selected': listbox ? !!selected : undefined,
+        };
 
   let content: ReactNode = children;
   if (!inert || disabled) {
@@ -166,7 +169,9 @@ function MenuItem<T extends ElementType = 'button'>({
       {...itemProps}
       {...props}
       disabled={Tag === 'button' ? disabled : undefined}
-      aria-disabled={Tag !== 'button' && disabled ? true : undefined}
+      aria-disabled={
+        (Tag !== 'button' || option) && disabled ? true : undefined
+      }
       ref={innerRef ?? ref}
       className={classes}
       onClick={handleClick}

@@ -357,6 +357,25 @@ describe('Menu', () => {
       );
     });
 
+    it('listbox: disabled items stay options with aria-disabled', () => {
+      render(
+        <Menu isOpen toggle={() => {}} menuRole="listbox">
+          <MenuToggle>Toggle</MenuToggle>
+          <MenuList>
+            <MenuItem disabled>Off</MenuItem>
+            <MenuItem header>Head</MenuItem>
+          </MenuList>
+        </Menu>,
+      );
+      const off = screen.getByText('Off');
+      expect(off).toHaveAttribute('role', 'option');
+      expect(off).toHaveAttribute('aria-disabled', 'true');
+      expect(off).toHaveAttribute('aria-selected', 'false');
+      expect(off).toHaveAttribute('tabindex', '-1');
+      expect(off).toBeDisabled();
+      expect(screen.getByText('Head')).not.toHaveAttribute('role');
+    });
+
     it('menu (default): menuitems', () => {
       render(
         <Menu isOpen toggle={() => {}}>
