@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
   Form,
-  FormGroup,
+  FormField,
   Label,
   Input,
   FormText,
@@ -10,16 +10,16 @@ import {
 function Example() {
   const [value, setValue] = useState('Some plain text/ static value');
   return (
-    <Form>
-      <FormGroup>
+    <Form className="vstack gap-3">
+      <FormField>
         <Label for="exampleEmail">Plain Text (Static)</Label>
         <Input
           plaintext
           value={value}
           onChange={(e) => setValue(e.target.value)}
         />
-      </FormGroup>
-      <FormGroup>
+      </FormField>
+      <FormField>
         <Label for="exampleEmail">Email</Label>
         <Input
           type="email"
@@ -27,8 +27,8 @@ function Example() {
           id="exampleEmail"
           placeholder="with a placeholder"
         />
-      </FormGroup>
-      <FormGroup>
+      </FormField>
+      <FormField>
         <Label for="examplePassword">Password</Label>
         <Input
           type="password"
@@ -36,8 +36,8 @@ function Example() {
           id="examplePassword"
           placeholder="password placeholder"
         />
-      </FormGroup>
-      <FormGroup>
+      </FormField>
+      <FormField>
         <Label for="exampleUrl">Url</Label>
         <Input
           type="url"
@@ -45,8 +45,8 @@ function Example() {
           id="exampleUrl"
           placeholder="url placeholder"
         />
-      </FormGroup>
-      <FormGroup>
+      </FormField>
+      <FormField>
         <Label for="exampleNumber">Number</Label>
         <Input
           type="number"
@@ -54,8 +54,8 @@ function Example() {
           id="exampleNumber"
           placeholder="number placeholder"
         />
-      </FormGroup>
-      <FormGroup>
+      </FormField>
+      <FormField>
         <Label for="exampleDatetime">Datetime</Label>
         <Input
           type="datetime"
@@ -63,8 +63,8 @@ function Example() {
           id="exampleDatetime"
           placeholder="datetime placeholder"
         />
-      </FormGroup>
-      <FormGroup>
+      </FormField>
+      <FormField>
         <Label for="exampleDate">Date</Label>
         <Input
           type="date"
@@ -72,8 +72,8 @@ function Example() {
           id="exampleDate"
           placeholder="date placeholder"
         />
-      </FormGroup>
-      <FormGroup>
+      </FormField>
+      <FormField>
         <Label for="exampleTime">Time</Label>
         <Input
           type="time"
@@ -81,8 +81,8 @@ function Example() {
           id="exampleTime"
           placeholder="time placeholder"
         />
-      </FormGroup>
-      <FormGroup>
+      </FormField>
+      <FormField>
         <Label for="exampleColor">Color</Label>
         <Input
           type="color"
@@ -90,8 +90,8 @@ function Example() {
           id="exampleColor"
           placeholder="color placeholder"
         />
-      </FormGroup>
-      <FormGroup>
+      </FormField>
+      <FormField>
         <Label for="exampleSearch">Search</Label>
         <Input
           type="search"
@@ -99,8 +99,8 @@ function Example() {
           id="exampleSearch"
           placeholder="search placeholder"
         />
-      </FormGroup>
-      <FormGroup>
+      </FormField>
+      <FormField>
         <Label for="exampleSelect">Select</Label>
         <Input type="select" name="select" id="exampleSelect">
           <option>1</option>
@@ -109,8 +109,8 @@ function Example() {
           <option>4</option>
           <option>5</option>
         </Input>
-      </FormGroup>
-      <FormGroup>
+      </FormField>
+      <FormField>
         <Label for="exampleSelectMulti">Select Multiple</Label>
         <Input
           type="select"
@@ -124,31 +124,37 @@ function Example() {
           <option>4</option>
           <option>5</option>
         </Input>
-      </FormGroup>
-      <FormGroup>
+      </FormField>
+      <FormField>
         <Label for="exampleText">Text Area</Label>
         <Input type="textarea" name="text" id="exampleText" />
-      </FormGroup>
-      <FormGroup>
+      </FormField>
+      <FormField>
         <Label for="exampleFile">File</Label>
         <Input type="file" name="file" id="exampleFile" />
-        <FormText color="muted">
+        <FormText>
           This is some placeholder block-level help text for the above input.
           It&lsquo;s a bit lighter and easily wraps to a new line.
         </FormText>
-      </FormGroup>
-      <FormGroup>
+      </FormField>
+      <FormField>
         <Label for="exampleRange">Range</Label>
         <Input type="range" name="range" id="exampleRange" />
-      </FormGroup>
-      <FormGroup check>
-        <Input type="radio" /> Option one is this and that—be sure to
-        <Label check>include why it&lsquo;s great</Label>
-      </FormGroup>
-      <FormGroup check>
-        <Input type="checkbox" />
-        <Label check>Check me out</Label>
-      </FormGroup>
+      </FormField>
+      <FormField>
+        <Input type="radio" id="exampleRadio" />
+        <label htmlFor="exampleRadio">
+          Option one is this and that—be sure to include why it&lsquo;s great
+        </label>
+      </FormField>
+      <FormField>
+        <Input type="checkbox" id="exampleCheck" />
+        <label htmlFor="exampleCheck">Check me out</label>
+      </FormField>
+      <FormField>
+        <Input type="switch" id="exampleSwitch" />
+        <label htmlFor="exampleSwitch">Switch</label>
+      </FormField>
     </Form>
   );
 }

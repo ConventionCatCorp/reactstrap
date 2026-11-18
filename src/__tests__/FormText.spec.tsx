@@ -27,22 +27,22 @@ describe('FormText', () => {
     expect(screen.getByText('Yo!')).not.toHaveClass('form-text');
   });
 
-  it('should render with "text-muted" class by default', () => {
+  it('should render no color class by default', () => {
     render(<FormText>Yo!</FormText>);
 
-    expect(screen.getByText('Yo!')).toHaveClass('text-muted');
+    expect(screen.getByText('Yo!').className).toBe('form-text');
   });
 
-  it('should render without "text-*" class when color is and empty string', () => {
-    render(<FormText color="">Yo!</FormText>);
+  it('should render with "fg-${color}" class when color is provided', () => {
+    render(<FormText color="danger">Yo!</FormText>);
 
-    expect(screen.getByText('Yo!')).not.toHaveClass('text-*');
+    expect(screen.getByText('Yo!')).toHaveClass('form-text fg-danger');
   });
 
-  it('should render with "text-${color}" class when color is provided', () => {
-    render(<FormText color="yoyo">Yo!</FormText>);
+  it('should render with "fg-${level}" class for a foreground level', () => {
+    render(<FormText color="3">Yo!</FormText>);
 
-    expect(screen.getByText('Yo!')).toHaveClass('text-yoyo');
+    expect(screen.getByText('Yo!')).toHaveClass('fg-3');
   });
 
   it('should render additional classes', () => {

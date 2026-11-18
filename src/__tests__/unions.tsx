@@ -40,8 +40,8 @@ export const ok = (
     <Placeholder animation="wave" size="xs" xs={6} />
     <Placeholder animation="pulse" />
     <List type="unstyled" />
-    <FormText color="" />
-    <FormText color="muted" />
+    <FormText color="2" />
+    <FormText color="body" />
     <InputGroup size="sm" />
     <Row xs={2} md="auto" />
     <Col xs="auto" md={{ size: 4, order: 'last', offset: 1 }} />

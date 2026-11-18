@@ -8,61 +8,35 @@ import {
 
 export interface FormGroupOwnProps {
   className?: string;
-  /** Lay out as a grid row */
-  row?: boolean;
-  /** Wrap a checkbox/radio (`.form-check`) */
-  check?: boolean;
-  /** Wrap a switch (`.form-check.form-switch`) */
-  switch?: boolean;
-  /** Inline check/switch */
-  inline?: boolean;
-  /** Floating label wrapper (`.form-floating`) */
-  floating?: boolean;
-  /** Omit the default `mb-3` margin */
-  noMargin?: boolean;
-  /** Adds `.disabled` to check/switch groups; sets `disabled` on a `fieldset` tag */
+  /** Disables every control inside (native `disabled`; only applied when rendering a `fieldset`) */
   disabled?: boolean;
   cssModule?: CSSModule;
 }
 
-export type FormGroupProps<T extends ElementType = 'div'> = FormGroupOwnProps &
-  PolymorphicExtras<FormGroupOwnProps, T>;
+export type FormGroupProps<T extends ElementType = 'fieldset'> =
+  FormGroupOwnProps & PolymorphicExtras<FormGroupOwnProps, T>;
 
-function FormGroup<T extends ElementType = 'div'>({
+/**
+ * Groups related fields (`.form-group`, a grid with a gap): by default a `<fieldset>` holding a
+ * `<legend>` and several `FormField`s.
+ */
+function FormGroup<T extends ElementType = 'fieldset'>({
   className,
   cssModule,
-  row,
   disabled,
-  check,
-  inline,
-  floating,
-  noMargin,
   tag,
-  switch: switchProp,
   ...attributes
 }: FormGroupProps<T>) {
-  const Tag: ElementType = tag ?? 'div';
-  const formCheck = check || switchProp;
-
-  const classes = mapToCssModules(
-    classNames(
-      className,
-      row && 'row',
-      formCheck && 'form-check',
-      switchProp && 'form-switch',
-      !(formCheck || noMargin) && 'mb-3',
-      formCheck && inline && 'form-check-inline',
-      formCheck && disabled && 'disabled',
-      floating && 'form-floating',
-    ),
-    cssModule,
-  );
+  const Tag: ElementType = tag ?? 'fieldset';
 
   return (
     <Tag
       {...attributes}
       disabled={Tag === 'fieldset' ? disabled : undefined}
-      className={classes}
+      className={mapToCssModules(
+        classNames(className, 'form-group'),
+        cssModule,
+      )}
     />
   );
 }

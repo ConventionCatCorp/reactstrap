@@ -1,15 +1,15 @@
 import {
   Button,
   Form,
-  FormGroup,
+  FormField,
   Label,
   Input,
 } from '@conventioncatcorp/reactstrap';
 
 function Example() {
   return (
-    <Form>
-      <FormGroup>
+    <Form className="vstack gap-3">
+      <FormField>
         <Label for="exampleEmail" hidden>
           Email
         </Label>
@@ -19,8 +19,8 @@ function Example() {
           id="exampleEmail"
           placeholder="Email"
         />
-      </FormGroup>{' '}
-      <FormGroup>
+      </FormField>{' '}
+      <FormField>
         <Label for="examplePassword" hidden>
           Password
         </Label>
@@ -30,7 +30,7 @@ function Example() {
           id="examplePassword"
           placeholder="Password"
         />
-      </FormGroup>{' '}
+      </FormField>{' '}
       <Button>Submit</Button>
     </Form>
   );

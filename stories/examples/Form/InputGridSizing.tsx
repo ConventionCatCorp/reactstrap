@@ -1,15 +1,9 @@
-import {
-  Col,
-  Form,
-  FormGroup,
-  Label,
-  Input,
-} from '@conventioncatcorp/reactstrap';
+import { Col, Form, Row, Label, Input } from '@conventioncatcorp/reactstrap';
 
 function Example() {
   return (
     <Form>
-      <FormGroup row>
+      <Row className="mb-3">
         <Label for="exampleEmail" sm={2} size="lg">
           Email
         </Label>
@@ -22,8 +16,8 @@ function Example() {
             bsSize="lg"
           />
         </Col>
-      </FormGroup>
-      <FormGroup row>
+      </Row>
+      <Row className="mb-3">
         <Label for="exampleEmail2" sm={2}>
           Email
         </Label>
@@ -35,7 +29,7 @@ function Example() {
             placeholder="default"
           />
         </Col>
-      </FormGroup>
+      </Row>
     </Form>
   );
 }

@@ -1,7 +1,7 @@
 import {
   Button,
   Form,
-  FormGroup,
+  FormFloating,
   Label,
   Input,
 } from '@conventioncatcorp/reactstrap';
@@ -10,34 +10,35 @@ function Example() {
   return (
     <>
       <p>
-        Wrap a pair of <code>&lt;Input&gt;</code> and <code>&lt;Label&gt;</code>{' '}
-        components in <code>&lt;FormGroup floating&gt;</code> to enable floating
-        labels with Bootstrap’s textual form fields. A <code>placeholder</code>{' '}
-        is required on each <code>&lt;Input&gt;</code> as our method of CSS-only
-        floating labels uses the <code>:placeholder-shown</code> pseudo-element.
-        Also note that the <code>&lt;Input&gt;</code> must come first so we can
-        utilize a sibling selector (e.g., <code>~</code>).
+        Wrap a <code>&lt;Label&gt;</code> and an <code>&lt;Input&gt;</code> in{' '}
+        <code>&lt;FormFloating&gt;</code>. The label comes{' '}
+        <strong>first</strong>, and every <code>&lt;Input&gt;</code> needs a
+        non-empty <code>placeholder</code>: the CSS-only float uses{' '}
+        <code>:placeholder-shown</code>. <code>always</code> keeps the label
+        floated.
       </p>
-      <Form>
-        <FormGroup floating>
+      <Form className="vstack gap-3">
+        <FormFloating>
+          <Label for="exampleEmail">Email</Label>
           <Input
             type="email"
             name="email"
             id="exampleEmail"
-            placeholder="Email"
+            placeholder="name@example.com"
           />
-          <Label for="exampleEmail">Email</Label>
-        </FormGroup>{' '}
-        <FormGroup floating>
+        </FormFloating>
+        <FormFloating always>
+          <Label for="examplePassword">Password</Label>
           <Input
             type="password"
             name="password"
             id="examplePassword"
             placeholder="Password"
           />
-          <Label for="examplePassword">Password</Label>
-        </FormGroup>{' '}
-        <Button>Submit</Button>
+        </FormFloating>
+        <div>
+          <Button>Submit</Button>
+        </div>
       </Form>
     </>
   );

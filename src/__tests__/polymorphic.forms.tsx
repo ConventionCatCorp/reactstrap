@@ -5,8 +5,12 @@ import {
   BreadcrumbDivider,
   BreadcrumbItem,
   BreadcrumbLink,
+  ButtonCheck,
   Form,
   FormFeedback,
+  FormField,
+  FormFieldContent,
+  FormFloating,
   FormGroup,
   FormText,
   Input,
@@ -23,6 +27,7 @@ import {
   Pagination,
   PaginationItem,
   PaginationLink,
+  Range,
 } from '..';
 
 const Link = (props: {
@@ -36,8 +41,44 @@ export const ok = (
     <Form tag={Link} to="/" />
     <Form onSubmit={(e) => e.preventDefault()} noValidate />
     <FormFeedback tag={Link} to="/" valid tooltip />
-    <FormGroup tag="fieldset" disabled check />
-    <FormGroup tag={Link} to="/" row />
+    <Form validate="valid" noValidate={false} />
+    <Form validate />
+    <FormGroup disabled />
+    <FormGroup tag="div" aria-label="x" />
+    <FormGroup tag={Link} to="/" />
+    <FormField card tag={Link} to="/" />
+    <FormField tag="li" />
+    <FormFieldContent tag={Link} to="/" />
+    <FormFloating always invalid tag={Link} to="/" />
+    <ButtonCheck
+      type="radio"
+      name="r"
+      color="primary"
+      variant="solid"
+      size="sm"
+    />
+    <ButtonCheck
+      innerRef={(el: HTMLInputElement | null) => void el}
+      defaultChecked
+      onChange={(e) => e.currentTarget.checked}
+    />
+    <Range
+      min={0}
+      max={10}
+      step={0.5}
+      bubble
+      formatter={(n) => `${n}%`}
+      ticks={[0, { value: 5, label: 'Mid' }, 10]}
+      color="success"
+      invalid
+      onValueChange={(n: number) => n}
+      onChange={(e) => e.currentTarget.valueAsNumber}
+      ref={(el: HTMLInputElement | null) => void el}
+    />
+    <Input type="switch" bsSize="lg" color="success" wrapperClassName="x" />
+    <Input type="checkbox" indeterminate color="danger" bsSize="sm" />
+    <Input type="range" min={0} max={5} wrapperClassName="x" />
+    <Input ghost placeholder="x" />
     <FormText tag={Link} to="/" color="danger" />
     <Input type="email" placeholder="x" bsSize="sm" invalid />
     <Input type="select" multiple>
@@ -47,7 +88,7 @@ export const ok = (
     <Input tag={Link} to="/" />
     <InputGroup size="lg" tag={Link} to="/" />
     <InputGroupText tag={Link} to="/" />
-    <Label for="x" sm={2} md={{ size: 4, offset: 1 }} check />
+    <Label for="x" sm={2} md={{ size: 4, offset: 1 }} />
     <Label tag={Link} to="/" hidden />
     <Nav tag={Link} to="/" tabs vertical="md" />
     <NavItem tag={Link} to="/" active />
@@ -85,8 +126,24 @@ export const ok = (
 
 export const bad = (
   <>
-    {/* @ts-expect-error unknown prop */}
-    <FormGroup chek />
+    {/* @ts-expect-error removed in v6: use FormField */}
+    <FormGroup check />
+    {/* @ts-expect-error removed in v6 */}
+    <FormGroup row />
+    {/* @ts-expect-error removed in v6: use a plain <label> */}
+    <Label check />
+    {/* @ts-expect-error removed in v6: wrap the input in InputGroupText */}
+    <Input type="checkbox" addon />
+    {/* @ts-expect-error validate is boolean | 'valid' */}
+    <Form validate="invalid" />
+    {/* @ts-expect-error ButtonCheck is a checkbox or radio */}
+    <ButtonCheck type="text" />
+    {/* @ts-expect-error ButtonCheck has no link variant */}
+    <ButtonCheck variant="link" />
+    {/* @ts-expect-error ticks are numbers */}
+    <Range ticks={['a']} />
+    {/* @ts-expect-error Range is always type="range" */}
+    <Range type="text" />
     {/* @ts-expect-error form has no href */}
     <Form href="/" />
     {/* @ts-expect-error unknown type */}

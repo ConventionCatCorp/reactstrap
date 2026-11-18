@@ -1476,38 +1476,38 @@ class Example45 extends React.Component {
         </FormGroup>
         <FormGroup tag="fieldset">
           <legend>Radio Buttons</legend>
-          <FormGroup check>
-            <Label check>
+          <FormGroup>
+            <Label>
               <Input type="radio" name="radio1" /> Option one is this and
               that—be sure to include why it's great
             </Label>
           </FormGroup>
-          <FormGroup check>
-            <Label check>
+          <FormGroup>
+            <Label>
               <Input type="radio" name="radio1" /> Option two can be something
               else and selecting it will deselect option one
             </Label>
           </FormGroup>
-          <FormGroup check disabled>
-            <Label check>
+          <FormGroup>
+            <Label>
               <Input type="radio" name="radio1" disabled /> Option three is
               disabled
             </Label>
           </FormGroup>
         </FormGroup>
-        <FormGroup check>
-          <Label check>
+        <FormGroup>
+          <Label>
             <Input type="checkbox" /> Check me out
           </Label>
         </FormGroup>
         <FormGroup tag="fieldset">
-          <FormGroup check inline>
-            <Label check>
+          <FormGroup>
+            <Label>
               <Input type="checkbox" /> Check me out
             </Label>
           </FormGroup>
-          <FormGroup check inline>
-            <Label check>
+          <FormGroup>
+            <Label>
               <Input type="checkbox" /> Check me out as well
             </Label>
           </FormGroup>
@@ -1522,7 +1522,7 @@ class Example46 extends React.Component {
   override render() {
     return (
       <Form>
-        <FormGroup row>
+        <FormGroup className="row">
           <Label for="exampleEmail" sm={2}>
             Email
           </Label>
@@ -1535,7 +1535,7 @@ class Example46 extends React.Component {
             />
           </Col>
         </FormGroup>
-        <FormGroup row>
+        <FormGroup className="row">
           <Label for="examplePassword" sm={2}>
             Password
           </Label>
@@ -1548,7 +1548,7 @@ class Example46 extends React.Component {
             />
           </Col>
         </FormGroup>
-        <FormGroup row>
+        <FormGroup className="row">
           <Label for="exampleSelect" sm={2}>
             Select
           </Label>
@@ -1556,7 +1556,7 @@ class Example46 extends React.Component {
             <Input type="select" name="select" id="exampleSelect" />
           </Col>
         </FormGroup>
-        <FormGroup row>
+        <FormGroup className="row">
           <Label for="exampleSelectMulti" sm={2}>
             Select Multiple
           </Label>
@@ -1569,7 +1569,7 @@ class Example46 extends React.Component {
             />
           </Col>
         </FormGroup>
-        <FormGroup row>
+        <FormGroup className="row">
           <Label for="exampleText" sm={2}>
             Text Area
           </Label>
@@ -1577,7 +1577,7 @@ class Example46 extends React.Component {
             <Input type="textarea" name="text" id="exampleText" />
           </Col>
         </FormGroup>
-        <FormGroup row>
+        <FormGroup className="row">
           <Label for="exampleFile" sm={2}>
             File
           </Label>
@@ -1589,42 +1589,42 @@ class Example46 extends React.Component {
             </FormText>
           </Col>
         </FormGroup>
-        <FormGroup tag="fieldset" row>
+        <FormGroup tag="fieldset" className="row">
           <legend className="col-form-legend col-sm-2">Radio Buttons</legend>
           <Col sm={10}>
-            <FormGroup check>
-              <Label check>
+            <FormGroup>
+              <Label>
                 <Input type="radio" name="radio2" /> Option one is this and
                 that—be sure to include why it's great
               </Label>
             </FormGroup>
-            <FormGroup check>
-              <Label check>
+            <FormGroup>
+              <Label>
                 <Input type="radio" name="radio2" /> Option two can be something
                 else and selecting it will deselect option one
               </Label>
             </FormGroup>
-            <FormGroup check disabled>
-              <Label check>
+            <FormGroup>
+              <Label>
                 <Input type="radio" name="radio2" disabled /> Option three is
                 disabled
               </Label>
             </FormGroup>
           </Col>
         </FormGroup>
-        <FormGroup row>
+        <FormGroup className="row">
           <Label for="checkbox2" sm={2}>
             Checkbox
           </Label>
           <Col sm={{ size: 10 }}>
-            <FormGroup check>
-              <Label check>
+            <FormGroup>
+              <Label>
                 <Input type="checkbox" id="checkbox2" /> Check me out
               </Label>
             </FormGroup>
           </Col>
         </FormGroup>
-        <FormGroup check row>
+        <FormGroup className="row">
           <Col sm={{ size: 10, offset: 2 }}>
             <Button>Submit</Button>
           </Col>
@@ -1823,14 +1823,14 @@ class Example49 extends React.Component {
             It's a bit lighter and easily wraps to a new line.
           </FormText>
         </FormGroup>
-        <FormGroup check>
-          <Label check>
+        <FormGroup>
+          <Label>
             <Input type="radio" /> Option one is this and that—be sure to
             include why it's great
           </Label>
         </FormGroup>
-        <FormGroup check>
-          <Label check>
+        <FormGroup>
+          <Label>
             <Input type="checkbox" /> Check me out
           </Label>
         </FormGroup>
@@ -1903,7 +1903,6 @@ const Example52 = (props: any) => {
       <InputGroup>
         <InputGroupText>
           <Input
-            addon
             type="checkbox"
             aria-label="Checkbox for following text input"
           />

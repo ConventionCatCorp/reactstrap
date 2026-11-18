@@ -13,7 +13,7 @@ export default {
       },
       description: {
         story:
-          'A switch has the markup of a custom checkbox but uses the `.form-switch` class to render a toggle switch. Consider using `role="switch"` to more accurately convey the nature of the control to assistive technologies that support this role. In older assistive technologies, it will simply be announced as a regular checkbox as a fallback. Switches also support the disabled attribute.',
+          '`<Input type="switch">` renders `<div class="switch"><input type="checkbox" role="switch" switch></div>`. `bsSize` and `color` go on the `.switch` wrapper (`wrapperClassName` adds classes there); `className`, `valid`/`invalid`, the ref and every other attribute go on the native input. Put it in a `FormField` with a plain `<label htmlFor>`.',
       },
     },
   },

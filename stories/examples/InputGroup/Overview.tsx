@@ -15,7 +15,6 @@ function Example() {
       <InputGroup>
         <InputGroupText>
           <Input
-            addon
             type="checkbox"
             aria-label="Checkbox for following text input"
           />

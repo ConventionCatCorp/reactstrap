@@ -11,8 +11,8 @@ export interface FormTextOwnProps {
   className?: string;
   /** Omit the `.form-text` class */
   inline?: boolean;
-  /** Text color (`text-${color}`); empty string for none */
-  color?: ThemeColor | 'muted' | 'body' | 'white' | '';
+  /** Text color (`fg-${color}`); `.form-text` alone renders `fg-2`-colored text */
+  color?: ThemeColor | '1' | '2' | '3' | '4' | 'body';
   cssModule?: CSSModule;
 }
 
@@ -23,13 +23,13 @@ function FormText<T extends ElementType = 'small'>({
   className,
   cssModule,
   inline,
-  color = 'muted',
+  color,
   tag,
   ...attributes
 }: FormTextProps<T>) {
   const Tag: ElementType = tag ?? 'small';
   const classes = mapToCssModules(
-    classNames(className, !inline && 'form-text', color && `text-${color}`),
+    classNames(className, !inline && 'form-text', color && `fg-${color}`),
     cssModule,
   );
 

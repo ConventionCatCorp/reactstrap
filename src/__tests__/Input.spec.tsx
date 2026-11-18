@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { createRef, type ReactNode } from 'react';
 import { render, screen } from '@testing-library/react';
 import { Input } from '..';
 import { testForDefaultTag } from '../testUtils';
@@ -117,118 +117,18 @@ describe('Input', () => {
     expect(screen.getByTestId('input')).toHaveClass('form-control-lg');
   });
 
-  it('should render with "form-select-${bsSize}" class when bsSize is "lg" or "sm" and type is select', () => {
+  it('should render select with "form-control form-control-${bsSize}"', () => {
     render(<Input type="select" bsSize="lg" data-testid="input" />);
-    expect(screen.getByTestId('input')).toHaveClass('form-select-lg');
-  });
-
-  it('should render with "form-control" class when size is nor "lg" nor "sm"', () => {
-    render(<Input bsSize={'5' as any} data-testid="input" />);
-    expect(screen.getByTestId('input')).toHaveClass('form-control');
-    expect(screen.getByTestId('input')).not.toHaveClass('form-control-sm');
-    expect(screen.getByTestId('input')).not.toHaveClass('form-control-lg');
-  });
-
-  it('should render with "form-select" class when size is nor "lg" nor "sm" and type is select', () => {
-    render(<Input type="select" bsSize={'5' as any} data-testid="input" />);
-    expect(screen.getByTestId('input')).toHaveClass('form-select');
-    expect(screen.getByTestId('input')).not.toHaveClass(
-      'form-select-sm form-select-lg',
+    expect(screen.getByTestId('input')).toHaveClass(
+      'form-control form-control-lg',
     );
-  });
-
-  it('should render with "form-control-${bsSize}" class when bsSize is provided', () => {
-    render(<Input bsSize="sm" data-testid="input" />);
-    expect(screen.getByTestId('input')).toHaveClass('form-control-sm');
-  });
-
-  it('should render with "form-select-${bsSize}" class when bsSize is provided and type is select', () => {
-    render(<Input type="select" bsSize="sm" data-testid="input" />);
-    expect(screen.getByTestId('input')).toHaveClass('form-select-sm');
+    expect(screen.getByTestId('input')).not.toHaveClass('form-select');
+    expect(screen.getByTestId('input')).not.toHaveClass('form-select-lg');
   });
 
   it('should render with "form-control" class by default', () => {
     render(<Input data-testid="input" />);
-    expect(screen.getByTestId('input')).toHaveClass('form-control');
-  });
-
-  it('should not render with "form-control-plaintext" nor "form-check-input" class by default', () => {
-    render(<Input data-testid="input" />);
-    expect(screen.getByTestId('input')).not.toHaveClass(
-      'form-control-plaintext',
-    );
-    expect(screen.getByTestId('input')).not.toHaveClass('form-check-input');
-  });
-
-  it('should not render with "form-control-plaintext" nor "form-check-input" class when type is file', () => {
-    render(<Input type="file" data-testid="input" />);
-    expect(screen.getByTestId('input')).not.toHaveClass(
-      'form-control-plaintext',
-    );
-    expect(screen.getByTestId('input')).not.toHaveClass('form-check-input');
-  });
-
-  it('should not render with "form-control" nor "form-control-plaintext" nor "form-check-input" class when type is select', () => {
-    render(<Input type="select" data-testid="input" />);
-    expect(screen.getByTestId('input')).not.toHaveClass('form-control');
-    expect(screen.getByTestId('input')).not.toHaveClass(
-      'form-control-plaintext',
-    );
-    expect(screen.getByTestId('input')).not.toHaveClass('form-check-input');
-  });
-
-  it('should not render with "form-control" nor "form-check-input" class when plaintext prop is truthy', () => {
-    render(<Input type="file" plaintext data-testid="input" />);
-    expect(screen.getByTestId('input')).not.toHaveClass('form-control');
-    expect(screen.getByTestId('input')).not.toHaveClass('form-check-input');
-  });
-  it('should not render nor "form-control-plaintext" nor "form-control" class when type is radio', () => {
-    render(<Input type="radio" data-testid="input" />);
-    expect(screen.getByTestId('input')).not.toHaveClass('form-control');
-    expect(screen.getByTestId('input')).not.toHaveClass(
-      'form-control-plaintext',
-    );
-  });
-
-  it('should not render nor "form-control-plaintext" nor "form-control" class when type is checkbox', () => {
-    render(<Input type="checkbox" data-testid="input" />);
-
-    expect(screen.getByTestId('input')).not.toHaveClass('form-control');
-    expect(screen.getByTestId('input')).not.toHaveClass(
-      'form-control-plaintext',
-    );
-  });
-
-  it('should render with "form-check-input" class when type is checkbox', () => {
-    render(<Input type="checkbox" data-testid="input" />);
-    expect(screen.getByTestId('input')).toHaveClass('form-check-input');
-  });
-
-  it('should render with "form-check-input" class when type is radio', () => {
-    render(<Input type="radio" data-testid="input" />);
-    expect(screen.getByTestId('input')).toHaveClass('form-check-input');
-  });
-
-  it('should render with "form-check-input" class when type is switch', () => {
-    render(<Input type="switch" data-testid="input" />);
-    expect(screen.getByTestId('input')).toHaveClass('form-check-input');
-  });
-
-  it('should not render with "form-check-input" nor "form-control" class when type is checkbox and addon is truthy', () => {
-    render(<Input addon type="checkbox" data-testid="input" />);
-    expect(screen.getByTestId('input')).not.toHaveClass('form-check-input');
-    expect(screen.getByTestId('input')).not.toHaveClass('form-control');
-  });
-
-  it('should not render with "form-check-input" nor "form-control" class when type is radio and addon is truthy', () => {
-    render(<Input addon type="radio" data-testid="input" />);
-    expect(screen.getByTestId('input')).not.toHaveClass('form-check-input');
-    expect(screen.getByTestId('input')).not.toHaveClass('form-control');
-  });
-
-  it('should render with "form-select" class when type is select', () => {
-    render(<Input type="select" data-testid="input" />);
-    expect(screen.getByTestId('input')).toHaveClass('form-select');
+    expect(screen.getByTestId('input').className).toBe('form-control');
   });
 
   it('should render with "form-control" class when type is file', () => {
@@ -236,14 +136,159 @@ describe('Input', () => {
     expect(screen.getByTestId('input')).toHaveClass('form-control');
   });
 
+  it('should render plaintext sizes', () => {
+    render(<Input plaintext bsSize="sm" data-testid="input" />);
+    expect(screen.getByTestId('input')).toHaveClass(
+      'form-control-plaintext form-control-sm',
+    );
+  });
+
+  it('should render "form-ghost" instead of "form-control" when ghost', () => {
+    render(<Input ghost invalid data-testid="input" />);
+    expect(screen.getByTestId('input')).toHaveClass('form-ghost is-invalid');
+    expect(screen.getByTestId('input')).not.toHaveClass('form-control');
+  });
+
+  describe('checkbox and radio', () => {
+    it('should render "check" on a checkbox without a wrapper', () => {
+      const { container } = render(<Input type="checkbox" />);
+      const input = container.firstElementChild!;
+      expect(input.tagName).toBe('INPUT');
+      expect(input.className).toBe('check');
+    });
+
+    it('should render "radio" on a radio', () => {
+      render(<Input type="radio" data-testid="input" />);
+      expect(screen.getByTestId('input').className).toBe('radio');
+    });
+
+    it('should map bsSize and color', () => {
+      render(
+        <>
+          <Input type="checkbox" bsSize="sm" color="success" data-testid="c" />
+          <Input type="radio" bsSize="lg" color="danger" data-testid="r" />
+        </>,
+      );
+      expect(screen.getByTestId('c')).toHaveClass(
+        'check check-sm theme-success',
+      );
+      expect(screen.getByTestId('r')).toHaveClass(
+        'radio radio-lg theme-danger',
+      );
+      expect(screen.getByTestId('c')).not.toHaveClass('form-control-sm');
+    });
+
+    it('should keep valid/invalid on the input', () => {
+      render(<Input type="checkbox" invalid data-testid="input" />);
+      expect(screen.getByTestId('input')).toHaveClass('check is-invalid');
+      expect(screen.getByTestId('input')).toHaveAttribute(
+        'aria-invalid',
+        'true',
+      );
+    });
+
+    it('should not render removed v5 classes', () => {
+      render(<Input type="checkbox" data-testid="input" />);
+      expect(screen.getByTestId('input')).not.toHaveClass('form-check-input');
+      expect(screen.getByTestId('input')).not.toHaveClass('form-control');
+    });
+
+    it('should set and clear indeterminate', () => {
+      const { rerender } = render(
+        <Input type="checkbox" indeterminate data-testid="input" />,
+      );
+      const input = screen.getByTestId<HTMLInputElement>('input');
+      expect(input.indeterminate).toBe(true);
+      rerender(
+        <Input type="checkbox" indeterminate={false} data-testid="input" />,
+      );
+      expect(input.indeterminate).toBe(false);
+    });
+
+    it('should leave indeterminate alone when undefined', () => {
+      const ref = createRef<HTMLInputElement>();
+      const { rerender } = render(<Input type="checkbox" innerRef={ref} />);
+      ref.current!.indeterminate = true;
+      rerender(<Input type="checkbox" innerRef={ref} className="x" />);
+      expect(ref.current!.indeterminate).toBe(true);
+    });
+  });
+
+  describe('switch', () => {
+    it('should render div.switch > input[type=checkbox][role=switch][switch]', () => {
+      const { container } = render(<Input type="switch" data-testid="input" />);
+      const wrapper = container.firstElementChild!;
+      const input = screen.getByTestId('input');
+      expect(wrapper.tagName).toBe('DIV');
+      expect(wrapper.className).toBe('switch');
+      expect(input.parentElement).toBe(wrapper);
+      expect(input).toHaveAttribute('type', 'checkbox');
+      expect(input).toHaveAttribute('role', 'switch');
+      expect(input).toHaveAttribute('switch', '');
+      expect(input).not.toHaveAttribute('class');
+      expect(screen.getByRole('switch')).toBe(input);
+    });
+
+    it('should put bsSize, color and wrapperClassName on the wrapper', () => {
+      render(
+        <Input
+          type="switch"
+          bsSize="lg"
+          color="success"
+          wrapperClassName="w"
+          className="i"
+          data-testid="input"
+        />,
+      );
+      const input = screen.getByTestId('input');
+      expect(input.parentElement).toHaveClass(
+        'switch switch-lg theme-success w',
+      );
+      expect(input.className).toBe('i');
+    });
+
+    it('should put valid/invalid and the ref on the input', () => {
+      const ref = createRef<HTMLInputElement>();
+      render(
+        <Input type="switch" invalid innerRef={ref} data-testid="input" />,
+      );
+      const input = screen.getByTestId('input');
+      expect(input).toHaveClass('is-invalid');
+      expect(input.parentElement).not.toHaveClass('is-invalid');
+      expect(ref.current).toBe(input);
+    });
+  });
+
+  describe('range', () => {
+    it('should delegate to Range', () => {
+      const { container } = render(
+        <Input
+          type="range"
+          className="i"
+          wrapperClassName="w"
+          color="success"
+          invalid
+          data-testid="input"
+        />,
+      );
+      const wrapper = container.firstElementChild!;
+      const input = screen.getByTestId('input');
+      expect(wrapper).toHaveClass('form-range w theme-success');
+      expect(input).toHaveClass('form-range-input i is-invalid');
+      expect(input).toHaveAttribute('type', 'range');
+      expect(input).not.toHaveClass('form-control');
+    });
+
+    it('should forward the ref to the input', () => {
+      const ref = createRef<HTMLInputElement>();
+      render(<Input type="range" innerRef={ref} />);
+      expect(ref.current).toBe(screen.getByRole('slider'));
+    });
+  });
+
   it('should render additional classes', () => {
     render(<Input className="other" data-testid="input" />);
     expect(screen.getByTestId('input')).toHaveClass('other');
-  });
-
-  it('should render checkbox type when type is switch', () => {
-    render(<Input type="switch" data-testid="input" />);
-    expect(screen.getByTestId('input')).toHaveAttribute('type', 'checkbox');
   });
 
   it('should render "select" and "textarea" without type property', () => {
@@ -252,12 +297,5 @@ describe('Input', () => {
 
     expect(screen.getByTestId('input')).not.toHaveAttribute('type');
     expect(screen.getByText('Yo!')).not.toHaveAttribute('type');
-  });
-
-  it('should render with "form-range" not "form-control" class when type is range', () => {
-    render(<Input type="range" data-testid="input" />);
-
-    expect(screen.getByTestId('input')).toHaveClass('form-range');
-    expect(screen.getByTestId('input')).not.toHaveClass('form-control');
   });
 });

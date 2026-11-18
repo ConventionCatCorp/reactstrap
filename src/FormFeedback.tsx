@@ -11,9 +11,15 @@ export interface FormFeedbackOwnProps {
   cssModule?: CSSModule;
   /** Render as `valid-*` instead of `invalid-*` */
   valid?: boolean;
-  /** Render as a tooltip instead of block feedback */
+  /** Render as a tooltip (`.tooltip.invalid-tooltip`) instead of block feedback */
   tooltip?: boolean;
 }
+
+/**
+ * Validation message (`.invalid-feedback`/`.valid-feedback`). Shown when it's a later sibling of a
+ * control with `.is-invalid`/`.is-valid`, or inside a `FormField` holding a check or input group in
+ * that state.
+ */
 
 export type FormFeedbackProps<T extends ElementType = 'div'> =
   FormFeedbackOwnProps & PolymorphicExtras<FormFeedbackOwnProps, T>;
@@ -31,6 +37,7 @@ function FormFeedback<T extends ElementType = 'div'>({
   const classes = mapToCssModules(
     classNames(
       className,
+      tooltip && 'tooltip',
       valid ? `valid-${validMode}` : `invalid-${validMode}`,
     ),
     cssModule,

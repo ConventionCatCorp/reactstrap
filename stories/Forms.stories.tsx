@@ -1,23 +1,43 @@
 import type { Meta } from '@storybook/react-vite';
 import {
+  ButtonCheck,
   Form,
+  FormFeedback,
+  FormField,
+  FormFieldContent,
+  FormFloating,
   FormGroup,
   Label,
   Input,
   FormText,
+  Range,
 } from '@conventioncatcorp/reactstrap';
 
 export default {
   title: 'Components/Forms',
   component: Form,
-  subcomponents: { FormGroup, Label, Input, FormText },
+  subcomponents: {
+    FormGroup,
+    FormField,
+    FormFieldContent,
+    FormFloating,
+    FormFeedback,
+    Label,
+    Input,
+    FormText,
+    Range,
+    ButtonCheck,
+  },
   parameters: {
     docs: {
       description: {
         component: `
-  [Bootstrap Forms](https://getbootstrap.com/docs/5.3/forms/overview/)
+  [Bootstrap Forms](https://getbootstrap.com/docs/6.0/forms/overview/)
 
   Form controls, layout options, and custom components for creating a wide variety of forms.
+  A \`FormField\` holds one label + control + help text + feedback; a \`FormGroup\` (a \`fieldset\`)
+  groups several fields. Checkboxes, radios and switches take a plain \`<label htmlFor>\`.
+  \`<Form validate>\` turns on Bootstrap's \`:user-invalid\` styles (\`data-bs-validate\`).
   `,
       },
     },
@@ -37,3 +57,6 @@ export { default as InputGridSizing } from './examples/Form/InputGridSizing';
 export { default as InputSizing } from './examples/Form/InputSizing';
 export { default as InputType } from './examples/Form/InputType';
 export { default as Switches } from './examples/Form/Switches';
+export { default as Range } from './examples/Form/Range';
+export { default as ButtonCheck } from './examples/Form/ButtonCheck';
+export { default as Validation } from './examples/Form/Validation';

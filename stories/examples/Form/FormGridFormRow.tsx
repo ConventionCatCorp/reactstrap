@@ -3,17 +3,17 @@ import {
   Row,
   Button,
   Form,
-  FormGroup,
+  FormField,
   Label,
   Input,
 } from '@conventioncatcorp/reactstrap';
 
 function Example() {
   return (
-    <Form>
-      <Row>
+    <Form className="vstack gap-3">
+      <Row className="g-3">
         <Col md={6}>
-          <FormGroup>
+          <FormField>
             <Label for="exampleEmail">Email</Label>
             <Input
               type="email"
@@ -21,10 +21,10 @@ function Example() {
               id="exampleEmail"
               placeholder="with a placeholder"
             />
-          </FormGroup>
+          </FormField>
         </Col>
         <Col md={6}>
-          <FormGroup>
+          <FormField>
             <Label for="examplePassword">Password</Label>
             <Input
               type="password"
@@ -32,10 +32,10 @@ function Example() {
               id="examplePassword"
               placeholder="password placeholder"
             />
-          </FormGroup>
+          </FormField>
         </Col>
       </Row>
-      <FormGroup>
+      <FormField>
         <Label for="exampleAddress">Address</Label>
         <Input
           type="text"
@@ -43,8 +43,8 @@ function Example() {
           id="exampleAddress"
           placeholder="1234 Main St"
         />
-      </FormGroup>
-      <FormGroup>
+      </FormField>
+      <FormField>
         <Label for="exampleAddress2">Address 2</Label>
         <Input
           type="text"
@@ -52,34 +52,34 @@ function Example() {
           id="exampleAddress2"
           placeholder="Apartment, studio, or floor"
         />
-      </FormGroup>
-      <Row>
+      </FormField>
+      <Row className="g-3">
         <Col md={6}>
-          <FormGroup>
+          <FormField>
             <Label for="exampleCity">City</Label>
             <Input type="text" name="city" id="exampleCity" />
-          </FormGroup>
+          </FormField>
         </Col>
         <Col md={4}>
-          <FormGroup>
+          <FormField>
             <Label for="exampleState">State</Label>
             <Input type="text" name="state" id="exampleState" />
-          </FormGroup>
+          </FormField>
         </Col>
         <Col md={2}>
-          <FormGroup>
+          <FormField>
             <Label for="exampleZip">Zip</Label>
             <Input type="text" name="zip" id="exampleZip" />
-          </FormGroup>
+          </FormField>
         </Col>
       </Row>
-      <FormGroup check>
+      <FormField>
         <Input type="checkbox" name="check" id="exampleCheck" />
-        <Label for="exampleCheck" check>
-          Check me out
-        </Label>
-      </FormGroup>
-      <Button>Sign in</Button>
+        <label htmlFor="exampleCheck">Check me out</label>
+      </FormField>
+      <div>
+        <Button>Sign in</Button>
+      </div>
     </Form>
   );
 }

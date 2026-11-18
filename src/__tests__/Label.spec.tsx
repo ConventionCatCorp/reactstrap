@@ -35,14 +35,9 @@ describe('Label', () => {
     expect(screen.getByText(/yo!/i)).toHaveClass('form-label');
   });
 
-  it('should render with "form-check-label" class when check is specified', () => {
-    render(<Label check>Yo!</Label>);
-    expect(screen.getByText(/yo!/i)).toHaveClass('form-check-label');
-  });
-
-  it('should not render with "form-label" class when check is specified', () => {
-    render(<Label check>Yo!</Label>);
-    expect(screen.getByText(/yo!/i)).not.toHaveClass('form-label');
+  it('should not render the removed v5 "form-check-label" class', () => {
+    render(<Label>Yo!</Label>);
+    expect(screen.getByText(/yo!/i)).not.toHaveClass('form-check-label');
   });
 
   it('should pass col size specific classes as Strings', () => {

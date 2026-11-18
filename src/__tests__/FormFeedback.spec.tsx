@@ -34,7 +34,21 @@ describe('FormFeedback', () => {
       </FormFeedback>,
     );
 
-    expect(screen.getByText(/yo/i)).toHaveClass('valid-tooltip');
+    expect(screen.getByText(/yo/i)).toHaveClass('tooltip valid-tooltip');
+    expect(screen.getByText(/yo/i)).not.toHaveClass('valid-feedback');
+  });
+
+  it('should render with "tooltip invalid-tooltip" classes', () => {
+    render(<FormFeedback tooltip>Yo!</FormFeedback>);
+
+    expect(screen.getByText(/yo/i)).toHaveClass('tooltip invalid-tooltip');
+    expect(screen.getByText(/yo/i)).not.toHaveClass('invalid-feedback');
+  });
+
+  it('should not render "tooltip" for block feedback', () => {
+    render(<FormFeedback>Yo!</FormFeedback>);
+
+    expect(screen.getByText(/yo/i)).not.toHaveClass('tooltip');
   });
 
   it('should render additional classes', () => {

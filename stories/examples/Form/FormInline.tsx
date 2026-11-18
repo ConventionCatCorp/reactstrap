@@ -2,7 +2,7 @@ import {
   Button,
   Col,
   Form,
-  FormGroup,
+  FormField,
   Label,
   Input,
   Row,
@@ -35,12 +35,10 @@ function Example() {
           />
         </Col>
         <Col>
-          <FormGroup check>
+          <FormField>
             <Input type="checkbox" name="checkbox" id="exampleCheckbox" />
-            <Label check for="exampleCheckbox">
-              Remember Me
-            </Label>
-          </FormGroup>
+            <label htmlFor="exampleCheckbox">Remember Me</label>
+          </FormField>
         </Col>
         <Col>
           <Button>Submit</Button>

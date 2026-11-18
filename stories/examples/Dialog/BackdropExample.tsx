@@ -8,7 +8,7 @@ import {
   Input,
   Label,
   Form,
-  FormGroup,
+  FormField,
 } from '@conventioncatcorp/reactstrap';
 
 function Example({ className }: { className?: string }) {
@@ -30,7 +30,7 @@ function Example({ className }: { className?: string }) {
   return (
     <div>
       <Form onSubmit={(e) => e.preventDefault()}>
-        <FormGroup>
+        <FormField className="mb-3">
           <Label for="backdrop">Backdrop value</Label>{' '}
           <Input
             type="select"
@@ -42,17 +42,16 @@ function Example({ className }: { className?: string }) {
             <option value="false">false</option>
             <option value="static">&ldquo;static&ldquo;</option>
           </Input>
-        </FormGroup>
-        <FormGroup className="mx-2" check>
-          <Label check>
-            <Input
-              type="checkbox"
-              checked={keyboard}
-              onChange={changeKeyboard}
-            />{' '}
-            Keyboard
-          </Label>
-        </FormGroup>{' '}
+        </FormField>
+        <FormField className="mb-3">
+          <Input
+            type="checkbox"
+            id="keyboard"
+            checked={keyboard}
+            onChange={changeKeyboard}
+          />
+          <label htmlFor="keyboard">Keyboard</label>
+        </FormField>
         <Button color="danger" onClick={toggle}>
           Click Me
         </Button>

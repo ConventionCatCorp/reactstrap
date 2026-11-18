@@ -1,33 +1,32 @@
 import { useState } from 'react';
-import { Form, FormGroup, Label, Input } from '@conventioncatcorp/reactstrap';
+import { Form, FormField, Input } from '@conventioncatcorp/reactstrap';
 
 function Example() {
   const [state, setState] = useState(true);
 
   return (
-    <Form>
-      <FormGroup switch>
-        <Input type="switch" />
-        <Label check>Default switch checkbox input</Label>
-      </FormGroup>
-      <FormGroup switch>
+    <Form className="vstack gap-3">
+      <FormField>
+        <Input type="switch" id="switch1" />
+        <label htmlFor="switch1">Default switch</label>
+      </FormField>
+      <FormField>
         <Input
           type="switch"
+          id="switch2"
           checked={state}
-          onChange={() => {
-            setState(!state);
-          }}
+          onChange={() => setState(!state)}
         />
-        <Label check>Checked switch checkbox input</Label>
-      </FormGroup>
-      <FormGroup switch disabled>
-        <Input type="switch" disabled />
-        <Label check>Disabled switch checkbox input</Label>
-      </FormGroup>
-      <FormGroup switch disabled>
-        <Input type="switch" checked disabled />
-        <Label check>Default switch checkbox input</Label>
-      </FormGroup>
+        <label htmlFor="switch2">Checked switch</label>
+      </FormField>
+      <FormField>
+        <Input type="switch" id="switch3" disabled />
+        <label htmlFor="switch3">Disabled switch</label>
+      </FormField>
+      <FormField>
+        <Input type="switch" id="switch4" bsSize="lg" color="success" />
+        <label htmlFor="switch4">Large success switch</label>
+      </FormField>
     </Form>
   );
 }

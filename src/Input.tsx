@@ -1,18 +1,25 @@
-import type {
-  ElementType,
-  InputHTMLAttributes,
-  ReactNode,
-  Ref,
-  SelectHTMLAttributes,
-  TextareaHTMLAttributes,
+import {
+  useLayoutEffect,
+  useRef,
+  type ElementType,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type Ref,
+  type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
 } from 'react';
 import classNames from 'classnames';
 import {
   mapToCssModules,
+  themeClass,
   warnOnce,
   type CSSModule,
   type PolymorphicExtras,
+  type Size,
+  type ThemeColor,
 } from './utils';
+import Range, { type RangeProps } from './Range';
+import { useMergedRef } from './hooks';
 
 export type InputType =
   | 'text'
@@ -45,17 +52,24 @@ export type InputType =
 export interface InputOwnProps {
   className?: string;
   children?: ReactNode;
-  /** Bootstrap sizing (`form-control-*` / `form-select-*`) */
-  bsSize?: 'lg' | 'sm';
-  /** Adds `.is-valid` */
+  /** Size: `form-control-*` on text/select controls, `check-*`/`radio-*` on checks, `switch-*` on the switch wrapper */
+  bsSize?: Size;
+  /** Adds `.is-valid` (on the native input for switches and ranges) */
   valid?: boolean;
-  /** Adds `.is-invalid` and `aria-invalid` */
+  /** Adds `.is-invalid` and `aria-invalid` (on the native input for switches and ranges) */
   invalid?: boolean;
+  /** Ref to the native control */
   innerRef?: Ref<any>;
   /** Render as read-only plain text (`.form-control-plaintext`) */
   plaintext?: boolean;
-  /** Checkbox/radio inside an input group: omit `.form-check-input` */
-  addon?: boolean;
+  /** Borderless control for composite wrappers such as `FormAdorn` (`.form-ghost` instead of `.form-control`) */
+  ghost?: boolean;
+  /** Checkbox/radio/switch/range theme color (`.theme-*`) */
+  color?: ThemeColor;
+  /** Sets the checkbox's `indeterminate` DOM property (left alone when `undefined`) */
+  indeterminate?: boolean;
+  /** Class of the wrapper of `type="switch"` (`.switch`) and `type="range"` (`.form-range`) */
+  wrapperClassName?: string;
   cssModule?: CSSModule;
 }
 
@@ -84,7 +98,10 @@ type IsUnion<T, U = T> = T extends unknown
   : never;
 
 type InputTypeProps<K extends InputType> = InputOwnProps & {
-  /** Input type; `select`/`textarea` render those elements, `switch` renders a checkbox */
+  /**
+   * Input type; `select`/`textarea` render those elements, `switch` renders
+   * `div.switch > input[type=checkbox][role=switch]`, `range` renders a `Range`
+   */
   type?: K;
 };
 
@@ -104,6 +121,9 @@ export type InputProps<
       >
     : PolymorphicExtras<InputTypeProps<K>, T>);
 
+// React 19 drops a boolean `switch`; the empty string renders `switch=""`.
+const switchAttributes = { role: 'switch', switch: '' } as object;
+
 function Input<
   K extends InputType = 'text',
   T extends ElementType = InputElement<K>,
@@ -115,27 +135,61 @@ function Input<
   valid,
   invalid,
   tag,
-  addon,
   plaintext,
+  ghost,
+  color,
+  indeterminate,
+  wrapperClassName,
   innerRef,
   ref,
   children,
   ...attributes
 }: InputProps<K, T>) {
+  const nodeRef = useRef<HTMLInputElement>(null);
+  const setRef = useMergedRef(nodeRef, innerRef ?? ref);
+
+  useLayoutEffect(() => {
+    if (indeterminate !== undefined && nodeRef.current) {
+      nodeRef.current.indeterminate = indeterminate;
+    }
+  }, [indeterminate]);
+
+  if (type === 'range') {
+    return (
+      <Range
+        {...(attributes as Omit<RangeProps, 'color'>)}
+        className={wrapperClassName}
+        inputClassName={className}
+        color={color}
+        valid={valid}
+        invalid={invalid}
+        innerRef={setRef}
+        cssModule={cssModule}
+      />
+    );
+  }
+
   const selectInput = type === 'select';
+  const isSwitch = type === 'switch';
+  const isCheck = type === 'checkbox' || type === 'radio';
   let Tag: ElementType =
     tag ?? (selectInput || type === 'textarea' ? type : 'input');
-  let formControlClass: string | false = 'form-control';
+  let formControlClass: string | undefined;
+  let sizeClass: string | undefined;
 
   if (plaintext) {
     formControlClass = 'form-control-plaintext';
+    sizeClass = bsSize && `form-control-${bsSize}`;
     Tag = tag ?? 'input';
-  } else if (type === 'range') {
-    formControlClass = 'form-range';
-  } else if (selectInput) {
-    formControlClass = 'form-select';
-  } else if (type === 'switch' || type === 'radio' || type === 'checkbox') {
-    formControlClass = !addon && 'form-check-input';
+  } else if (isCheck) {
+    const check = type === 'checkbox' ? 'check' : 'radio';
+    formControlClass = check;
+    sizeClass = bsSize && `${check}-${bsSize}`;
+  } else if (ghost) {
+    formControlClass = 'form-ghost';
+  } else if (!isSwitch) {
+    formControlClass = 'form-control';
+    sizeClass = bsSize && `form-control-${bsSize}`;
   }
 
   const classes = mapToCssModules(
@@ -143,9 +197,9 @@ function Input<
       className,
       invalid && 'is-invalid',
       valid && 'is-valid',
-      bsSize &&
-        (selectInput ? `form-select-${bsSize}` : `form-control-${bsSize}`),
+      sizeClass,
       formControlClass,
+      isCheck && themeClass(color),
     ),
     cssModule,
   );
@@ -160,22 +214,41 @@ function Input<
     children = undefined;
   }
 
-  return (
+  const control = (
     <Tag
       {...attributes}
+      {...(isSwitch ? switchAttributes : undefined)}
       type={
         Tag === 'input' || typeof tag === 'function'
-          ? type === 'switch'
+          ? isSwitch
             ? 'checkbox'
             : type
           : undefined
       }
-      ref={innerRef ?? ref}
-      className={classes}
+      ref={setRef}
+      className={classes || undefined}
       aria-invalid={invalid}
     >
       {children}
     </Tag>
+  );
+
+  if (!isSwitch) return control;
+
+  return (
+    <div
+      className={mapToCssModules(
+        classNames(
+          wrapperClassName,
+          'switch',
+          bsSize && `switch-${bsSize}`,
+          themeClass(color),
+        ),
+        cssModule,
+      )}
+    >
+      {control}
+    </div>
   );
 }
 

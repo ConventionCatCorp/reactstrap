@@ -12,8 +12,6 @@ export interface LabelOwnProps extends ColumnSizeProps {
   className?: string;
   /** Visually hide the label (`.visually-hidden`), keeping it for screen readers */
   hidden?: boolean;
-  /** Label for a checkbox/radio (`.form-check-label`) */
-  check?: boolean;
   /** Horizontal form label size (`col-form-label-${size}`) */
   size?: Size;
   /** Alias of `htmlFor` */
@@ -24,13 +22,16 @@ export interface LabelOwnProps extends ColumnSizeProps {
 export type LabelProps<T extends ElementType = 'label'> = LabelOwnProps &
   PolymorphicExtras<LabelOwnProps, T>;
 
+/**
+ * Form label: `.form-label`, or `.col-form-label[-sm|-lg]` with column props in horizontal forms.
+ * Labels of checkboxes/radios/switches take no class: use a plain `<label htmlFor>`.
+ */
 function Label<T extends ElementType = 'label'>({
   className,
   cssModule,
   hidden,
   widths,
   tag,
-  check,
   size,
   for: htmlFor,
   ...attributes
@@ -47,11 +48,10 @@ function Label<T extends ElementType = 'label'>({
     classNames(
       className,
       hidden && 'visually-hidden',
-      check && 'form-check-label',
       size && `col-form-label-${size}`,
       colClasses,
       colFormLabel && 'col-form-label',
-      !(check || colFormLabel) && 'form-label',
+      !colFormLabel && 'form-label',
     ),
     cssModule,
   );

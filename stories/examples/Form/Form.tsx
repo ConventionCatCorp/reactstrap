@@ -1,16 +1,18 @@
 import {
   Button,
   Form,
+  FormField,
+  FormFieldContent,
   FormGroup,
-  Label,
-  Input,
   FormText,
+  Input,
+  Label,
 } from '@conventioncatcorp/reactstrap';
 
 function Example() {
   return (
-    <Form>
-      <FormGroup>
+    <Form className="vstack gap-3">
+      <FormField>
         <Label for="exampleEmail">Email</Label>
         <Input
           type="email"
@@ -18,8 +20,8 @@ function Example() {
           id="exampleEmail"
           placeholder="with a placeholder"
         />
-      </FormGroup>
-      <FormGroup>
+      </FormField>
+      <FormField>
         <Label for="examplePassword">Password</Label>
         <Input
           type="password"
@@ -27,8 +29,8 @@ function Example() {
           id="examplePassword"
           placeholder="password placeholder"
         />
-      </FormGroup>
-      <FormGroup>
+      </FormField>
+      <FormField>
         <Label for="exampleSelect">Select</Label>
         <Input type="select" name="select" id="exampleSelect">
           <option>1</option>
@@ -37,8 +39,8 @@ function Example() {
           <option>4</option>
           <option>5</option>
         </Input>
-      </FormGroup>
-      <FormGroup>
+      </FormField>
+      <FormField>
         <Label for="exampleSelectMulti">Select Multiple</Label>
         <Input
           type="select"
@@ -52,43 +54,56 @@ function Example() {
           <option>4</option>
           <option>5</option>
         </Input>
-      </FormGroup>
-      <FormGroup>
+      </FormField>
+      <FormField>
         <Label for="exampleText">Text Area</Label>
         <Input type="textarea" name="text" id="exampleText" />
-      </FormGroup>
-      <FormGroup>
+      </FormField>
+      <FormField>
         <Label for="exampleFile">File</Label>
         <Input type="file" name="file" id="exampleFile" />
-        <FormText color="muted">
+        <FormText>
           This is some placeholder block-level help text for the above input.
           It&lsquo;s a bit lighter and easily wraps to a new line.
         </FormText>
-      </FormGroup>
-      <FormGroup tag="fieldset">
+      </FormField>
+      <FormGroup>
         <legend>Radio Buttons</legend>
-        <FormGroup check>
-          <Input type="radio" name="radio1" />{' '}
-          <Label check>
+        <FormField>
+          <Input type="radio" name="radio1" id="radio1a" />
+          <label htmlFor="radio1a">
             Option one is this and that—be sure to include why it&lsquo;s great
-          </Label>
-        </FormGroup>
-        <FormGroup check>
-          <Input type="radio" name="radio1" />{' '}
-          <Label check>
+          </label>
+        </FormField>
+        <FormField>
+          <Input type="radio" name="radio1" id="radio1b" />
+          <label htmlFor="radio1b">
             Option two can be something else and selecting it will deselect
             option one
-          </Label>
-        </FormGroup>
-        <FormGroup check disabled>
-          <Input type="radio" name="radio1" disabled />{' '}
-          <Label check>Option three is disabled</Label>
-        </FormGroup>
+          </label>
+        </FormField>
+        <FormField>
+          <Input type="radio" name="radio1" id="radio1c" disabled />
+          <label htmlFor="radio1c">Option three is disabled</label>
+        </FormField>
       </FormGroup>
-      <FormGroup check>
-        <Input type="checkbox" /> <Label check>Check me out</Label>
-      </FormGroup>
-      <Button>Submit</Button>
+      <FormField>
+        <Input type="checkbox" id="check1" />
+        <FormFieldContent>
+          <label htmlFor="check1">Check me out</label>
+          <FormText>Checks take a plain label; no class needed.</FormText>
+        </FormFieldContent>
+      </FormField>
+      <FormField card>
+        <Input type="checkbox" id="check2" />
+        <FormFieldContent>
+          <label htmlFor="check2">Card field</label>
+          <FormText>The whole card toggles the check.</FormText>
+        </FormFieldContent>
+      </FormField>
+      <div>
+        <Button>Submit</Button>
+      </div>
     </Form>
   );
 }
