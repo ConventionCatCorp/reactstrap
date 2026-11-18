@@ -1,23 +1,39 @@
 import type { ElementType, ReactNode, Ref } from 'react';
 import classNames from 'classnames';
+import { usePresence } from './hooks';
+import { useNodeRef } from './Transition';
 import {
   mapToCssModules,
   type CSSModule,
   type PolymorphicExtras,
 } from './utils';
-import Fade, { type FadeProps } from './Fade';
 
 export interface ToastOwnProps {
   children?: ReactNode;
   className?: string;
   cssModule?: CSSModule;
-  /** Toggle fade animation */
+  /**
+   * Fade in and out; `false` adds `toast-instant`.
+   * @default true
+   */
   fade?: boolean;
   innerRef?: Ref<HTMLElement>;
-  /** Control visibility state of Toast */
+  /**
+   * Control visibility state of Toast (toggles `.show`).
+   * @default true
+   */
   isOpen?: boolean;
-  /** Props to be passed to `Fade` to modify transition */
-  transition?: Partial<FadeProps>;
+  /** Blurred, translucent background (`toast-translucent`). */
+  translucent?: boolean;
+  /**
+   * Unmount once hidden; `false` keeps the element (hidden by CSS without `.show`).
+   * @default true
+   */
+  unmountOnExit?: boolean;
+  /** Called once the show transition ends. */
+  onEntered?: () => void;
+  /** Called once the hide transition ends. */
+  onExited?: () => void;
 }
 
 export type ToastProps<T extends ElementType = 'div'> = ToastOwnProps &
@@ -29,33 +45,40 @@ function Toast<T extends ElementType = 'div'>({
   tag,
   isOpen = true,
   children,
-  transition = { unmountOnExit: true },
   fade = true,
+  translucent,
+  unmountOnExit = true,
+  onEntered,
+  onExited,
   innerRef,
-  ref,
+  ref: refProp,
   ...attributes
 }: ToastProps<T>) {
   const Tag: ElementType = tag ?? 'div';
-  const classes = mapToCssModules(classNames(className, 'toast'), cssModule);
+  const [nodeRef, ref] = useNodeRef(
+    innerRef ?? (refProp as Ref<HTMLElement> | undefined),
+  );
+  const { mounted } = usePresence(isOpen, nodeRef, {
+    unmountOnExit,
+    onEntered,
+    onExited,
+  });
 
-  const toastTransition = {
-    ...transition,
-    baseClass: fade ? transition.baseClass : '',
-    timeout: fade ? transition.timeout : 0,
-  };
+  if (!mounted) return null;
+
+  const classes = mapToCssModules(
+    classNames(className, 'toast', {
+      show: isOpen,
+      'toast-instant': !fade,
+      'toast-translucent': translucent,
+    }),
+    cssModule,
+  );
 
   return (
-    <Fade
-      {...attributes}
-      {...toastTransition}
-      tag={Tag}
-      className={classes}
-      in={isOpen}
-      role="alert"
-      innerRef={innerRef ?? (ref as Ref<HTMLElement> | undefined)}
-    >
+    <Tag {...attributes} className={classes} role="alert" ref={ref}>
       {children}
-    </Fade>
+    </Tag>
   );
 }
 

@@ -1,12 +1,15 @@
 import type { ElementType, MouseEventHandler, ReactNode, Ref } from 'react';
 import classNames from 'classnames';
+import CloseButton from './CloseButton';
+import { usePresence } from './hooks';
+import { useNodeRef } from './Transition';
 import {
   mapToCssModules,
+  themeClass,
   type CSSModule,
   type ThemeColor,
   type PolymorphicExtras,
 } from './utils';
-import Fade, { type FadeProps } from './Fade';
 
 export interface AlertOwnProps {
   /** Pass children so this component can wrap the child elements */
@@ -17,19 +20,28 @@ export interface AlertOwnProps {
   closeClassName?: string;
   /** Aria label for close button */
   closeAriaLabel?: string;
-  /** Change color of alert */
-  color?: ThemeColor;
+  /**
+   * Theme color (`theme-${color}`); `null` renders a neutral alert.
+   * @default 'success'
+   */
+  color?: ThemeColor | null;
   /** Change existing className with a new className */
   cssModule?: CSSModule;
-  /** Toggle fade animation */
+  /**
+   * Fade out when closing; `false` adds `alert-instant`.
+   * @default true
+   */
   fade?: boolean;
   innerRef?: Ref<HTMLElement>;
-  /** Control visibility state of Alert */
+  /**
+   * Control visibility state of Alert
+   * @default true
+   */
   isOpen?: boolean;
-  /** Function to toggle visibility */
+  /** Function to toggle visibility; renders a close button when set. */
   toggle?: MouseEventHandler<any>;
-  /** Props to be passed to `Fade` to modify transition */
-  transition?: Partial<FadeProps>;
+  /** Called once the alert has faded out and unmounted. */
+  onExited?: () => void;
 }
 
 export type AlertProps<T extends ElementType = 'div'> = AlertOwnProps &
@@ -45,51 +57,40 @@ function Alert<T extends ElementType = 'div'>({
   isOpen = true,
   toggle,
   children,
-  transition = { unmountOnExit: true },
   fade = true,
+  onExited,
   innerRef,
-  ref,
+  ref: refProp,
   ...attributes
 }: AlertProps<T>) {
   const Tag: ElementType = tag ?? 'div';
+  const [nodeRef, ref] = useNodeRef(
+    innerRef ?? (refProp as Ref<HTMLElement> | undefined),
+  );
+  const { mounted, closing } = usePresence(isOpen, nodeRef, { onExited });
+
+  if (!mounted) return null;
+
   const classes = mapToCssModules(
-    classNames(className, 'alert', `alert-${color}`, {
-      'alert-dismissible': toggle,
+    classNames(className, 'alert', themeClass(color), {
+      'alert-instant': !fade,
+      hiding: closing,
     }),
     cssModule,
   );
 
-  const closeClasses = mapToCssModules(
-    classNames('btn-close', closeClassName),
-    cssModule,
-  );
-
-  const alertTransition = {
-    ...transition,
-    baseClass: fade ? transition.baseClass : '',
-    timeout: fade ? transition.timeout : 0,
-  };
-
   return (
-    <Fade
-      {...attributes}
-      {...alertTransition}
-      tag={Tag}
-      className={classes}
-      in={isOpen}
-      role="alert"
-      innerRef={innerRef ?? (ref as Ref<HTMLElement> | undefined)}
-    >
+    <Tag {...attributes} className={classes} role="alert" ref={ref}>
+      {children}
       {toggle ? (
-        <button
-          type="button"
-          className={closeClasses}
+        <CloseButton
+          className={classNames('ms-auto', closeClassName)}
+          cssModule={cssModule}
           aria-label={closeAriaLabel}
           onClick={toggle}
         />
       ) : null}
-      {children}
-    </Fade>
+    </Tag>
   );
 }
 

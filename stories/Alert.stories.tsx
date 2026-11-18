@@ -8,7 +8,7 @@ export default {
     docs: {
       description: {
         component: `
-[Bootstrap Alert](https://getbootstrap.com/docs/5.3/components/alerts/)
+[Bootstrap Alert](https://getbootstrap.com/docs/6.0/components/alerts/)
 
 Provide contextual feedback messages for typical user actions with the handful of available and flexible alert messages.
         `,

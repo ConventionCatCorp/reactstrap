@@ -43,12 +43,16 @@ function Example() {
         <ToastBody>This is a toast with an info icon — check it out!</ToastBody>
       </Toast>
       <Toast>
-        <ToastHeader icon="light">Reactstrap</ToastHeader>
-        <ToastBody>This is a toast with a light icon — check it out!</ToastBody>
+        <ToastHeader icon="accent">Reactstrap</ToastHeader>
+        <ToastBody>
+          This is a toast with an accent icon — check it out!
+        </ToastBody>
       </Toast>
       <Toast>
-        <ToastHeader icon="dark">Reactstrap</ToastHeader>
-        <ToastBody>This is a toast with a dark icon — check it out!</ToastBody>
+        <ToastHeader icon="inverse">Reactstrap</ToastHeader>
+        <ToastBody>
+          This is a toast with an inverse icon — check it out!
+        </ToastBody>
       </Toast>
       <Toast>
         <ToastHeader icon={<Spinner size="sm" />}>Reactstrap</ToastHeader>

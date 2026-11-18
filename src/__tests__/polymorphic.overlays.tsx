@@ -41,7 +41,9 @@ function Ok() {
       <Collapse tag="ul" isOpen style={{ color: 'red' }} />
       <UncontrolledCollapse tag={Link} to="/" toggler="#t" />
       <Alert tag={Link} to="/" color="danger" toggle={() => {}} />
-      <Alert transition={{ timeout: 10, unmountOnExit: true }} />
+      <Alert color={null} fade={false} onExited={() => {}} />
+      <Toast fade={false} translucent unmountOnExit={false} />
+      <Collapse onEntered={(node) => void node.scrollHeight} />
       <UncontrolledAlert tag={Link} to="/" />
       <Toast tag={Link} to="/" isOpen />
       <ToastBody tag={Link} to="/" />
@@ -76,6 +78,12 @@ export const bad = (
     <Alert tag={Link} too="/" />
     {/* @ts-expect-error unknown prop */}
     <Alert colour="danger" />
+    {/* @ts-expect-error -- `transition` was removed */}
+    <Alert transition={{ timeout: 10 }} />
+    {/* @ts-expect-error -- `navbar` was removed */}
+    <Collapse navbar />
+    {/* @ts-expect-error -- `transition` was removed */}
+    <Toast transition={{}} />
     {/* @ts-expect-error `to` is required by Link */}
     <Toast tag={Link} />
     {/* @ts-expect-error typo on Link prop */}

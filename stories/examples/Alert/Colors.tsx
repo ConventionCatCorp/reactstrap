@@ -6,9 +6,10 @@ function Example() {
     <>
       {colors.map((color) => (
         <Alert color={color} key={color}>
-          This is a primary alert — check it out!
+          This is a {color} alert — check it out!
         </Alert>
       ))}
+      <Alert color={null}>This is a neutral alert (no color).</Alert>
     </>
   );
 }

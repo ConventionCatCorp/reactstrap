@@ -72,4 +72,30 @@ describe('Tabs', () => {
 
     expect(screen.getByText('Tab Content 1').tagName).toBe('MAIN');
   });
+
+  it('should render role tabpanel by default', () => {
+    render(
+      <TabContent activeTab="1">
+        <TabPane tabId="1">Dream</TabPane>
+        <TabPane tabId="2" role="presentation">
+          Other
+        </TabPane>
+      </TabContent>,
+    );
+    expect(screen.getByText('Dream')).toHaveAttribute('role', 'tabpanel');
+    expect(screen.getByText('Other')).toHaveAttribute('role', 'presentation');
+  });
+
+  it('should add tab-pane-instant when instant', () => {
+    render(
+      <TabContent activeTab="1">
+        <TabPane tabId="1" instant>
+          Dream
+        </TabPane>
+        <TabPane tabId="2">Other</TabPane>
+      </TabContent>,
+    );
+    expect(screen.getByText('Dream')).toHaveClass('tab-pane-instant');
+    expect(screen.getByText('Other')).not.toHaveClass('tab-pane-instant');
+  });
 });

@@ -58,7 +58,7 @@ function ToastHeader({
   const icon =
     typeof iconProp === 'string' ? (
       <svg
-        className={mapToCssModules(`rounded text-${iconProp}`)}
+        className={mapToCssModules(`rounded fg-${iconProp}`)}
         width="20"
         height="20"
         xmlns="http://www.w3.org/2000/svg"

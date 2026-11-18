@@ -9,7 +9,7 @@ export default {
     docs: {
       description: {
         component: `
-  [Bootstrap Toasts](https://getbootstrap.com/docs/5.3/components/toasts/)
+  [Bootstrap Toasts](https://getbootstrap.com/docs/6.0/components/toasts/)
   
   Push notifications to your visitors with a Toast, a lightweight and easily customizable alert message.
   `,

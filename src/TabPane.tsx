@@ -12,6 +12,8 @@ export interface TabPaneOwnProps {
   cssModule?: CSSModule;
   /** Id matched against `TabContent`'s `activeTab` */
   tabId?: number | string;
+  /** Show without the fade-in (`tab-pane-instant`). */
+  instant?: boolean;
 }
 
 export type TabPaneProps<T extends ElementType = 'div'> = TabPaneOwnProps &
@@ -21,17 +23,21 @@ function TabPane<T extends ElementType = 'div'>({
   className,
   cssModule,
   tabId,
+  instant,
   tag,
   ...attributes
 }: TabPaneProps<T>) {
   const Tag: ElementType = tag ?? 'div';
   const { activeTabId } = useContext(TabContext);
   const classes = mapToCssModules(
-    classNames('tab-pane', className, { active: tabId === activeTabId }),
+    classNames('tab-pane', className, {
+      active: tabId === activeTabId,
+      'tab-pane-instant': instant,
+    }),
     cssModule,
   );
 
-  return <Tag {...attributes} className={classes} />;
+  return <Tag role="tabpanel" {...attributes} className={classes} />;
 }
 
 export default TabPane;
