@@ -4,60 +4,60 @@ function Example() {
   return (
     <Container>
       <Row>
-        <Col className="bg-light border">.col</Col>
+        <Col className="bg-1 border">.col</Col>
       </Row>
       <Row>
-        <Col className="bg-light border">.col</Col>
-        <Col className="bg-light border">.col</Col>
-        <Col className="bg-light border">.col</Col>
-        <Col className="bg-light border">.col</Col>
+        <Col className="bg-1 border">.col</Col>
+        <Col className="bg-1 border">.col</Col>
+        <Col className="bg-1 border">.col</Col>
+        <Col className="bg-1 border">.col</Col>
       </Row>
       <Row>
-        <Col className="bg-light border" xs="3">
+        <Col className="bg-1 border" xs="3">
           .col-3
         </Col>
-        <Col className="bg-light border" xs="auto">
+        <Col className="bg-1 border" xs="auto">
           .col-auto - variable width content
         </Col>
-        <Col className="bg-light border" xs="3">
+        <Col className="bg-1 border" xs="3">
           .col-3
         </Col>
       </Row>
       <Row>
-        <Col className="bg-light border" xs="6">
+        <Col className="bg-1 border" xs="6">
           .col-6
         </Col>
-        <Col className="bg-light border" xs="6">
+        <Col className="bg-1 border" xs="6">
           .col-6
         </Col>
       </Row>
       <Row>
-        <Col className="bg-light border" xs="6" sm="4">
-          .col-6 .col-sm-4
+        <Col className="bg-1 border" xs="6" sm="4">
+          .col-6 .sm:col-4
         </Col>
-        <Col className="bg-light border" xs="6" sm="4">
-          .col-6 .col-sm-4
+        <Col className="bg-1 border" xs="6" sm="4">
+          .col-6 .sm:col-4
         </Col>
-        <Col className="bg-light border" sm="4">
-          .col-sm-4
-        </Col>
-      </Row>
-      <Row>
-        <Col className="bg-light border" sm={{ size: 6, order: 2, offset: 1 }}>
-          .col-sm-6 .order-sm-2 .offset-sm-1
+        <Col className="bg-1 border" sm="4">
+          .sm:col-4
         </Col>
       </Row>
       <Row>
-        <Col className="bg-light border" sm="12" md={{ size: 6, offset: 3 }}>
-          .col-sm-12 .col-md-6 .offset-md-3
+        <Col className="bg-1 border" sm={{ size: 6, order: 2, offset: 1 }}>
+          .sm:col-6 .sm:order-2 .sm:offset-1
         </Col>
       </Row>
       <Row>
-        <Col className="bg-light border" sm={{ size: 'auto', offset: 1 }}>
-          .col-sm-auto .offset-sm-1
+        <Col className="bg-1 border" sm="12" md={{ size: 6, offset: 3 }}>
+          .sm:col-12 .md:col-6 .md:offset-3
         </Col>
-        <Col className="bg-light border" sm={{ size: 'auto', offset: 1 }}>
-          .col-sm-auto .offset-sm-1
+      </Row>
+      <Row>
+        <Col className="bg-1 border" sm={{ size: 'auto', offset: 1 }}>
+          .sm:col-auto .sm:offset-1
+        </Col>
+        <Col className="bg-1 border" sm={{ size: 'auto', offset: 1 }}>
+          .sm:col-auto .sm:offset-1
         </Col>
       </Row>
     </Container>

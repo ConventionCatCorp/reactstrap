@@ -3,20 +3,23 @@ import { Container } from '@conventioncatcorp/reactstrap';
 function Example() {
   return (
     <>
-      <Container className="bg-light border">.container</Container>
-      <Container className="bg-light border" fluid="sm">
-        .container-sm
+      <Container className="bg-1 border">.container</Container>
+      <Container className="bg-1 border" fluid="sm">
+        .sm:container
       </Container>
-      <Container className="bg-light border" fluid="md">
-        .container-md
+      <Container className="bg-1 border" fluid="md">
+        .md:container
       </Container>
-      <Container className="bg-light border" fluid="lg">
-        .container-lg
+      <Container className="bg-1 border" fluid="lg">
+        .lg:container
       </Container>
-      <Container className="bg-light border" fluid="xl">
-        .container-xl
+      <Container className="bg-1 border" fluid="xl">
+        .xl:container
       </Container>
-      <Container className="bg-light border" fluid>
+      <Container className="bg-1 border" fluid="2xl">
+        .2xl:container
+      </Container>
+      <Container className="bg-1 border" fluid>
         .container-fluid
       </Container>
     </>

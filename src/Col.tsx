@@ -1,6 +1,7 @@
 import type { ElementType } from 'react';
 import classNames from 'classnames';
 import {
+  breakpointName,
   isObject,
   mapToCssModules,
   type CSSModule,
@@ -28,6 +29,7 @@ export interface ColumnSizeProps {
   md?: ColumnProps;
   lg?: ColumnProps;
   xl?: ColumnProps;
+  /** Emits `2xl:` classes (JSX props can't start with a digit). */
   xxl?: ColumnProps;
   /** Custom breakpoint names; the first one is treated as the base breakpoint */
   widths?: string[];
@@ -41,21 +43,16 @@ export interface ColOwnProps extends ColumnSizeProps {
 export type ColProps<T extends ElementType = 'div'> = ColOwnProps &
   PolymorphicExtras<ColOwnProps, T>;
 
-const getColumnSizeClass = (
-  isXs: boolean,
-  colWidth: string,
-  colSize: unknown,
-) => {
-  if (colSize === true || colSize === '') {
-    return isXs ? 'col' : `col-${colWidth}`;
-  }
-  if (colSize === 'auto') {
-    return isXs ? 'col-auto' : `col-${colWidth}-auto`;
-  }
-  return isXs ? `col-${colSize}` : `col-${colWidth}-${colSize}`;
+const getColumnSizeClass = (colSize: unknown) => {
+  if (colSize === true || colSize === '') return 'col';
+  return `col-${colSize}`;
 };
 
-/** Strips breakpoint props from `attributes` (mutates it) and returns their classes. */
+/**
+ * Strips breakpoint props from `attributes` (mutates it) and returns their classes in Bootstrap 6
+ * prefix syntax: unprefixed for the first (base) width, `${bp}:col-6` / `${bp}:order-1` /
+ * `${bp}:offset-2` for the others (`xxl` → `2xl:`).
+ */
 export const getColumnClasses = <T extends object>(
   modifiedAttributes: T,
   cssModule?: CSSModule,
@@ -70,28 +67,26 @@ export const getColumnClasses = <T extends object>(
 
     if (!columnProp && columnProp !== '') return;
 
-    const isXs = !i;
+    const prefix = i ? `${breakpointName(colWidth)}:` : '';
 
     if (isObject(columnProp)) {
       const { size, order, offset } = columnProp as Exclude<
         ColumnProps,
         string | boolean | number
       >;
-      const colSizeInterfix = isXs ? '-' : `-${colWidth}-`;
-      const colClass = getColumnSizeClass(isXs, colWidth, size);
 
       colClasses.push(
         mapToCssModules(
           classNames({
-            [colClass]: size || size === '',
-            [`order${colSizeInterfix}${order}`]: order || order === 0,
-            [`offset${colSizeInterfix}${offset}`]: offset || offset === 0,
+            [prefix + getColumnSizeClass(size)]: size || size === '',
+            [`${prefix}order-${order}`]: order || order === 0,
+            [`${prefix}offset-${offset}`]: offset || offset === 0,
           }),
           cssModule,
         ),
       );
     } else {
-      colClasses.push(getColumnSizeClass(isXs, colWidth, columnProp));
+      colClasses.push(prefix + getColumnSizeClass(columnProp));
     }
   });
 

@@ -47,22 +47,22 @@ describe('Label', () => {
 
   it('should pass col size specific classes as Strings', () => {
     render(<Label sm="6">Yo!</Label>);
-    expect(screen.getByText(/yo!/i)).toHaveClass('col-sm-6');
+    expect(screen.getByText(/yo!/i)).toHaveClass('sm:col-6');
   });
 
   it('should pass col size specific classes as Strings (auto)', () => {
     render(<Label sm="auto">Yo!</Label>);
-    expect(screen.getByText(/yo!/i)).toHaveClass('col-sm-auto');
+    expect(screen.getByText(/yo!/i)).toHaveClass('sm:col-auto');
   });
 
   it('should pass col size specific classes as Strings ("")', () => {
     render(<Label sm="">Yo!</Label>);
-    expect(screen.getByText(/yo!/i)).toHaveClass('col-sm');
+    expect(screen.getByText(/yo!/i)).toHaveClass('sm:col');
   });
 
   it('should pass col size specific classes as Strings (true)', () => {
     render(<Label sm>Yo!</Label>);
-    expect(screen.getByText(/yo!/i)).toHaveClass('col-sm');
+    expect(screen.getByText(/yo!/i)).toHaveClass('sm:col');
   });
 
   it('should pass col size specific classes as Strings (xs)', () => {
@@ -97,7 +97,7 @@ describe('Label', () => {
 
   it('should pass col size specific classes as Numbers', () => {
     render(<Label sm={6}>Yo!</Label>);
-    expect(screen.getByText(/yo!/i)).toHaveClass('col-sm-6');
+    expect(screen.getByText(/yo!/i)).toHaveClass('sm:col-6');
   });
 
   it('should pass col size specific classes as Numbers (xs)', () => {
@@ -107,9 +107,9 @@ describe('Label', () => {
 
   it('should pass col size specific classes via Objects', () => {
     render(<Label sm={{ size: 6, order: 2, offset: 2 }}>Yo!</Label>);
-    expect(screen.getByText(/yo!/i)).toHaveClass('col-sm-6');
-    expect(screen.getByText(/yo!/i)).toHaveClass('order-sm-2');
-    expect(screen.getByText(/yo!/i)).toHaveClass('offset-sm-2');
+    expect(screen.getByText(/yo!/i)).toHaveClass('sm:col-6');
+    expect(screen.getByText(/yo!/i)).toHaveClass('sm:order-2');
+    expect(screen.getByText(/yo!/i)).toHaveClass('sm:offset-2');
   });
 
   it('should pass col size specific classes via Objects (xs)', () => {
@@ -132,12 +132,12 @@ describe('Label', () => {
     expect(screen.getByText(/yo/i)).toHaveClass('col-4');
     expect(screen.getByText(/yo/i)).toHaveClass('order-3');
     expect(screen.getByText(/yo/i)).toHaveClass('offset-3');
-    expect(screen.getByText(/yo/i)).toHaveClass('col-sm-6');
-    expect(screen.getByText(/yo/i)).toHaveClass('order-sm-2');
-    expect(screen.getByText(/yo/i)).toHaveClass('offset-sm-2');
-    expect(screen.getByText(/yo/i)).toHaveClass('col-md-7');
-    expect(screen.getByText(/yo/i)).toHaveClass('order-md-1');
-    expect(screen.getByText(/yo/i)).toHaveClass('offset-md-1');
+    expect(screen.getByText(/yo/i)).toHaveClass('sm:col-6');
+    expect(screen.getByText(/yo/i)).toHaveClass('sm:order-2');
+    expect(screen.getByText(/yo/i)).toHaveClass('sm:offset-2');
+    expect(screen.getByText(/yo/i)).toHaveClass('md:col-7');
+    expect(screen.getByText(/yo/i)).toHaveClass('md:order-1');
+    expect(screen.getByText(/yo/i)).toHaveClass('md:offset-1');
   });
 
   it('should render custom tag', () => {

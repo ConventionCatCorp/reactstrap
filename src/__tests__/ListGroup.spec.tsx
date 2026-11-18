@@ -36,11 +36,18 @@ describe('ListGroup', () => {
     expect(screen.getByText('Yo!')).not.toHaveClass('list-group-horizontal');
   });
 
-  it('should render with "horizontal-{breakpoint}"', () => {
+  it('should render with "{breakpoint}:list-group-horizontal"', () => {
     render(<ListGroup horizontal="lg">Yo!</ListGroup>);
 
     expect(screen.getByText('Yo!')).toHaveClass('list-group');
-    expect(screen.getByText('Yo!')).toHaveClass('list-group-horizontal-lg');
+    expect(screen.getByText('Yo!')).toHaveClass('lg:list-group-horizontal');
+    expect(screen.getByText('Yo!')).not.toHaveClass('list-group-horizontal-lg');
+  });
+
+  it('should map horizontal="xxl" to the 2xl: prefix', () => {
+    render(<ListGroup horizontal="xxl">Yo!</ListGroup>);
+
+    expect(screen.getByText('Yo!')).toHaveClass('2xl:list-group-horizontal');
   });
 
   it('should render with "numbered"', () => {

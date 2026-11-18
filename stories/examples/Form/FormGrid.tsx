@@ -91,7 +91,7 @@ function Example() {
         </Col>
       </FormGroup>
       <FormGroup tag="fieldset" row>
-        <legend className="col-form-label col-sm-2">Radio Buttons</legend>
+        <legend className="col-form-label sm:col-2">Radio Buttons</legend>
         <Col sm={10}>
           <FormGroup check>
             <Input type="radio" name="radio2" />{' '}

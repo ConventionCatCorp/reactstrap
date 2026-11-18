@@ -1,6 +1,7 @@
 import type { ElementType } from 'react';
 import classNames from 'classnames';
 import {
+  breakpointName,
   mapToCssModules,
   type CSSModule,
   type PolymorphicExtras,
@@ -13,7 +14,7 @@ type RowCols = number | 'auto' | (string & {});
 export interface RowOwnProps {
   className?: string;
   cssModule?: CSSModule;
-  /** Columns per row (`.row-cols-*`) */
+  /** Columns per row (`.row-cols-*`, `md:row-cols-*`; `xxl` emits `2xl:`) */
   xs?: RowCols;
   sm?: RowCols;
   md?: RowCols;
@@ -42,7 +43,9 @@ function Row<T extends ElementType = 'div'>({
     delete attributes[colWidth];
     if (!colSize) return;
     colClasses.push(
-      i ? `row-cols-${colWidth}-${colSize}` : `row-cols-${colSize}`,
+      i
+        ? `${breakpointName(colWidth)}:row-cols-${colSize}`
+        : `row-cols-${colSize}`,
     );
   });
 

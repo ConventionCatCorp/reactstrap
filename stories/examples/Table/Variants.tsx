@@ -13,7 +13,7 @@ function Example() {
       </thead>
       <tbody>
         {colors.map((color) => (
-          <tr className={`table-${color}`} key={color}>
+          <tr className={`theme-${color}`} key={color}>
             <td>{color}</td>
             <td>Cell</td>
             <td>Cell</td>
@@ -30,7 +30,7 @@ Example.parameters = {
   docs: {
     description: {
       story:
-        'Use contextual classes to color tables, table rows or individual cells.',
+        'Color a whole table with `color`, or rows and cells with a `theme-*` class.',
     },
   },
 };

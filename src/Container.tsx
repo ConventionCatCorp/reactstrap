@@ -2,13 +2,14 @@ import type { ElementType } from 'react';
 import classNames from 'classnames';
 import {
   mapToCssModules,
+  responsiveClass,
   type CSSModule,
   type Breakpoint,
   type PolymorphicExtras,
 } from './utils';
 
 export interface ContainerOwnProps {
-  /** `true` for `.container-fluid`, or a breakpoint (e.g. `md`) for `.container-md` */
+  /** `true` for `.container-fluid`, or a breakpoint (e.g. `md`) for `.md:container` (100% wide below it) */
   fluid?: boolean | Breakpoint;
   className?: string;
   cssModule?: CSSModule;
@@ -28,7 +29,7 @@ function Container<T extends ElementType = 'div'>({
   if (fluid === true) {
     containerClass = 'container-fluid';
   } else if (fluid) {
-    containerClass = `container-${fluid}`;
+    containerClass = responsiveClass(fluid, 'container');
   }
 
   const classes = mapToCssModules(

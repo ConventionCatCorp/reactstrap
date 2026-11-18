@@ -2,6 +2,7 @@ import type { ElementType, ReactNode } from 'react';
 import classNames from 'classnames';
 import {
   mapToCssModules,
+  responsiveClass,
   type CSSModule,
   type Breakpoint,
   type ThemeColor,
@@ -12,15 +13,18 @@ export interface NavbarOwnProps {
   children?: ReactNode;
   /** Add custom class */
   className?: string;
-  /** Theme the navbar by adding a background color */
+  /** Background color (`bg-${color}`) */
   color?: ThemeColor;
-  /** Use any of the responsive containers to change how wide the content in your navbar is presented. */
-  container?: boolean | 'fluid' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl';
+  /** Inner container: `true` (`.container`), `'fluid'` (default), or a breakpoint (`md:container`). */
+  container?: boolean | 'fluid' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'xxl';
   /** Change underlying component's CSS base class name */
   cssModule?: CSSModule;
   /** This prop is passed if the background is dark, to make the text lighter */
   dark?: boolean;
-  /** Breakpoint from which the navbar expands (`true` = always) */
+  /**
+   * Breakpoint from which the navbar expands (`md:navbar-expand`; `true` = always). Breakpoint variants
+   * use container queries.
+   */
   expand?: boolean | Breakpoint;
   /** Make the navbar fixed (`fixed-${fixed}`), e.g. `top`, `bottom` */
   fixed?: 'top' | 'bottom';
@@ -32,12 +36,6 @@ export interface NavbarOwnProps {
 
 export type NavbarProps<T extends ElementType = 'nav'> = NavbarOwnProps &
   PolymorphicExtras<NavbarOwnProps, T>;
-
-const getExpandClass = (expand: boolean | string) => {
-  if (expand === false) return false;
-  if (expand === true || expand === 'xs') return 'navbar-expand';
-  return `navbar-expand-${expand}`;
-};
 
 function Navbar<T extends ElementType = 'nav'>({
   expand = false,
@@ -55,13 +53,18 @@ function Navbar<T extends ElementType = 'nav'>({
 }: NavbarProps<T>) {
   const Tag: ElementType = tag ?? 'nav';
   const classes = mapToCssModules(
-    classNames(className, 'navbar', getExpandClass(expand), {
-      'navbar-light': light,
-      'navbar-dark': dark,
-      [`bg-${color}`]: color,
-      [`fixed-${fixed}`]: fixed,
-      [`sticky-${sticky}`]: sticky,
-    }),
+    classNames(
+      className,
+      'navbar',
+      expand && responsiveClass(expand, 'navbar-expand'),
+      {
+        'navbar-light': light,
+        'navbar-dark': dark,
+        [`bg-${color}`]: color,
+        [`fixed-${fixed}`]: fixed,
+        [`sticky-${sticky}`]: sticky,
+      },
+    ),
     cssModule,
   );
 
@@ -70,7 +73,11 @@ function Navbar<T extends ElementType = 'nav'>({
       {container ? (
         <div
           className={
-            container === true ? 'container' : `container-${container}`
+            container === true
+              ? 'container'
+              : container === 'fluid'
+                ? 'container-fluid'
+                : responsiveClass(container, 'container')
           }
         >
           {children}

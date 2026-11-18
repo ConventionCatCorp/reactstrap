@@ -15,7 +15,7 @@ Example.parameters = {
   docs: {
     description: {
       story:
-        'Use contextual classes to style list items with a stateful background and color.',
+        "Set `color` to apply a theme (`theme-*`) to a list item's background, border and text.",
     },
   },
 };

@@ -22,6 +22,7 @@ export { default as Navs } from './examples/Nav/Navs';
 export { default as Vertical } from './examples/Nav/Vertical';
 export { default as Tabs } from './examples/Nav/Tabs';
 export { default as Pills } from './examples/Nav/Pills';
+export { default as Underline } from './examples/Nav/Underline';
 export { default as Fill } from './examples/Nav/Fill';
 export { default as Justify } from './examples/Nav/Justify';
 export { default as TabPane } from './examples/Nav/TabPane';

@@ -1,4 +1,5 @@
 import { Table, type TableProps } from '@conventioncatcorp/reactstrap';
+import { colors } from '../options';
 
 function Example(args: TableProps) {
   return (
@@ -42,9 +43,19 @@ Example.args = {
   hover: false,
   responsive: false,
   striped: false,
+  stripedColumns: false,
+  card: false,
 };
 
 Example.argTypes = {
+  color: {
+    control: { type: 'select' },
+    options: colors,
+  },
+  stacked: {
+    control: { type: 'select' },
+    options: ['', 'sm', 'md', 'lg', 'xl', '2xl'],
+  },
   size: {
     control: { type: 'select' },
     options: ['', 'sm'],

@@ -15,7 +15,7 @@ export default {
     },
   },
   args: {
-    color: 'light',
+    color: undefined,
     light: true,
     dark: false,
     expand: 'md',
@@ -28,11 +28,11 @@ export default {
     },
     container: {
       control: { type: 'select' },
-      options: [false, true, 'sm', 'md', 'lg', 'xl', 'fluid'],
+      options: [false, true, 'sm', 'md', 'lg', 'xl', '2xl', 'fluid'],
     },
     expand: {
       control: { type: 'select' },
-      options: [false, true, 'sm', 'md', 'lg', 'xl'],
+      options: [false, true, 'sm', 'md', 'lg', 'xl', '2xl'],
     },
     fixed: {
       control: { type: 'select' },

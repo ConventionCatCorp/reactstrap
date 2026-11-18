@@ -17,6 +17,16 @@ describe('Placeholder', () => {
     expect(screen.getByTestId('test')).toHaveClass('placeholder-glow');
   });
 
+  it.each(['pulse', 'wave'] as const)(
+    'should render the %s animation',
+    (animation) => {
+      render(<Placeholder data-testid="test" animation={animation} />);
+      expect(screen.getByTestId('test')).toHaveClass(
+        `placeholder-${animation}`,
+      );
+    },
+  );
+
   it('should render color', () => {
     render(<Placeholder data-testid="test" xs={12} color="primary" />);
     expect(screen.getByTestId('test')).toHaveClass('bg-primary');
@@ -30,7 +40,7 @@ describe('Placeholder', () => {
   it('should render different widths for different breakpoints', () => {
     render(<Placeholder data-testid="test" size="lg" xs={12} lg={8} />);
     const node = screen.getByTestId('test');
-    expect(node).toHaveClass('col-lg-8');
+    expect(node).toHaveClass('lg:col-8');
     expect(node).toHaveClass('col-12');
   });
 
@@ -44,7 +54,7 @@ describe('Placeholder', () => {
     );
     const node = screen.getByTestId('test');
     expect(node).toHaveClass('col-4');
-    expect(node).toHaveClass('col-jumbo-6');
+    expect(node).toHaveClass('jumbo:col-6');
   });
 
   it('should allow custom columns to be defined with objects', () => {
@@ -56,9 +66,9 @@ describe('Placeholder', () => {
       />,
     );
     const node = screen.getByTestId('test');
-    expect(node).toHaveClass('col-custom-1');
-    expect(node).toHaveClass('order-custom-2');
-    expect(node).toHaveClass('offset-custom-4');
+    expect(node).toHaveClass('custom:col-1');
+    expect(node).toHaveClass('custom:order-2');
+    expect(node).toHaveClass('custom:offset-4');
     expect(node).not.toHaveClass('col');
   });
 });

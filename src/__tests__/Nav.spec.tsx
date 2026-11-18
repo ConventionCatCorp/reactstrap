@@ -35,10 +35,34 @@ describe('Nav', () => {
     expect(container).toContainHTML('<ul class="nav nav-pills"></ul>');
   });
 
-  it('should handle pills prop with card prop', () => {
+  it('should ignore card prop with pills (card-header-pills is gone)', () => {
     const { container } = render(<Nav pills card />);
+    expect(container).toContainHTML('<ul class="nav nav-pills"></ul>');
+  });
+
+  it('should add nav-pills-vertical for vertical pills', () => {
+    const { container } = render(<Nav pills vertical />);
     expect(container).toContainHTML(
-      '<ul class="nav nav-pills card-header-pills"></ul>',
+      '<ul class="nav flex-column nav-pills nav-pills-vertical"></ul>',
+    );
+  });
+
+  it('should not add nav-pills-vertical for responsive vertical pills', () => {
+    const { container } = render(<Nav pills vertical="md" />);
+    expect(container).toContainHTML(
+      '<ul class="nav md:flex-column nav-pills"></ul>',
+    );
+  });
+
+  it('should handle underline prop', () => {
+    const { container } = render(<Nav underline />);
+    expect(container).toContainHTML('<ul class="nav nav-underline"></ul>');
+  });
+
+  it('should handle color prop', () => {
+    const { container } = render(<Nav pills color="success" />);
+    expect(container).toContainHTML(
+      '<ul class="nav theme-success nav-pills"></ul>',
     );
   });
 
@@ -61,7 +85,7 @@ describe('Nav', () => {
 
   it('should handle vertical prop with string', () => {
     const { container } = render(<Nav vertical="sm" />);
-    expect(container).toContainHTML('<ul class="nav flex-sm-column"></ul>');
+    expect(container).toContainHTML('<ul class="nav sm:flex-column"></ul>');
   });
 
   it('should handle horizontal prop with string', () => {

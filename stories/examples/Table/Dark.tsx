@@ -41,7 +41,7 @@ Example.parameters = {
   docs: {
     description: {
       story:
-        'Use `variant="dark"` to invert the colors of the table and get light text on a dark background.',
+        '`dark` renders the table in the dark color mode (`data-bs-theme="dark"`).',
     },
   },
 };

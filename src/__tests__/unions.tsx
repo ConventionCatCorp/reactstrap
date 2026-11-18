@@ -53,7 +53,7 @@ export const bad = (
     {/* @ts-expect-error not a spinner type */}
     <Spinner type="dots" />
     {/* @ts-expect-error not a placeholder animation */}
-    <Placeholder animation="pulse" />
+    <Placeholder animation="shimmer" />
     {/* @ts-expect-error not a navbar position */}
     <Navbar fixed="left" />
     {/* @ts-expect-error not a justify-content value */}

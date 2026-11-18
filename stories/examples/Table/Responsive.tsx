@@ -53,7 +53,7 @@ Example.parameters = {
   docs: {
     description: {
       story:
-        'Responsive tables allow tables to be scrolled horizontally with ease.',
+        'Responsive tables allow tables to be scrolled horizontally with ease. Pass a breakpoint (`responsive="md"` → `md:table-responsive`) to scroll only below it.',
     },
   },
 };

@@ -25,25 +25,28 @@ function Example() {
         </ListGroupItem>
       </ListGroup>
       <p className="mt-3">
-        This list group is horizontal at the <code>lg</code> breakpoint and up.
+        This list group is horizontal once its query container (here a{' '}
+        <code>.contains-inline</code> wrapper) is at least <code>lg</code> wide.
       </p>
-      <ListGroup horizontal="lg">
-        <ListGroupItem tag="a" href="#">
-          Cras justo odio
-        </ListGroupItem>
-        <ListGroupItem tag="a" href="#">
-          Dapibus ac facilisis in
-        </ListGroupItem>
-        <ListGroupItem tag="a" href="#">
-          Morbi leo risus
-        </ListGroupItem>
-        <ListGroupItem tag="a" href="#">
-          Porta ac consectetur ac
-        </ListGroupItem>
-        <ListGroupItem tag="a" href="#">
-          Vestibulum at eros
-        </ListGroupItem>
-      </ListGroup>
+      <div className="contains-inline">
+        <ListGroup horizontal="lg">
+          <ListGroupItem tag="a" href="#">
+            Cras justo odio
+          </ListGroupItem>
+          <ListGroupItem tag="a" href="#">
+            Dapibus ac facilisis in
+          </ListGroupItem>
+          <ListGroupItem tag="a" href="#">
+            Morbi leo risus
+          </ListGroupItem>
+          <ListGroupItem tag="a" href="#">
+            Porta ac consectetur ac
+          </ListGroupItem>
+          <ListGroupItem tag="a" href="#">
+            Vestibulum at eros
+          </ListGroupItem>
+        </ListGroup>
+      </div>
       <p className="mt-3">
         Note that horizontal list groups cannot be combined with flush list
         groups. If <code>flush</code> is <code>true</code> then{' '}
@@ -57,7 +60,7 @@ Example.parameters = {
   docs: {
     description: {
       story:
-        'Add `horizontal` prop to change the layout of list group items from vertical to horizontal across all breakpoints. Alternatively choose a variant `sm|md|lg|xl|xxl` to make a list group horizontal starting at that breakpoint’s min-width.',
+        'Add `horizontal` prop to change the layout of list group items from vertical to horizontal across all breakpoints. Alternatively choose a breakpoint (`sm|md|lg|xl|2xl`) for `{bp}:list-group-horizontal`. These use container queries: wrap the list group in a query container such as `.contains-inline`.',
     },
   },
 };

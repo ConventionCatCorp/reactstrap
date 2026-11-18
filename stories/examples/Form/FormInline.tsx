@@ -11,7 +11,7 @@ import {
 function Example() {
   return (
     <Form>
-      <Row className="row-cols-lg-auto g-3 align-items-center">
+      <Row className="lg:row-cols-auto g-3 align-items-center">
         <Col>
           <Label for="exampleEmail" className="visually-hidden">
             Email

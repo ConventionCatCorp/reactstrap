@@ -9,10 +9,10 @@ import {
 import { getColumnClasses, type ColumnSizeProps } from './Col';
 
 export interface PlaceholderOwnProps extends ColumnSizeProps {
-  /** Add custom color to the placeholder */
+  /** Background color (`.bg-${color}`) */
   color?: ThemeColor;
-  /** Apply either `glow` or `wave` animation. */
-  animation?: 'glow' | 'wave';
+  /** Loading animation: `wave` (shimmer), `pulse` (opacity) or `glow` (alias of `pulse`) */
+  animation?: 'glow' | 'pulse' | 'wave';
   className?: string;
   cssModule?: CSSModule;
   /** Make the size larger or smaller: `lg`, `sm` or `xs` */

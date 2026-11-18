@@ -2,6 +2,7 @@ import type { ElementType, MouseEvent } from 'react';
 import classNames from 'classnames';
 import {
   mapToCssModules,
+  themeClass,
   type CSSModule,
   type ThemeColor,
   type PolymorphicExtras,
@@ -16,8 +17,8 @@ export interface ListGroupItemOwnProps {
   className?: string;
   /** Change underlying component's CSS base class name */
   cssModule?: CSSModule;
-  /** Add background colour to the list item */
-  color?: ThemeColor;
+  /** Theme color (`.theme-*`) */
+  color?: ThemeColor | null;
   /** Make the list item appear disabled (also swallows clicks) */
   disabled?: boolean;
   href?: string;
@@ -48,7 +49,7 @@ function ListGroupItem<T extends ElementType = 'li'>({
       active && 'active',
       disabled && 'disabled',
       action && 'list-group-item-action',
-      color && `list-group-item-${color}`,
+      themeClass(color),
       'list-group-item',
     ),
     cssModule,

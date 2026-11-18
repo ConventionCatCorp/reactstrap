@@ -15,9 +15,17 @@ describe('Navbar', () => {
     expect(screen.getByTestId('navBar')).toHaveClass('navbar-expand');
   });
 
-  it('should render size based .navbar-expand-* classes', () => {
+  it('should render breakpoint-prefixed navbar-expand classes', () => {
     render(<Navbar data-testid="navBar" expand="md" />);
-    expect(screen.getByTestId('navBar')).toHaveClass('navbar-expand-md');
+    expect(screen.getByTestId('navBar')).toHaveClass('md:navbar-expand');
+    expect(screen.getByTestId('navBar')).not.toHaveClass('navbar-expand-md');
+  });
+
+  it('should map expand="xxl" to 2xl:navbar-expand and xs to navbar-expand', () => {
+    render(<Navbar data-testid="a" expand="xxl" />);
+    render(<Navbar data-testid="b" expand="xs" />);
+    expect(screen.getByTestId('a')).toHaveClass('2xl:navbar-expand');
+    expect(screen.getByTestId('b')).toHaveClass('navbar-expand');
   });
 
   it('should render custom tag', () => {
@@ -44,17 +52,17 @@ describe('Navbar', () => {
 
     rerender(<Navbar container={'xs' as any} />);
     expect(container).toContainHTML(
-      '<nav class="navbar"><div class="container-xs"></div></nav>',
+      '<nav class="navbar"><div class="container"></div></nav>',
     );
 
     rerender(<Navbar container="sm" />);
     expect(container).toContainHTML(
-      '<nav class="navbar"><div class="container-sm"></div></nav>',
+      '<nav class="navbar"><div class="sm:container"></div></nav>',
     );
 
     rerender(<Navbar container="md" />);
     expect(container).toContainHTML(
-      '<nav class="navbar"><div class="container-md"></div></nav>',
+      '<nav class="navbar"><div class="md:container"></div></nav>',
     );
 
     rerender(
@@ -63,12 +71,22 @@ describe('Navbar', () => {
       </div>,
     );
     expect(container).toContainHTML(
-      '<nav class="navbar"><div class="container-lg"></div></nav>',
+      '<nav class="navbar"><div class="lg:container"></div></nav>',
     );
 
     rerender(<Navbar container="xl" />);
     expect(container).toContainHTML(
-      '<nav class="navbar"><div class="container-xl"></div></nav>',
+      '<nav class="navbar"><div class="xl:container"></div></nav>',
+    );
+
+    rerender(<Navbar container="2xl" />);
+    expect(container).toContainHTML(
+      '<nav class="navbar"><div class="2xl:container"></div></nav>',
+    );
+
+    rerender(<Navbar container="xxl" />);
+    expect(container).toContainHTML(
+      '<nav class="navbar"><div class="2xl:container"></div></nav>',
     );
   });
 
@@ -99,7 +117,7 @@ describe('Navbar', () => {
     const node = screen.getByTestId('navBar');
     expect(node).toHaveClass('bg-success');
     expect(node).toHaveClass('navbar');
-    expect(node).toHaveClass('navbar-expand-sm');
+    expect(node).toHaveClass('sm:navbar-expand');
     expect(node).toHaveClass('navbar-light');
     expect(node).toHaveClass('navbar-dark');
     expect(node).toHaveClass('fixed-top');
