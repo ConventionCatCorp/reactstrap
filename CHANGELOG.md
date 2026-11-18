@@ -13,7 +13,7 @@ Bootstrap 6 CSS. Full list and code changes in [v12-migration.md](v12-migration.
   and v6's `.form-group`; Tooltip `autohide` defaults to `false`.
 - Removed: `CardLink`, `CarouselCaption`, `InputGroup type="dropdown"`, scrollbar helpers in `Util`.
 - New: `Range`, `ButtonCheck`, `FormField`, `FormFloating`, `FormAdorn`, `Avatar`, `Chip`, `ChipInput`, `Stepper`,
-  `Prose`, `PasswordStrength`, `OtpInput`, `Submenu`, and `Datepicker` (separate
+  `Prose`, `PasswordStrength`, `OtpInput`, `Submenu`, `Combobox`, `NavOverflow`, and `Datepicker` (separate
   `@conventioncatcorp/reactstrap/datepicker` entry, optional peer `vanilla-calendar-pro`).
 
 # 11.1.0 (2026-11-17)

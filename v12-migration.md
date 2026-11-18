@@ -203,22 +203,24 @@ npm i vanilla-calendar-pro@^3.4.0
 
 ## New components
 
-| Component                                       | Notes                                                                    |
-| ----------------------------------------------- | ------------------------------------------------------------------------ |
-| `Range`                                         | filled track, value bubble, `<datalist>` ticks                           |
-| `ButtonCheck`                                   | toggle button: `<label class="btn-check">` wrapping the input            |
-| `FormField`, `FormFieldContent`, `FormFloating` | v6 field layout                                                          |
-| `FormAdorn`, `FormAdornIcon`, `FormAdornText`   | icon/text inside an input (`<Input ghost>`)                              |
-| `Avatar`, `AvatarStack`                         | sizes, status dot, image fallback                                        |
-| `Chip`, `ChipInput`                             | tags; ChipInput adds/removes with keyboard, paste and selection          |
-| `Stepper`, `StepperItem`                        | `horizontal` at a breakpoint, `current` step                             |
-| `Prose`                                         | `.prose` / `.not-prose`                                                  |
-| `PasswordStrength`                              | + `scorePassword()`, `usePasswordStrength()`                             |
-| `OtpInput`                                      | one input drawn as slots; `mask`, `groups`, `onComplete`                 |
-| `Submenu`                                       | nested `Menu`                                                            |
-| `Datepicker`, `DatepickerCalendar`              | `@conventioncatcorp/reactstrap/datepicker`; needs `vanilla-calendar-pro` |
+| Component                                       | Notes                                                                                  |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `Range`                                         | filled track, value bubble, `<datalist>` ticks                                         |
+| `ButtonCheck`                                   | toggle button: `<label class="btn-check">` wrapping the input                          |
+| `FormField`, `FormFieldContent`, `FormFloating` | v6 field layout                                                                        |
+| `FormAdorn`, `FormAdornIcon`, `FormAdornText`   | icon/text inside an input (`<Input ghost>`)                                            |
+| `Avatar`, `AvatarStack`                         | sizes, status dot, image fallback                                                      |
+| `Chip`, `ChipInput`                             | tags; ChipInput adds/removes with keyboard, paste and selection                        |
+| `Stepper`, `StepperItem`                        | `horizontal` at a breakpoint, `current` step                                           |
+| `Prose`                                         | `.prose` / `.not-prose`                                                                |
+| `PasswordStrength`                              | + `scorePassword()`, `usePasswordStrength()`                                           |
+| `OtpInput`                                      | one input drawn as slots; `mask`, `groups`, `onComplete`                               |
+| `Submenu`                                       | nested `Menu`                                                                          |
+| `Combobox`, `ComboboxItem`                      | searchable single/multi select built on `Menu` (listbox ARIA, hidden input for `name`) |
+| `NavOverflow`, `NavOverflowItem`                | collapses nav items that don't fit into a "More" menu                                  |
+| `Datepicker`, `DatepickerCalendar`              | `@conventioncatcorp/reactstrap/datepicker`; needs `vanilla-calendar-pro`               |
 
-Value components (`OtpInput`, `ChipInput`, `Datepicker`) take `value` / `defaultValue` / `onChange` in one
+Value components (`OtpInput`, `ChipInput`, `Combobox`, `Datepicker`) take `value` / `defaultValue` / `onChange` in one
 component instead of an `Uncontrolled*` pair.
 
 Bootstrap's **Toggler** plugin has no React counterpart: it toggles classes on elements imperatively, which React
