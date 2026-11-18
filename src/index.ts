@@ -139,6 +139,7 @@ export {
 export { default as FormGroup, type FormGroupProps } from './FormGroup';
 export { default as FormText, type FormTextProps } from './FormText';
 export { default as Input, type InputProps } from './Input';
+export { default as Range, type RangeProps, type RangeTick } from './Range';
 export { default as InputGroup, type InputGroupProps } from './InputGroup';
 export {
   default as InputGroupText,
