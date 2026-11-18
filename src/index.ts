@@ -228,6 +228,10 @@ export {
   AccordionContext,
   type AccordionContextValue,
 } from './AccordionContext';
+export {
+  AccordionItemContext,
+  type AccordionItemContextValue,
+} from './AccordionItemContext';
 export type {
   TransitionProps,
   TransitionStatus,

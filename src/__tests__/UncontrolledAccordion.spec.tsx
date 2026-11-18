@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
   UncontrolledAccordion,
@@ -7,95 +7,54 @@ import {
   AccordionBody,
 } from '..';
 
-beforeEach(() => {
-  vi.useFakeTimers();
-});
-
-afterEach(() => {
-  act(() => vi.runOnlyPendingTimers());
-  vi.useRealTimers();
-});
+const items = ['1', '2'].map((id) => (
+  <AccordionItem targetId={id} data-testid={`item-${id}`} key={id}>
+    <AccordionHeader>Item {id}</AccordionHeader>
+    <AccordionBody>Body {id}</AccordionBody>
+  </AccordionItem>
+));
 
 describe('UncontrolledAccordion', () => {
-  const accordionItems = [
-    <AccordionItem data-testid="item-1" key="1">
-      <AccordionHeader targetId="1" data-testid="head-1">
-        Accordion Item 1
-      </AccordionHeader>
-      <AccordionBody accordionId="1" data-testid="body-1">
-        This is the body of first item.{' '}
-      </AccordionBody>
-    </AccordionItem>,
-    <AccordionItem data-testid="item-2" key="2">
-      <AccordionHeader targetId="2" data-testid="head-2">
-        Accordion Item 2
-      </AccordionHeader>
-      <AccordionBody accordionId="2" data-testid="body-2">
-        This is the body of second item.{' '}
-      </AccordionBody>
-    </AccordionItem>,
-  ];
-
-  it('should open and close on click', async () => {
-    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+  it('opens one item at a time', async () => {
+    const user = userEvent.setup();
     render(
       <UncontrolledAccordion
         data-testid="accordion"
         defaultOpen="1"
         className="other-class"
       >
-        {accordionItems}
+        {items}
       </UncontrolledAccordion>,
     );
 
-    const accordion1 = screen.getByTestId('item-1');
-    const accordion2 = screen.getByTestId('item-2');
-
-    expect(screen.getByTestId('accordion')).toHaveClass('accordion');
-    expect(screen.getByTestId('accordion')).toHaveClass('other-class');
-
-    expect(accordion1.querySelector('.accordion-collapse')).toHaveClass('show');
-    expect(accordion2.querySelector('.accordion-collapse')).not.toHaveClass(
-      'show',
+    expect(screen.getByTestId('accordion')).toHaveClass(
+      'accordion other-class',
     );
+    expect(screen.getByTestId('item-1')).toHaveAttribute('open');
+    expect(screen.getByTestId('item-2')).not.toHaveAttribute('open');
 
-    await user.click(screen.getByText(/accordion item 2/i));
+    await user.click(screen.getByText('Item 2'));
+    expect(screen.getByTestId('item-1')).not.toHaveAttribute('open');
+    expect(screen.getByTestId('item-2')).toHaveAttribute('open');
 
-    act(() => vi.advanceTimersByTime(350));
-    expect(accordion1.querySelector('.accordion-collapse')).not.toHaveClass(
-      'show',
-    );
-    expect(accordion2.querySelector('.accordion-collapse')).toHaveClass('show');
+    await user.click(screen.getByText('Item 2'));
+    expect(screen.getByTestId('item-2')).not.toHaveAttribute('open');
   });
 
-  it('should allow multiple items to open', async () => {
-    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+  it('keeps items open with `stayOpen`', async () => {
+    const user = userEvent.setup();
     render(
-      <UncontrolledAccordion
-        data-testid="accordion"
-        defaultOpen="1"
-        className="other-class"
-        stayOpen
-      >
-        {accordionItems}
+      <UncontrolledAccordion defaultOpen="1" stayOpen>
+        {items}
       </UncontrolledAccordion>,
     );
 
-    const accordion1 = screen.getByTestId('item-1');
-    const accordion2 = screen.getByTestId('item-2');
+    await user.click(screen.getByText('Item 2'));
+    expect(screen.getByTestId('item-1')).toHaveAttribute('open');
+    expect(screen.getByTestId('item-2')).toHaveAttribute('open');
 
-    expect(screen.getByTestId('accordion')).toHaveClass('accordion');
-    expect(screen.getByTestId('accordion')).toHaveClass('other-class');
-
-    expect(accordion1.querySelector('.accordion-collapse')).toHaveClass('show');
-    expect(accordion2.querySelector('.accordion-collapse')).not.toHaveClass(
-      'show',
-    );
-
-    await user.click(screen.getByText(/accordion item 2/i));
-
-    act(() => vi.advanceTimersByTime(350));
-    expect(accordion1.querySelector('.accordion-collapse')).toHaveClass('show');
-    expect(accordion2.querySelector('.accordion-collapse')).toHaveClass('show');
+    await user.click(screen.getByText('Item 1'));
+    expect(screen.getByTestId('item-1')).not.toHaveAttribute('open');
+    expect(screen.getByTestId('item-2')).toHaveAttribute('open');
   });
 });

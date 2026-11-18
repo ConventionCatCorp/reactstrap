@@ -1,50 +1,21 @@
 import { render, screen } from '@testing-library/react';
-import { AccordionBody, AccordionContext } from '..';
-import { testForCustomClass } from '../testUtils';
+import { AccordionBody } from '..';
+import { testForCustomClass, testForCustomTag } from '../testUtils';
 
 describe('AccordionBody', () => {
-  it('should render with "accordion-body" class within "accordion-collapse', () => {
-    render(
-      <AccordionBody accordionId="cool-accordion" data-testid="accordion-body">
-        accordion body
-      </AccordionBody>,
-    );
-
-    expect(screen.getByTestId('accordion-body')).toHaveClass(
-      'accordion-collapse',
-    );
-    expect(screen.getByText(/accordion body/i)).toHaveClass('accordion-body');
+  it('renders a div.accordion-body', () => {
+    render(<AccordionBody data-testid="body">Content</AccordionBody>);
+    const body = screen.getByTestId('body');
+    expect(body.tagName).toBe('DIV');
+    expect(body).toHaveClass('accordion-body', { exact: true });
+    expect(body).toHaveTextContent('Content');
   });
 
-  it('should render additional classes', () => {
-    testForCustomClass(AccordionBody, { accordionId: '1' });
+  it('renders additional classes', () => {
+    testForCustomClass(AccordionBody);
   });
 
-  it('should render custom tag', () => {
-    render(
-      <AccordionBody accordionId="cool-accordion" tag="h1">
-        accordion body
-      </AccordionBody>,
-    );
-
-    expect(screen.getByText(/accordion body/i).tagName).toMatch(/h1/i);
-  });
-
-  it('should be open if open == id', () => {
-    render(
-      <AccordionContext.Provider value={{ open: 'cool-accordion' }}>
-        <AccordionBody
-          accordionId="cool-accordion"
-          data-testid="accordion-body-1"
-        />
-        <AccordionBody
-          accordionId="not-cool-accordion"
-          data-testid="accordion-body-2"
-        />
-      </AccordionContext.Provider>,
-    );
-
-    expect(screen.getByTestId('accordion-body-1')).toHaveClass('show');
-    expect(screen.getByTestId('accordion-body-2')).not.toHaveClass('show');
+  it('renders custom tag', () => {
+    testForCustomTag(AccordionBody, {}, 'section');
   });
 });

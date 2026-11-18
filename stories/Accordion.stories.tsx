@@ -14,9 +14,9 @@ export default {
     docs: {
       description: {
         component: `
-[Bootstrap Accordion](https://getbootstrap.com/docs/5.3/components/accordion/)
+[Bootstrap Accordion](https://getbootstrap.com/docs/6.0/components/accordion/)
 
-Used to build vertically collapsing accordions.
+Vertically collapsing sections built on native \`<details>\`/\`<summary>\`. \`AccordionItem\` owns the \`targetId\`; \`Accordion\` controls which items are \`open\`.
         `,
       },
     },
@@ -27,3 +27,4 @@ export { default as Accordion } from './examples/Accordion/Accordion';
 export { default as Flush } from './examples/Accordion/AccordionFlush';
 export { default as Uncontrolled } from './examples/Accordion/AccordionUncontrolled';
 export { default as StayOpen } from './examples/Accordion/AccordionStayOpen';
+export { default as Variants } from './examples/Accordion/AccordionVariants';

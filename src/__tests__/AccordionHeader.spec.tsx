@@ -1,59 +1,71 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { AccordionHeader, AccordionContext } from '..';
-import { testForCustomClass, testForCustomTag } from '../testUtils';
+import { AccordionHeader, AccordionContext, AccordionItem } from '..';
+import { testForCustomClass } from '../testUtils';
 
 describe('AccordionHeader', () => {
-  it('should render with "accordion-header" class', () => {
-    render(
-      <AccordionHeader targetId="cool-accordion" data-testid="accordion-header">
+  it('renders a <summary class="accordion-header"> with the chevron', () => {
+    render(<AccordionHeader data-testid="head">Heading</AccordionHeader>);
+    const head = screen.getByTestId('head');
+    expect(head.tagName).toBe('SUMMARY');
+    expect(head).toHaveClass('accordion-header', { exact: true });
+    expect(head).toHaveTextContent('Heading');
+    const icon = head.querySelector('svg.accordion-icon');
+    expect(icon).toHaveAttribute('aria-hidden', 'true');
+    expect(icon?.querySelector('path')).toHaveAttribute('d', 'm2 5 6 6 6-6');
+  });
+
+  it('renders additional classes', () => {
+    testForCustomClass(AccordionHeader);
+  });
+
+  it('renders a custom icon or none', () => {
+    const { rerender } = render(
+      <AccordionHeader data-testid="head" icon={<i className="my-icon" />}>
         Heading
       </AccordionHeader>,
     );
+    const head = screen.getByTestId('head');
+    expect(head.querySelector('.my-icon')).toBeInTheDocument();
+    expect(head.querySelector('.accordion-icon')).toBeNull();
 
-    expect(screen.getByTestId('accordion-header')).toHaveClass(
-      'accordion-header',
+    rerender(
+      <AccordionHeader data-testid="head" icon={false}>
+        Heading
+      </AccordionHeader>,
     );
-    expect(screen.getByText(/heading/i)).toHaveClass(
-      'accordion-button collapsed',
-    );
+    expect(head.querySelector('svg')).toBeNull();
   });
 
-  it('should render additional classes', () => {
-    testForCustomClass(AccordionHeader, { targetId: 'cool-accordion' });
-  });
-
-  it('should render custom tag', () => {
-    testForCustomTag(AccordionHeader, { targetId: 'cool-accordion' });
-  });
-
-  it('should be open if open == targetId', () => {
-    render(
-      <AccordionContext.Provider value={{ open: 'open-accordion' }}>
-        <AccordionHeader targetId="open-accordion">Header open</AccordionHeader>
-        <AccordionHeader targetId="closed-accordion">
-          Header close
-        </AccordionHeader>
-      </AccordionContext.Provider>,
-    );
-
-    expect(screen.getByText(/header open/i)).not.toHaveClass('collapsed');
-    expect(screen.getByText(/header close/i)).toHaveClass('collapsed');
-  });
-
-  it('should toggle collapse if accordion-button is clicked', async () => {
+  it('toggles the enclosing item', async () => {
     const user = userEvent.setup();
     const toggle = vi.fn();
-
     render(
-      <AccordionContext.Provider value={{ toggle }}>
-        <AccordionHeader data-testid="accordion-body" targetId="cool-accordion">
-          Heading
-        </AccordionHeader>
+      <AccordionContext.Provider value={{ open: '', toggle }}>
+        <AccordionItem targetId="cool">
+          <AccordionHeader>Heading</AccordionHeader>
+        </AccordionItem>
       </AccordionContext.Provider>,
     );
 
-    await user.click(screen.getByText(/heading/i));
-    expect(toggle.mock.calls[0][0]).toBe('cool-accordion');
+    await user.click(screen.getByText('Heading'));
+    expect(toggle).toHaveBeenCalledExactlyOnceWith('cool');
+  });
+
+  it('skips the toggle when onClick prevents default', async () => {
+    const user = userEvent.setup();
+    const toggle = vi.fn();
+    render(
+      <AccordionContext.Provider value={{ open: '', toggle }}>
+        <AccordionItem targetId="cool">
+          <AccordionHeader onClick={(e) => e.preventDefault()}>
+            Heading
+          </AccordionHeader>
+        </AccordionItem>
+      </AccordionContext.Provider>,
+    );
+
+    await user.click(screen.getByText('Heading'));
+    expect(toggle).not.toHaveBeenCalled();
   });
 });

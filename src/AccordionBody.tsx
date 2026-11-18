@@ -1,48 +1,38 @@
-import { useContext, type ElementType } from 'react';
+import type { ElementType, Ref } from 'react';
 import classNames from 'classnames';
-import { mapToCssModules } from './utils';
-import Collapse, { type CollapseProps } from './Collapse';
-import { AccordionContext } from './AccordionContext';
+import {
+  mapToCssModules,
+  type CSSModule,
+  type PolymorphicExtras,
+} from './utils';
 
-/** Props go to the wrapping `Collapse` (a `div`); `tag` sets the inner body element. */
-export interface AccordionBodyProps extends Omit<
-  CollapseProps,
-  'isOpen' | 'tag'
-> {
-  /** Unique key used to control item's collapse/expand */
-  accordionId: string;
-  /** Set a custom element for the body (inside the `Collapse`) */
-  tag?: ElementType;
+export interface AccordionBodyOwnProps {
+  /** Add custom class */
+  className?: string;
+  /** Change existing base class name with a new class name */
+  cssModule?: CSSModule;
+  innerRef?: Ref<any>;
 }
 
-function AccordionBody({
+export type AccordionBodyProps<T extends ElementType = 'div'> =
+  AccordionBodyOwnProps & PolymorphicExtras<AccordionBodyOwnProps, T>;
+
+/** Content of an `AccordionItem` (`.accordion-body`); shown/hidden by the native `<details>`. */
+function AccordionBody<T extends ElementType = 'div'>({
   className,
   cssModule,
-  tag: Tag = 'div',
+  tag,
   innerRef,
-  children,
-  accordionId,
+  ref,
   ...attributes
-}: AccordionBodyProps) {
-  const { open } = useContext(AccordionContext);
-
+}: AccordionBodyProps<T>) {
+  const Tag: ElementType = tag ?? 'div';
   const classes = mapToCssModules(
-    classNames(className, 'accordion-collapse'),
+    classNames(className, 'accordion-body'),
     cssModule,
   );
 
-  return (
-    <Collapse
-      {...attributes}
-      className={classes}
-      innerRef={innerRef}
-      isOpen={
-        Array.isArray(open) ? open.includes(accordionId) : open === accordionId
-      }
-    >
-      <Tag className="accordion-body">{children}</Tag>
-    </Collapse>
-  );
+  return <Tag {...attributes} className={classes} ref={innerRef ?? ref} />;
 }
 
 export default AccordionBody;

@@ -54,9 +54,11 @@ function Ok() {
       <DrawerFooter tag="footer" />
       <Accordion tag={Link} to="/" open="1" toggle={() => {}} />
       <UncontrolledAccordion tag={Link} to="/" defaultOpen="1" />
-      <AccordionItem tag={Link} to="/" />
-      <AccordionHeader tag={Link} to="/" targetId="1" />
-      <AccordionBody accordionId="1" tag="section" />
+      <Accordion open="1" toggle={() => {}} size="sm" gap color="primary" />
+      <AccordionItem targetId="1" name="group" />
+      <AccordionHeader icon={false} />
+      <AccordionBody tag={Link} to="/" />
+      <AccordionBody tag="section" />
       <TabContent tag={Link} to="/" activeTab="1" />
       <TabPane tag={Link} to="/" tabId="1" />
       <DialogHeader tag="h1" wrapTag="header" toggle={() => {}} />
@@ -98,8 +100,14 @@ export const bad = (
     <DialogBody tag={Link} too="/" />
     {/* @ts-expect-error `toggle` is required */}
     <Accordion open="1" />
-    {/* @ts-expect-error typo on Link prop */}
-    <AccordionHeader tag={Link} too="/" targetId="1" />
+    {/* @ts-expect-error `targetId` is required */}
+    <AccordionItem />
+    {/* @ts-expect-error not polymorphic */}
+    <AccordionItem tag="div" targetId="1" />
+    {/* @ts-expect-error `targetId` moved to AccordionItem */}
+    <AccordionHeader targetId="1" />
+    {/* @ts-expect-error unknown size */}
+    <Accordion open="1" toggle={() => {}} size="lg" />
     {/* @ts-expect-error typo on Link prop */}
     <TabPane tag={Link} too="/" />
     {/* @ts-expect-error unknown prop */}
@@ -116,8 +124,8 @@ export const bad = (
     <DrawerFooter tag={Link} too="/" />
     {/* @ts-expect-error unknown prop */}
     <DialogHeader closeAriaLabl="x" />
-    {/* @ts-expect-error unknown prop */}
-    <AccordionBody accordionId="1" isopen />
+    {/* @ts-expect-error `accordionId` removed (item owns `targetId`) */}
+    <AccordionBody accordionId="1" />
   </>
 );
 

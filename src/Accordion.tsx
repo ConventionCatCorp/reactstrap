@@ -2,8 +2,10 @@ import { useMemo, type ElementType, type Ref } from 'react';
 import classNames from 'classnames';
 import {
   mapToCssModules,
+  themeClass,
   type CSSModule,
   type PolymorphicExtras,
+  type ThemeColor,
 } from './utils';
 import { AccordionContext } from './AccordionContext';
 
@@ -13,8 +15,14 @@ export interface AccordionBaseOwnProps {
   className?: string;
   /** Change existing className with a new className */
   cssModule?: CSSModule;
-  /** Render accordions edge-to-edge with their parent container */
+  /** Render accordions edge-to-edge with their parent container (`.accordion-flush`) */
   flush?: boolean;
+  /** Compact padding (`.accordion-sm`) */
+  size?: 'sm';
+  /** Separate the items with a gap instead of joined borders (`.accordion-gap`) */
+  gap?: boolean;
+  /** Theme color (`.theme-*`); `null`/unset for the neutral look */
+  color?: ThemeColor | null;
   innerRef?: Ref<any>;
 }
 
@@ -23,9 +31,9 @@ export type AccordionBaseProps<T extends ElementType = 'div'> =
   AccordionBaseOwnProps & PolymorphicExtras<AccordionBaseOwnProps, T>;
 
 export interface AccordionOwnProps extends AccordionBaseOwnProps {
-  /** The current active key that corresponds to the currently expanded card */
+  /** `targetId`(s) of the expanded `AccordionItem`(s) */
   open: string | string[];
-  /** Function that's triggered on clicking `AccordionHeader` */
+  /** Called with an item's `targetId` when its `AccordionHeader` is activated */
   toggle: (targetId: string) => void;
 }
 
@@ -34,6 +42,9 @@ export type AccordionProps<T extends ElementType = 'div'> = AccordionOwnProps &
 
 function Accordion<T extends ElementType = 'div'>({
   flush,
+  size,
+  gap,
+  color,
   open,
   toggle,
   className,
@@ -45,9 +56,14 @@ function Accordion<T extends ElementType = 'div'>({
 }: AccordionProps<T>) {
   const Tag: ElementType = tag ?? 'div';
   const classes = mapToCssModules(
-    classNames(className, 'accordion', {
-      'accordion-flush': flush,
-    }),
+    classNames(
+      className,
+      'accordion',
+      flush && 'accordion-flush',
+      size && `accordion-${size}`,
+      gap && 'accordion-gap',
+      themeClass(color),
+    ),
     cssModule,
   );
 
