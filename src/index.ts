@@ -57,6 +57,15 @@ export {
   default as ComboboxItem,
   type ComboboxItemProps,
 } from './ComboboxItem';
+export {
+  default as NavOverflow,
+  type NavOverflowProps,
+  type NavOverflowInfo,
+} from './NavOverflow';
+export {
+  default as NavOverflowItem,
+  type NavOverflowItemProps,
+} from './NavOverflowItem';
 export { default as Fade, type FadeProps } from './Fade';
 export { default as Accordion, type AccordionProps } from './Accordion';
 export {
