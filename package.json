@@ -11,6 +11,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./datepicker": {
+      "types": "./dist/datepicker.d.ts",
+      "default": "./dist/datepicker.js"
+    },
     "./package.json": "./package.json"
   },
   "sideEffects": false,
@@ -274,7 +278,13 @@
   },
   "peerDependencies": {
     "react": ">=19",
-    "react-dom": ">=19"
+    "react-dom": ">=19",
+    "vanilla-calendar-pro": "^3.4.0"
+  },
+  "peerDependenciesMeta": {
+    "vanilla-calendar-pro": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@storybook/addon-docs": "^10.6.7",
@@ -295,6 +305,7 @@
     "react-dom": "^19.3.1",
     "storybook": "^10.6.7",
     "typescript": "^7.0.2",
+    "vanilla-calendar-pro": "^3.4.0",
     "vite": "^8.3.7",
     "vitest": "^5.1.0"
   },
