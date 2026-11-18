@@ -1,10 +1,10 @@
 import { useState, type ChangeEvent } from 'react';
 import {
   Button,
-  Modal,
-  ModalHeader,
-  ModalBody,
-  ModalFooter,
+  Dialog,
+  DialogHeader,
+  DialogBody,
+  DialogFooter,
   Input,
   Label,
   Form,
@@ -12,11 +12,11 @@ import {
 } from '@conventioncatcorp/reactstrap';
 
 function Example({ className }: { className?: string }) {
-  const [modal, setModal] = useState(false);
+  const [dialog, setDialog] = useState(false);
   const [backdrop, setBackdrop] = useState<boolean | 'static'>(true);
   const [keyboard, setKeyboard] = useState(true);
 
-  const toggle = () => setModal(!modal);
+  const toggle = () => setDialog(!dialog);
 
   const changeBackdrop = (e: ChangeEvent<HTMLSelectElement>) => {
     const { value } = e.target;
@@ -57,15 +57,15 @@ function Example({ className }: { className?: string }) {
           Click Me
         </Button>
       </Form>
-      <Modal
-        isOpen={modal}
+      <Dialog
+        isOpen={dialog}
         toggle={toggle}
         className={className}
         backdrop={backdrop}
         keyboard={keyboard}
       >
-        <ModalHeader toggle={toggle}>Modal title</ModalHeader>
-        <ModalBody>
+        <DialogHeader toggle={toggle}>Dialog title</DialogHeader>
+        <DialogBody>
           Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do
           eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad
           minim veniam, quis nostrud exercitation ullamco laboris nisi ut
@@ -73,16 +73,16 @@ function Example({ className }: { className?: string }) {
           reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla
           pariatur. Excepteur sint occaecat cupidatat non proident, sunt in
           culpa qui officia deserunt mollit anim id est laborum.
-        </ModalBody>
-        <ModalFooter>
+        </DialogBody>
+        <DialogFooter>
           <Button color="primary" onClick={toggle}>
             Do Something
           </Button>{' '}
           <Button color="secondary" onClick={toggle}>
             Cancel
           </Button>
-        </ModalFooter>
-      </Modal>
+        </DialogFooter>
+      </Dialog>
     </div>
   );
 }

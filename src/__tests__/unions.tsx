@@ -6,7 +6,7 @@ import {
   FormText,
   InputGroup,
   List,
-  Modal,
+  Dialog,
   Nav,
   Navbar,
   Placeholder,
@@ -34,7 +34,7 @@ export const ok = (
     <Nav pills vertical underline color="primary" />
     <Table size="sm" responsive="xxl" />
     <Table responsive="2xl" stacked="lg" />
-    <Modal size="xl" fullscreen="xxl" role="alertdialog" />
+    <Dialog size="xl" fullscreen="xxl" role="alertdialog" />
     <Spinner type="grow" size="sm" color="info" />
     <Spinner color="white" />
     <Placeholder animation="wave" size="xs" xs={6} />
@@ -55,8 +55,8 @@ export const bad = (
   <>
     {/* @ts-expect-error not a button size */}
     <Button size="md" />
-    {/* @ts-expect-error not a modal size */}
-    <Modal size="md" />
+    {/* @ts-expect-error not a dialog size */}
+    <Dialog size="md" />
     {/* @ts-expect-error not a table size */}
     <Table size="lg" />
     {/* @ts-expect-error not a spinner type */}

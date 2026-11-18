@@ -12,7 +12,8 @@ export default {
         type: 'auto',
       },
       description: {
-        story: 'Make the modal fullscreen.',
+        story:
+          'Make the dialog fullscreen, or only below a breakpoint: `fullscreen="md"` renders `md-down:dialog-fullscreen`.',
       },
     },
   },

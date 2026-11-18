@@ -1,16 +1,16 @@
 import { useState, type ChangeEvent } from 'react';
 import {
   Button,
-  Modal,
-  ModalBody,
-  ModalFooter,
+  Dialog,
+  DialogBody,
+  DialogFooter,
   Label,
   Input,
   FormGroup,
   Form,
 } from '@conventioncatcorp/reactstrap';
 
-function ModalFocusAfterClose() {
+function DialogFocusAfterClose() {
   const [open, setOpen] = useState(false);
   const [focusAfterClose, setFocusAfterClose] = useState(true);
 
@@ -40,20 +40,20 @@ function ModalFocusAfterClose() {
           Open
         </Button>
       </Form>
-      <Modal returnFocusAfterClose={focusAfterClose} isOpen={open}>
-        <ModalBody>
+      <Dialog returnFocusAfterClose={focusAfterClose} isOpen={open}>
+        <DialogBody>
           Observe the &ldquo;Open&ldquo; button. It will be focused after close
           when &ldquo;returnFocusAfterClose&ldquo; is true and will not be
           focused if &ldquo;returnFocusAfterClose&ldquo; is false.
-        </ModalBody>
-        <ModalFooter>
+        </DialogBody>
+        <DialogFooter>
           <Button color="primary" onClick={toggle}>
             Close
           </Button>
-        </ModalFooter>
-      </Modal>
+        </DialogFooter>
+      </Dialog>
     </div>
   );
 }
 
-export default ModalFocusAfterClose;
+export default DialogFocusAfterClose;

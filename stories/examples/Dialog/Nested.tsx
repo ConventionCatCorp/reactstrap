@@ -1,18 +1,18 @@
 import type { StoryObj } from '@storybook/react-vite';
-import Example from './FadelessExample';
-import Fadeless from './FadelessExample?raw';
+import Example from './NestedExample';
+import Nested from './NestedExample?raw';
 
 export default {
   render: Example,
   parameters: {
     docs: {
       source: {
-        code: Fadeless,
+        code: Nested,
         language: 'tsx',
         type: 'auto',
       },
       description: {
-        story: 'Disable fade animation with `fade={false}` prop.',
+        story: 'Nest dialogs by putting a dialog inside another.',
       },
     },
   },

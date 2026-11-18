@@ -126,10 +126,17 @@ export {
 } from './PopoverHeader';
 export { default as PopoverBody, type PopoverBodyProps } from './PopoverBody';
 export { default as Progress, type ProgressProps } from './Progress';
-export { default as Modal, type ModalProps } from './Modal';
-export { default as ModalHeader, type ModalHeaderProps } from './ModalHeader';
-export { default as ModalBody, type ModalBodyProps } from './ModalBody';
-export { default as ModalFooter, type ModalFooterProps } from './ModalFooter';
+export { default as Dialog, type DialogProps } from './Dialog';
+export {
+  default as DialogHeader,
+  type DialogHeaderProps,
+} from './DialogHeader';
+export { default as DialogBody, type DialogBodyProps } from './DialogBody';
+export {
+  default as DialogFooter,
+  type DialogFooterProps,
+} from './DialogFooter';
+export type { DialogToggle } from './useDialogBase';
 export { default as Tooltip, type TooltipProps } from './Tooltip';
 export { default as Table, type TableProps } from './Table';
 export { default as ListGroup, type ListGroupProps } from './ListGroup';

@@ -1,19 +1,19 @@
 import type { StoryObj } from '@storybook/react-vite';
-import Example from './ExternalExample';
-import External from './ExternalExample?raw';
+import Example from './AnimationExample';
+import Animation from './AnimationExample?raw';
 
 export default {
   render: Example,
   parameters: {
     docs: {
       source: {
-        code: External,
+        code: Animation,
         language: 'tsx',
         type: 'auto',
       },
       description: {
         story:
-          'Move the close button to the outside of the `Modal` using `external` prop.',
+          "`animation` picks the transition: `'fade'` (default), `'slide-up'`, `'slide-down'`, or `false` for none (`.dialog-instant`).",
       },
     },
   },

@@ -49,10 +49,10 @@ import {
   ListGroupItemText,
   List,
   ListInlineItem,
-  ModalFooter,
-  Modal,
-  ModalBody,
-  ModalHeader,
+  DialogFooter,
+  Dialog,
+  DialogBody,
+  DialogHeader,
   Nav,
   Navbar,
   NavbarBrand,
@@ -2635,14 +2635,14 @@ class ModalExample72 extends React.Component<any, any> {
         <Button color="danger" onClick={this.toggle}>
           {this.props.buttonLabel}
         </Button>
-        <Modal
+        <Dialog
           isOpen={this.state.modal}
           toggle={this.toggle}
           className={this.props.className}
           container="#test"
         >
-          <ModalHeader toggle={this.toggle}>Modal title</ModalHeader>
-          <ModalBody>
+          <DialogHeader toggle={this.toggle}>Modal title</DialogHeader>
+          <DialogBody>
             Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do
             eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim
             ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut
@@ -2650,16 +2650,16 @@ class ModalExample72 extends React.Component<any, any> {
             reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla
             pariatur. Excepteur sint occaecat cupidatat non proident, sunt in
             culpa qui officia deserunt mollit anim id est laborum.
-          </ModalBody>
-          <ModalFooter>
+          </DialogBody>
+          <DialogFooter>
             <Button color="primary" onClick={this.toggle}>
               Do Something
             </Button>{' '}
             <Button color="secondary" onClick={this.toggle}>
               Cancel
             </Button>
-          </ModalFooter>
-        </Modal>
+          </DialogFooter>
+        </Dialog>
       </div>
     );
   }
@@ -2714,15 +2714,15 @@ class ModalExample73 extends React.Component<any, any> {
             {this.props.buttonLabel}
           </Button>
         </Form>
-        <Modal
+        <Dialog
           isOpen={this.state.modal}
           toggle={this.toggle}
           className={this.props.className}
           backdrop={this.state.backdrop}
           container={this.element}
         >
-          <ModalHeader toggle={this.toggle}>Modal title</ModalHeader>
-          <ModalBody>
+          <DialogHeader toggle={this.toggle}>Modal title</DialogHeader>
+          <DialogBody>
             Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do
             eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim
             ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut
@@ -2730,16 +2730,16 @@ class ModalExample73 extends React.Component<any, any> {
             reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla
             pariatur. Excepteur sint occaecat cupidatat non proident, sunt in
             culpa qui officia deserunt mollit anim id est laborum.
-          </ModalBody>
-          <ModalFooter>
+          </DialogBody>
+          <DialogFooter>
             <Button color="primary" onClick={this.toggle}>
               Do Something
             </Button>{' '}
             <Button color="secondary" onClick={this.toggle}>
               Cancel
             </Button>
-          </ModalFooter>
-        </Modal>
+          </DialogFooter>
+        </Dialog>
       </div>
     );
   }
@@ -2776,13 +2776,13 @@ class ModalExample74 extends React.Component<any, any> {
         <Button color="danger" onClick={this.toggle}>
           {this.props.buttonLabel}
         </Button>
-        <Modal
+        <Dialog
           isOpen={this.state.modal}
           toggle={this.toggle}
           className={this.props.className}
         >
-          <ModalHeader toggle={this.toggle}>Modal title</ModalHeader>
-          <ModalBody>
+          <DialogHeader toggle={this.toggle}>Modal title</DialogHeader>
+          <DialogBody>
             Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do
             eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim
             ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut
@@ -2794,28 +2794,28 @@ class ModalExample74 extends React.Component<any, any> {
             <Button color="success" onClick={this.toggleNested}>
               Show Nested Model
             </Button>
-            <Modal isOpen={this.state.nestedModal} toggle={this.toggleNested}>
-              <ModalHeader>Nested Modal title</ModalHeader>
-              <ModalBody>Stuff and things</ModalBody>
-              <ModalFooter>
+            <Dialog isOpen={this.state.nestedModal} toggle={this.toggleNested}>
+              <DialogHeader>Nested Modal title</DialogHeader>
+              <DialogBody>Stuff and things</DialogBody>
+              <DialogFooter>
                 <Button color="primary" onClick={this.toggleNested}>
                   Done
                 </Button>{' '}
                 <Button color="secondary" onClick={this.toggle}>
                   All Done
                 </Button>
-              </ModalFooter>
-            </Modal>
-          </ModalBody>
-          <ModalFooter>
+              </DialogFooter>
+            </Dialog>
+          </DialogBody>
+          <DialogFooter>
             <Button color="primary" onClick={this.toggle}>
               Do Something
             </Button>{' '}
             <Button color="secondary" onClick={this.toggle}>
               Cancel
             </Button>
-          </ModalFooter>
-        </Modal>
+          </DialogFooter>
+        </Dialog>
       </div>
     );
   }
@@ -2864,30 +2864,30 @@ class ModalExampleDestructuring extends React.Component<any, any> {
             {this.props.buttonLabel}
           </Button>
         </Form>
-        <Modal
+        <Dialog
           isOpen={this.state.modal}
           toggle={this.toggle}
           className={this.props.className}
           unmountOnClose={this.state.unmountOnClose}
           scrollable
         >
-          <ModalHeader toggle={this.toggle}>Modal title</ModalHeader>
-          <ModalBody>
+          <DialogHeader toggle={this.toggle}>Modal title</DialogHeader>
+          <DialogBody>
             <Input
               type="textarea"
               placeholder="Write something (data should remain in modal if unmountOnClose is set to false)"
               rows={5}
             />
-          </ModalBody>
-          <ModalFooter>
+          </DialogBody>
+          <DialogFooter>
             <Button color="primary" onClick={this.toggle}>
               Do Something
             </Button>{' '}
             <Button color="secondary" onClick={this.toggle}>
               Cancel
             </Button>
-          </ModalFooter>
-        </Modal>
+          </DialogFooter>
+        </Dialog>
       </div>
     );
   }
@@ -2933,21 +2933,21 @@ class ModalExampleFocusAfterClose extends React.Component<any, any> {
             Open
           </Button>
         </Form>
-        <Modal
+        <Dialog
           returnFocusAfterClose={this.state.focusAfterClose}
           isOpen={this.state.open}
         >
-          <ModalBody>
+          <DialogBody>
             Observe the "Open" button. It will be focused after close when
             "returnFocusAfterClose" is true and will not be focused if
             "returnFocusAfterClose" is false.
-          </ModalBody>
-          <ModalFooter>
+          </DialogBody>
+          <DialogFooter>
             <Button color="primary" onClick={this.toggle}>
               Close
             </Button>
-          </ModalFooter>
-        </Modal>
+          </DialogFooter>
+        </Dialog>
       </div>
     );
   }
@@ -4736,7 +4736,7 @@ function Example117() {
   <DropdownToggle ref={ref} />;
   <Form ref={ref} />;
   <Input ref={ref} />;
-  <Modal ref={ref} />;
+  <Dialog ref={ref} />;
   <NavLink ref={ref} />;
   <TabContent ref={ref} />;
   <Tooltip ref={ref} target={null as any} />;
@@ -4799,10 +4799,10 @@ import { default as ListGroup_ } from '../ListGroup';
 import { default as ListGroupItem_ } from '../ListGroupItem';
 import { default as ListGroupItemHeading_ } from '../ListGroupItemHeading';
 import { default as ListGroupItemText_ } from '../ListGroupItemText';
-import { default as Modal_ } from '../Modal';
-import { default as ModalBody_ } from '../ModalBody';
-import { default as ModalFooter_ } from '../ModalFooter';
-import { default as ModalHeader_ } from '../ModalHeader';
+import { default as Dialog_ } from '../Dialog';
+import { default as DialogBody_ } from '../DialogBody';
+import { default as DialogFooter_ } from '../DialogFooter';
+import { default as DialogHeader_ } from '../DialogHeader';
 import { default as Nav_ } from '../Nav';
 import { default as Navbar_ } from '../Navbar';
 import { default as NavbarBrand_ } from '../NavbarBrand';
@@ -5274,10 +5274,10 @@ const MegaTest = () => {
       <ListGroupItemHeading ref={React.createRef<any>()} {...htmlProps} />
       <ListGroupItemText ref={React.createRef<any>()} {...htmlProps} />
       <Media ref={React.createRef<any>()} {...htmlProps} />
-      <Modal ref={React.createRef<any>()} {...htmlProps} />
-      <ModalBody ref={React.createRef<any>()} {...htmlProps} />
-      <ModalFooter ref={React.createRef<any>()} {...htmlProps} />
-      <ModalHeader ref={React.createRef<any>()} {...htmlProps} />
+      <Dialog ref={React.createRef<any>()} {...htmlProps} />
+      <DialogBody ref={React.createRef<any>()} {...htmlProps} />
+      <DialogFooter ref={React.createRef<any>()} {...htmlProps} />
+      <DialogHeader ref={React.createRef<any>()} {...htmlProps} />
       <Nav ref={React.createRef<any>()} {...htmlProps} />
       <NavItem ref={React.createRef<any>()} {...htmlProps} />
       <NavLink ref={React.createRef<any>()} {...htmlProps} />

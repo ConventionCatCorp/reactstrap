@@ -8,10 +8,10 @@ import {
   Alert,
   Collapse,
   Fade,
-  Modal,
-  ModalBody,
-  ModalFooter,
-  ModalHeader,
+  Dialog,
+  DialogBody,
+  DialogFooter,
+  DialogHeader,
   Offcanvas,
   OffcanvasBody,
   OffcanvasHeader,
@@ -47,8 +47,8 @@ function Ok() {
       <UncontrolledAlert tag={Link} to="/" />
       <Toast tag={Link} to="/" isOpen />
       <ToastBody tag={Link} to="/" />
-      <ModalBody tag={Link} to="/" />
-      <ModalFooter tag={Link} to="/" />
+      <DialogBody tag={Link} to="/" />
+      <DialogFooter tag={Link} to="/" />
       <OffcanvasBody tag={Link} to="/" />
       <Accordion tag={Link} to="/" open="1" toggle={() => {}} />
       <UncontrolledAccordion tag={Link} to="/" defaultOpen="1" />
@@ -57,10 +57,10 @@ function Ok() {
       <AccordionBody accordionId="1" tag="section" />
       <TabContent tag={Link} to="/" activeTab="1" />
       <TabPane tag={Link} to="/" tabId="1" />
-      <ModalHeader tag="h1" wrapTag="header" toggle={() => {}} />
+      <DialogHeader tag="h1" wrapTag="header" toggle={() => {}} />
       <OffcanvasHeader tag="h1" toggle={() => {}} />
       <ToastHeader icon="primary" tag="span" />
-      <Modal isOpen modalTransition={{ timeout: 10 }} aria-label="m" />
+      <Dialog isOpen animation="slide-up" fullscreen="md" aria-label="m" />
       <Offcanvas isOpen direction="end" data-testid="o" />
     </>
   );
@@ -87,7 +87,7 @@ export const bad = (
     {/* @ts-expect-error `to` is required by Link */}
     <Toast tag={Link} />
     {/* @ts-expect-error typo on Link prop */}
-    <ModalBody tag={Link} too="/" />
+    <DialogBody tag={Link} too="/" />
     {/* @ts-expect-error `toggle` is required */}
     <Accordion open="1" />
     {/* @ts-expect-error typo on Link prop */}
@@ -95,11 +95,15 @@ export const bad = (
     {/* @ts-expect-error typo on Link prop */}
     <TabPane tag={Link} too="/" />
     {/* @ts-expect-error unknown prop */}
-    <Modal isopen />
+    <Dialog isopen />
+    {/* @ts-expect-error not a dialog animation */}
+    <Dialog animation="zoom" />
+    {/* @ts-expect-error removed: dialogs are always centered */}
+    <Dialog centered />
     {/* @ts-expect-error unknown prop */}
     <Offcanvas directon="end" />
     {/* @ts-expect-error unknown prop */}
-    <ModalHeader closeAriaLabl="x" />
+    <DialogHeader closeAriaLabl="x" />
     {/* @ts-expect-error unknown prop */}
     <AccordionBody accordionId="1" isopen />
   </>

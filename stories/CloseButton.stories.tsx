@@ -10,7 +10,7 @@ export default {
         component: `
   [Bootstrap CloseButton](https://getbootstrap.com/docs/6.0/components/close-button/)
   
-  A generic close button for dismissing content like modals and alerts.
+  A generic close button for dismissing content like dialogs and alerts.
         `,
       },
     },

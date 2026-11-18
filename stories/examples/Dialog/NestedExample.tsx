@@ -1,24 +1,24 @@
 import { useState } from 'react';
 import {
   Button,
-  Modal,
-  ModalHeader,
-  ModalBody,
-  ModalFooter,
+  Dialog,
+  DialogHeader,
+  DialogBody,
+  DialogFooter,
 } from '@conventioncatcorp/reactstrap';
 
-function ModalExample() {
-  const [modal, setModal] = useState(false);
-  const [nestedModal, setNestedModal] = useState(false);
+function DialogExample() {
+  const [dialog, setDialog] = useState(false);
+  const [nestedDialog, setNestedDialog] = useState(false);
   const [closeAll, setCloseAll] = useState(false);
 
-  const toggle = () => setModal(!modal);
+  const toggle = () => setDialog(!dialog);
   const toggleNested = () => {
-    setNestedModal(!nestedModal);
+    setNestedDialog(!nestedDialog);
     setCloseAll(false);
   };
   const toggleAll = () => {
-    setNestedModal(!nestedModal);
+    setNestedDialog(!nestedDialog);
     setCloseAll(true);
   };
 
@@ -27,9 +27,9 @@ function ModalExample() {
       <Button color="danger" onClick={toggle}>
         Click Me
       </Button>
-      <Modal isOpen={modal} toggle={toggle}>
-        <ModalHeader toggle={toggle}>Modal title</ModalHeader>
-        <ModalBody>
+      <Dialog isOpen={dialog} toggle={toggle}>
+        <DialogHeader toggle={toggle}>Dialog title</DialogHeader>
+        <DialogBody>
           Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do
           eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad
           minim veniam, quis nostrud exercitation ullamco laboris nisi ut
@@ -39,36 +39,36 @@ function ModalExample() {
           culpa qui officia deserunt mollit anim id est laborum.
           <br />
           <Button color="success" onClick={toggleNested}>
-            Show Nested Modal
+            Show Nested Dialog
           </Button>
-          <Modal
-            isOpen={nestedModal}
+          <Dialog
+            isOpen={nestedDialog}
             toggle={toggleNested}
             onClosed={closeAll ? toggle : undefined}
           >
-            <ModalHeader>Nested Modal title</ModalHeader>
-            <ModalBody>Stuff and things</ModalBody>
-            <ModalFooter>
+            <DialogHeader>Nested Dialog title</DialogHeader>
+            <DialogBody>Stuff and things</DialogBody>
+            <DialogFooter>
               <Button color="primary" onClick={toggleNested}>
                 Done
               </Button>{' '}
               <Button color="secondary" onClick={toggleAll}>
                 All Done
               </Button>
-            </ModalFooter>
-          </Modal>
-        </ModalBody>
-        <ModalFooter>
+            </DialogFooter>
+          </Dialog>
+        </DialogBody>
+        <DialogFooter>
           <Button color="primary" onClick={toggle}>
             Do Something
           </Button>{' '}
           <Button color="secondary" onClick={toggle}>
             Cancel
           </Button>
-        </ModalFooter>
-      </Modal>
+        </DialogFooter>
+      </Dialog>
     </div>
   );
 }
 
-export default ModalExample;
+export default DialogExample;

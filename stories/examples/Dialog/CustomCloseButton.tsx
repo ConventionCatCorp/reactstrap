@@ -12,7 +12,7 @@ export default {
         type: 'auto',
       },
       description: {
-        story: 'Add a custom close button to the Modal.',
+        story: 'Add a custom close button to the Dialog.',
       },
     },
   },

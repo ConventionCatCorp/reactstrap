@@ -1,13 +1,13 @@
 import type { StoryObj } from '@storybook/react-vite';
-import Example from './ModalExample';
-import ModalExample from './ModalExample?raw';
+import Example from './DialogExample';
+import DialogExample from './DialogExample?raw';
 
 export default {
   render: Example,
   parameters: {
     docs: {
       source: {
-        code: ModalExample,
+        code: DialogExample,
         language: 'tsx',
         type: 'auto',
       },
@@ -17,11 +17,15 @@ export default {
     fullscreen: false,
     size: undefined,
     backdrop: true,
-    fade: true,
-    centered: false,
+    animation: 'fade',
+    modal: true,
     scrollable: false,
   },
   argTypes: {
+    animation: {
+      control: { type: 'select' },
+      options: ['fade', 'slide-up', 'slide-down', false],
+    },
     fullscreen: {
       control: { type: 'select' },
       options: ['', true, 'sm', 'md', 'lg', 'xl'],

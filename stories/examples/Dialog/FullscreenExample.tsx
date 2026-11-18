@@ -1,25 +1,25 @@
 import { useState } from 'react';
 import {
   Button,
-  Modal,
-  ModalHeader,
-  ModalBody,
-  ModalFooter,
+  Dialog,
+  DialogHeader,
+  DialogBody,
+  DialogFooter,
 } from '@conventioncatcorp/reactstrap';
 
-function ModalExample() {
-  const [modal, setModal] = useState(false);
+function DialogFullscreenExample() {
+  const [dialog, setDialog] = useState(false);
 
-  const toggle = () => setModal(!modal);
+  const toggle = () => setDialog(!dialog);
 
   return (
     <div>
       <Button color="danger" onClick={toggle}>
         Click Me
       </Button>
-      <Modal isOpen={modal} fade={false} toggle={toggle}>
-        <ModalHeader toggle={toggle}>Modal title</ModalHeader>
-        <ModalBody>
+      <Dialog isOpen={dialog} toggle={toggle} fullscreen>
+        <DialogHeader toggle={toggle}>Dialog title</DialogHeader>
+        <DialogBody>
           Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do
           eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad
           minim veniam, quis nostrud exercitation ullamco laboris nisi ut
@@ -27,18 +27,18 @@ function ModalExample() {
           reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla
           pariatur. Excepteur sint occaecat cupidatat non proident, sunt in
           culpa qui officia deserunt mollit anim id est laborum.
-        </ModalBody>
-        <ModalFooter>
+        </DialogBody>
+        <DialogFooter>
           <Button color="primary" onClick={toggle}>
             Do Something
           </Button>{' '}
           <Button color="secondary" onClick={toggle}>
             Cancel
           </Button>
-        </ModalFooter>
-      </Modal>
+        </DialogFooter>
+      </Dialog>
     </div>
   );
 }
 
-export default ModalExample;
+export default DialogFullscreenExample;

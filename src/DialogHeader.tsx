@@ -8,7 +8,7 @@ import classNames from 'classnames';
 import { mapToCssModules, type CSSModule } from './utils';
 
 /** Props go to the wrapper (`wrapTag`, a `div` by default). */
-export interface ModalHeaderProps extends ComponentPropsWithRef<'div'> {
+export interface DialogHeaderProps extends ComponentPropsWithRef<'div'> {
   children?: ReactNode;
   /** Add custom class */
   className?: string;
@@ -26,7 +26,7 @@ export interface ModalHeaderProps extends ComponentPropsWithRef<'div'> {
   wrapTag?: ElementType;
 }
 
-function ModalHeader({
+function DialogHeader({
   className,
   cssModule,
   children,
@@ -36,9 +36,9 @@ function ModalHeader({
   closeAriaLabel = 'Close',
   close,
   ...attributes
-}: ModalHeaderProps) {
+}: DialogHeaderProps) {
   const classes = mapToCssModules(
-    classNames(className, 'modal-header'),
+    classNames(className, 'dialog-header'),
     cssModule,
   );
 
@@ -53,7 +53,7 @@ function ModalHeader({
 
   return (
     <WrapTag {...attributes} className={classes}>
-      <Tag className={mapToCssModules('modal-title', cssModule)}>
+      <Tag className={mapToCssModules('dialog-title', cssModule)}>
         {children}
       </Tag>
       {close || closeButton}
@@ -61,4 +61,4 @@ function ModalHeader({
   );
 }
 
-export default ModalHeader;
+export default DialogHeader;

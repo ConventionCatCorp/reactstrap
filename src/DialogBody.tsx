@@ -6,29 +6,29 @@ import {
   type PolymorphicExtras,
 } from './utils';
 
-export interface ModalFooterOwnProps {
+export interface DialogBodyOwnProps {
   /** Add custom class */
   className?: string;
   /** Change underlying component's CSS base class name */
   cssModule?: CSSModule;
 }
 
-export type ModalFooterProps<T extends ElementType = 'div'> =
-  ModalFooterOwnProps & PolymorphicExtras<ModalFooterOwnProps, T>;
+export type DialogBodyProps<T extends ElementType = 'div'> =
+  DialogBodyOwnProps & PolymorphicExtras<DialogBodyOwnProps, T>;
 
-function ModalFooter<T extends ElementType = 'div'>({
+function DialogBody<T extends ElementType = 'div'>({
   className,
   cssModule,
   tag,
   ...attributes
-}: ModalFooterProps<T>) {
+}: DialogBodyProps<T>) {
   const Tag: ElementType = tag ?? 'div';
   const classes = mapToCssModules(
-    classNames(className, 'modal-footer'),
+    classNames(className, 'dialog-body'),
     cssModule,
   );
 
   return <Tag {...attributes} className={classes} />;
 }
 
-export default ModalFooter;
+export default DialogBody;

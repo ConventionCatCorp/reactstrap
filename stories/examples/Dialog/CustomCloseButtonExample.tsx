@@ -1,25 +1,36 @@
 import { useState } from 'react';
 import {
   Button,
-  Modal,
-  ModalHeader,
-  ModalBody,
-  ModalFooter,
+  Dialog,
+  DialogHeader,
+  DialogBody,
+  DialogFooter,
 } from '@conventioncatcorp/reactstrap';
 
-function ModalFullscreenExample() {
-  const [modal, setModal] = useState(false);
+function Example({ className }: { className?: string }) {
+  const [dialog, setDialog] = useState(false);
+  const toggle = () => setDialog(!dialog);
 
-  const toggle = () => setModal(!modal);
+  const closeBtn = (
+    <button
+      className="btn btn-sm btn-outline-secondary"
+      onClick={toggle}
+      type="button"
+    >
+      &times;
+    </button>
+  );
 
   return (
     <div>
       <Button color="danger" onClick={toggle}>
         Click Me
       </Button>
-      <Modal isOpen={modal} toggle={toggle} fullscreen>
-        <ModalHeader toggle={toggle}>Modal title</ModalHeader>
-        <ModalBody>
+      <Dialog isOpen={dialog} toggle={toggle} className={className}>
+        <DialogHeader toggle={toggle} close={closeBtn}>
+          Dialog title
+        </DialogHeader>
+        <DialogBody>
           Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do
           eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad
           minim veniam, quis nostrud exercitation ullamco laboris nisi ut
@@ -27,18 +38,18 @@ function ModalFullscreenExample() {
           reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla
           pariatur. Excepteur sint occaecat cupidatat non proident, sunt in
           culpa qui officia deserunt mollit anim id est laborum.
-        </ModalBody>
-        <ModalFooter>
+        </DialogBody>
+        <DialogFooter>
           <Button color="primary" onClick={toggle}>
             Do Something
           </Button>{' '}
           <Button color="secondary" onClick={toggle}>
             Cancel
           </Button>
-        </ModalFooter>
-      </Modal>
+        </DialogFooter>
+      </Dialog>
     </div>
   );
 }
 
-export default ModalFullscreenExample;
+export default Example;

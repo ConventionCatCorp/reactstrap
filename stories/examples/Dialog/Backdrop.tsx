@@ -8,7 +8,7 @@ export default {
     docs: {
       description: {
         story:
-          'When backdrop is set to static, the modal will not close when clicking outside it. Click the button below to try it.',
+          'With `backdrop="static"` a backdrop click plays a bounce instead of closing; `keyboard={false}` does the same for Escape. `backdrop={false}` ignores backdrop clicks.',
       },
       source: {
         code: BackdropExample,
