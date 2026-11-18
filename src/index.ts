@@ -45,6 +45,18 @@ export { default as MenuHeader, type MenuHeaderProps } from './MenuHeader';
 export { default as MenuDivider, type MenuDividerProps } from './MenuDivider';
 export { default as Submenu, type SubmenuProps } from './Submenu';
 export { default as ButtonMenu, type ButtonMenuProps } from './ButtonMenu';
+export {
+  default as Combobox,
+  type ComboboxProps,
+  type ComboboxSingleProps,
+  type ComboboxMultipleProps,
+  type ComboboxSearchOptions,
+  type ComboboxSelection,
+} from './Combobox';
+export {
+  default as ComboboxItem,
+  type ComboboxItemProps,
+} from './ComboboxItem';
 export { default as Fade, type FadeProps } from './Fade';
 export { default as Accordion, type AccordionProps } from './Accordion';
 export {
