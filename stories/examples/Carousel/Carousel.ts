@@ -5,9 +5,11 @@ import code from './CarouselExample?raw';
 export default {
   render: Example,
   args: {
-    dark: false,
-    slide: true,
+    autoplay: false,
     fade: false,
+    overlay: false,
+    center: false,
+    itemsPerView: 1,
   },
   parameters: {
     docs: {

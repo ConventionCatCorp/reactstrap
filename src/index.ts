@@ -91,9 +91,9 @@ export {
   type CarouselIndicatorsProps,
 } from './CarouselIndicators';
 export {
-  default as CarouselCaption,
-  type CarouselCaptionProps,
-} from './CarouselCaption';
+  default as CarouselPlayPause,
+  type CarouselPlayPauseProps,
+} from './CarouselPlayPause';
 export {
   default as CardSubtitle,
   type CardSubtitleProps,

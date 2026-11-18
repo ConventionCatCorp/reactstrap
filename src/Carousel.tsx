@@ -1,298 +1,366 @@
 import {
+  Children,
   cloneElement,
-  Component,
   isValidElement,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
   type HTMLAttributes,
+  type KeyboardEvent,
   type MouseEvent,
   type ReactElement,
   type ReactNode,
-  type TouchEvent,
+  type Ref,
 } from 'react';
 import classNames from 'classnames';
 import CarouselItem, { type CarouselItemProps } from './CarouselItem';
-import type { CarouselIndicatorsProps } from './CarouselIndicators';
 import { CarouselContext } from './CarouselContext';
-import { mapToCssModules, omit, type CSSModule } from './utils';
+import { mapToCssModules, type CSSModule } from './utils';
 
-const SWIPE_THRESHOLD = 40;
+/** Share of a slide that must be visible before a user scroll makes it the active one. */
+const VISIBLE_THRESHOLD = 0.6;
+/** Fallback for browsers without `scrollend`: how long a programmatic smooth scroll may take. */
+const SCROLL_TIMEOUT = 1000;
+/** Grace period after a programmatic scroll during which late intersection reports are ignored. */
+const SETTLE_DELAY = 50;
 
 export interface CarouselProps extends HTMLAttributes<HTMLDivElement> {
-  /** the current active slide of the carousel */
+  /** Index of the active slide
+   * @default 0
+   */
   activeIndex?: number;
-  /** a function which should advance the carousel to the next slide (via activeIndex) */
+  /** Advance to the next slide (update `activeIndex`); called by autoplay and ArrowRight */
   next: () => void;
-  /** a function which should advance the carousel to the previous slide (via activeIndex) */
+  /** Go back to the previous slide (update `activeIndex`); called by ArrowLeft */
   previous: () => void;
-  /** controls if the left and right arrow keys should control the carousel */
+  /**
+   * Called with the slide the user scrolled/swiped to. Update `activeIndex` from it to keep the
+   * indicators in sync.
+   */
+  onSlide?: (index: number) => void;
+  /** ArrowLeft/ArrowRight call `previous`/`next` while focus is inside the carousel
+   * @default true
+   */
   keyboard?: boolean;
-  /** If set to "hover", pauses the cycling of the carousel on mouseenter and resumes the cycling of the carousel on
-   * mouseleave. If set to false, hovering over the carousel won't pause it.
+  /** `'hover'` pauses autoplay while the pointer is over the carousel
+   * @default 'hover'
    */
   pause?: 'hover' | false;
-  /** Autoplays the carousel after the user manually cycles the first item. If "carousel", autoplays the carousel on load. */
-  ride?: 'carousel';
-  /** the interval at which the carousel automatically cycles */
+  /**
+   * Cycle through the slides by calling `next` every `interval`. Any user interaction (controls,
+   * indicators, keyboard, swipe) stops it for good; add a `CarouselPlayPause` to let users
+   * resume (WCAG 2.2.2).
+   * @default false
+   */
+  autoplay?: boolean;
+  /** Autoplay delay in ms; `false`/`0` disables cycling
+   * @default 5000
+   */
   interval?: number | string | boolean;
   /**
-   * Either `CarouselItem`s only, or `[items, prevControl, nextControl]`,
-   * or `[indicators, items, prevControl, nextControl]`.
+   * `CarouselItem`s go into `.carousel-inner` (placed where the first item is); everything
+   * else (controls, indicators, any markup) renders in source order around it.
    */
-  children?: ReactNode[];
+  children?: ReactNode;
   /** called when the mouse enters the Carousel */
   mouseEnter?: (e: MouseEvent<HTMLDivElement>) => void;
   /** called when the mouse exits the Carousel */
   mouseLeave?: (e: MouseEvent<HTMLDivElement>) => void;
-  /** controls whether the slide animation on the Carousel works or not */
-  slide?: boolean;
-  /** make the controls, indicators and captions dark on the Carousel */
-  dark?: boolean;
-  /** crossfade slides instead of sliding */
+  /** Crossfade slides instead of scrolling (`.carousel-fade`) */
   fade?: boolean;
+  /** Lay the non-slide children over the slides, wrapped in `.carousel-overlay-controls` */
+  overlay?: boolean;
+  /** Snap the active slide to the center (`.carousel-center`) */
+  center?: boolean;
+  /** Let each slide size itself (`.carousel-auto`) */
+  auto?: boolean;
+  /** Number of slides visible at once (`--bs-carousel-items`) */
+  itemsPerView?: number;
   /** Change underlying component's CSS base class name */
   cssModule?: CSSModule;
   /** Add custom class */
   className?: string;
-  /** Enable touch support */
-  enableTouch?: boolean;
+  ref?: Ref<HTMLDivElement>;
 }
 
-interface CarouselState {
-  activeIndex?: number;
-  direction: 'start' | 'end';
-  indicatorClicked: boolean;
+function isItem(child: ReactNode): child is ReactElement<CarouselItemProps> {
+  return isValidElement(child) && child.type === CarouselItem;
 }
 
-const propsToOmit = [
-  'activeIndex',
-  'next',
-  'previous',
-  'keyboard',
-  'pause',
-  'ride',
-  'interval',
-  'children',
-  'mouseEnter',
-  'mouseLeave',
-  'slide',
-  'dark',
-  'fade',
-  'cssModule',
-  'className',
-  'enableTouch',
-] as const;
+function intervalMs(interval: CarouselProps['interval']): number {
+  if (interval === true) return 5000;
+  if (!interval) return 0;
+  return typeof interval === 'number' ? interval : parseInt(interval, 10) || 0;
+}
 
-class Carousel extends Component<CarouselProps, CarouselState> {
-  override state: CarouselState = {
-    activeIndex: this.props.activeIndex,
-    direction: 'end',
-    indicatorClicked: false,
+function prefersReducedMotion() {
+  return (
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
+
+/** Horizontal scroll needed to rest `item` where scroll-snap would put it (RTL-aware). */
+function scrollDelta(inner: HTMLElement, item: HTMLElement, center: boolean) {
+  const view = inner.getBoundingClientRect();
+  const rect = item.getBoundingClientRect();
+  if (center) {
+    return rect.left + rect.width / 2 - (view.left + view.width / 2);
+  }
+  const style = getComputedStyle(inner);
+  const pad = parseFloat(style.scrollPaddingInlineStart) || 0;
+  return style.direction === 'rtl'
+    ? rect.right - (view.right - pad)
+    : rect.left - (view.left + pad);
+}
+
+/**
+ * Bootstrap 6 scroll-snap carousel. Controlled: the parent owns `activeIndex` and moves it in
+ * `next`/`previous`/`onSlide`; the carousel scrolls `.carousel-inner` to the active slide.
+ */
+function Carousel({
+  activeIndex = 0,
+  next,
+  previous,
+  onSlide,
+  keyboard = true,
+  pause = 'hover',
+  autoplay = false,
+  interval = 5000,
+  mouseEnter,
+  mouseLeave,
+  fade = false,
+  overlay = false,
+  center = false,
+  auto = false,
+  itemsPerView,
+  cssModule,
+  className,
+  style,
+  children,
+  onKeyDown,
+  onClick,
+  onMouseEnter,
+  onMouseLeave,
+  ...attributes
+}: CarouselProps) {
+  const innerRef = useRef<HTMLDivElement>(null);
+  const [playing, setPlaying] = useState(autoplay);
+  const [prevAutoplay, setPrevAutoplay] = useState(autoplay);
+  if (autoplay !== prevAutoplay) {
+    setPrevAutoplay(autoplay);
+    setPlaying(autoplay);
+  }
+  const [hovered, setHovered] = useState(false);
+  const delay = intervalMs(interval);
+  const cycling = playing && !hovered && delay > 0;
+
+  // Latest values for the effects/observer without re-subscribing.
+  const latest = useRef({ next, activeIndex, onSlide });
+  useEffect(() => {
+    latest.current = { next, activeIndex, onSlide };
+  });
+
+  const programmatic = useRef(false);
+
+  // Autoplay: one timeout per slide, re-armed whenever the active slide changes.
+  useEffect(() => {
+    if (!cycling) return undefined;
+    const timer = setTimeout(() => latest.current.next(), delay);
+    return () => clearTimeout(timer);
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- re-arm per slide
+  }, [cycling, delay, activeIndex]);
+
+  // Scroll `.carousel-inner` to the active slide (instantly on mount).
+  const mounted = useRef(false);
+  useEffect(() => {
+    const first = !mounted.current;
+    mounted.current = true;
+    const inner = innerRef.current;
+    if (fade || !inner || typeof inner.scrollTo !== 'function') return;
+    const item = inner.children[activeIndex] as HTMLElement | undefined;
+    if (!item) return;
+    const delta = scrollDelta(inner, item, center);
+    if (Math.abs(delta) < 1) return;
+
+    const smooth = !first && !prefersReducedMotion();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const finish = () => {
+      inner.removeEventListener('scrollend', settle);
+      clearTimeout(timer);
+      inner.style.scrollSnapType = '';
+      programmatic.current = false;
+    };
+    const settle = () => {
+      clearTimeout(timer);
+      timer = setTimeout(finish, SETTLE_DELAY);
+    };
+
+    programmatic.current = true;
+    // `scroll-snap-stop: always` would stop a multi-slide jump at the first snap point.
+    inner.style.scrollSnapType = 'none';
+    inner.addEventListener('scrollend', settle);
+    timer = setTimeout(finish, smooth ? SCROLL_TIMEOUT : SETTLE_DELAY);
+    inner.scrollTo({
+      left: inner.scrollLeft + delta,
+      behavior: smooth ? 'smooth' : 'instant',
+    });
+    return finish;
+  }, [activeIndex, fade, center]);
+
+  const items = Children.toArray(children).filter(isItem);
+  const itemCount = items.length;
+
+  // Report user scrolls/swipes: the left-most (near) fully visible slide becomes active.
+  useEffect(() => {
+    const inner = innerRef.current;
+    if (fade || !inner || typeof IntersectionObserver === 'undefined') {
+      return undefined;
+    }
+    const ratios = new Map<Element, number>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          ratios.set(
+            entry.target,
+            entry.isIntersecting ? entry.intersectionRatio : 0,
+          );
+        }
+        if (programmatic.current) return;
+        const visible = Array.from(inner.children, (el) => ratios.get(el) ?? 0);
+        const max = Math.max(...visible);
+        if (max < VISIBLE_THRESHOLD) return;
+        const index = visible.findIndex((ratio) => ratio >= max - 0.05);
+        if (index === latest.current.activeIndex) return;
+        setPlaying(false);
+        latest.current.onSlide?.(index);
+      },
+      { root: inner, threshold: [0, VISIBLE_THRESHOLD, 1] },
+    );
+    for (const el of Array.from(inner.children)) observer.observe(el);
+    return () => observer.disconnect();
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- re-observe new slides
+  }, [fade, itemCount]);
+
+  const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    onKeyDown?.(e);
+    if (!keyboard || e.defaultPrevented) return;
+    const target = e.target as HTMLElement;
+    if (
+      /^(input|textarea|select)$/i.test(target.tagName) ||
+      target.isContentEditable
+    ) {
+      return;
+    }
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    setPlaying(false);
+    if (e.key === 'ArrowLeft') previous();
+    else next();
   };
 
-  private touchStartX = 0;
-  private touchStartY = 0;
-  private cycleInterval?: ReturnType<typeof setInterval>;
-
-  override componentDidMount() {
-    // Set up the cycle
-    if (this.props.ride === 'carousel') {
-      this.setInterval();
-    }
-
-    // TODO: move this to the specific carousel like bootstrap. Currently it will trigger ALL carousels on the page.
-    document.addEventListener('keyup', this.handleKeyPress);
-  }
-
-  static getDerivedStateFromProps(
-    nextProps: CarouselProps,
-    prevState: CarouselState,
-  ): Partial<CarouselState> | null {
-    const { activeIndex, indicatorClicked } = prevState;
-    const next = nextProps.activeIndex;
-    if (next === activeIndex) return null;
-
-    // Calculate the direction to turn
-    const prev = activeIndex as number;
-    let direction: CarouselState['direction'];
-    if (next === prev + 1) {
-      direction = 'end';
-    } else if (next === prev - 1) {
-      direction = 'start';
-    } else if ((next as number) < prev) {
-      direction = indicatorClicked ? 'start' : 'end';
-    } else {
-      direction = indicatorClicked ? 'end' : 'start';
-    }
-
-    return { activeIndex: next, direction, indicatorClicked: false };
-  }
-
-  override componentDidUpdate(
-    _prevProps: CarouselProps,
-    prevState: CarouselState,
-  ) {
-    if (prevState.activeIndex === this.state.activeIndex) return;
-    this.setInterval();
-  }
-
-  override componentWillUnmount() {
-    this.clearInterval();
-    document.removeEventListener('keyup', this.handleKeyPress);
-  }
-
-  handleKeyPress = (evt: KeyboardEvent) => {
-    const { keyboard = true } = this.props;
-    if (!keyboard) return;
-    if (evt.keyCode === 37) {
-      this.props.previous();
-    } else if (evt.keyCode === 39) {
-      this.props.next();
+  // Controls and indicators are user interaction: stop autoplay for good.
+  const handleClick = (e: MouseEvent<HTMLDivElement>) => {
+    onClick?.(e);
+    if ((e.target as Element).closest?.('[data-bs-slide],[data-bs-slide-to]')) {
+      setPlaying(false);
     }
   };
 
-  handleTouchStart = (e: TouchEvent<HTMLDivElement>) => {
-    const { enableTouch = true } = this.props;
-    if (!enableTouch) return;
-    this.touchStartX = e.changedTouches[0].screenX;
-    this.touchStartY = e.changedTouches[0].screenY;
-  };
-
-  handleTouchEnd = (e: TouchEvent<HTMLDivElement>) => {
-    const { enableTouch = true } = this.props;
-    if (!enableTouch) return;
-
-    const currentX = e.changedTouches[0].screenX;
-    const currentY = e.changedTouches[0].screenY;
-    const diffX = Math.abs(this.touchStartX - currentX);
-    const diffY = Math.abs(this.touchStartY - currentY);
-
-    // Don't swipe if Y-movement is bigger than X-movement
-    if (diffX < diffY || diffX < SWIPE_THRESHOLD) return;
-
-    if (currentX < this.touchStartX) {
-      this.props.next();
-    } else {
-      this.props.previous();
-    }
-  };
-
-  getContextValue() {
-    return { direction: this.state.direction };
-  }
-
-  setInterval() {
-    // make sure not to have multiple intervals going...
-    this.clearInterval();
-    const { interval = 5000 } = this.props;
-    if (interval) {
-      this.cycleInterval = setInterval(
-        () => this.props.next(),
-        parseInt(String(interval), 10),
-      );
-    }
-  }
-
-  clearInterval() {
-    clearInterval(this.cycleInterval);
-  }
-
-  hoverStart = (e: MouseEvent<HTMLDivElement>) => {
-    const { pause = 'hover', mouseEnter } = this.props;
-    if (pause === 'hover') this.clearInterval();
+  const handleMouseEnter = (e: MouseEvent<HTMLDivElement>) => {
+    if (pause === 'hover') setHovered(true);
+    onMouseEnter?.(e);
     mouseEnter?.(e);
   };
 
-  hoverEnd = (e: MouseEvent<HTMLDivElement>) => {
-    const { pause = 'hover', mouseLeave } = this.props;
-    if (pause === 'hover') this.setInterval();
+  const handleMouseLeave = (e: MouseEvent<HTMLDivElement>) => {
+    setHovered(false);
+    onMouseLeave?.(e);
     mouseLeave?.(e);
   };
 
-  renderItems(carouselItems: ReactNode, className: string) {
-    const { slide = true } = this.props;
-    return (
-      <div className={className}>
-        {(carouselItems as ReactElement<CarouselItemProps>[]).map(
-          (item, index) =>
-            cloneElement(item, {
-              in: index === this.state.activeIndex,
-              slide,
-            }),
-        )}
-      </div>
-    );
-  }
+  const context = useMemo(
+    () => ({ activeIndex, playing, setPlaying }),
+    [activeIndex, playing],
+  );
 
-  override render() {
-    const {
-      cssModule,
-      slide = true,
+  const classes = mapToCssModules(
+    classNames(
       className,
-      dark,
-      fade = false,
-    } = this.props;
-    const attributes = omit(this.props, propsToOmit);
-    const outerClasses = mapToCssModules(
-      classNames(
-        className,
-        'carousel',
-        fade && 'carousel-fade',
-        slide && 'slide',
-        dark && 'carousel-dark',
-      ),
-      cssModule,
-    );
-    const innerClasses = mapToCssModules('carousel-inner', cssModule);
+      'carousel',
+      overlay && 'carousel-overlay',
+      fade && 'carousel-fade',
+      center && 'carousel-center',
+      auto && 'carousel-auto',
+      cycling && 'carousel-playing',
+    ),
+    cssModule,
+  );
 
-    // filter out booleans, null, or undefined
-    const children = (this.props.children ?? []).filter(
-      (child) =>
-        child !== null && child !== undefined && typeof child !== 'boolean',
-    );
+  const cssVars = {
+    ...(itemsPerView !== undefined && { '--bs-carousel-items': itemsPerView }),
+    ...(cycling && { '--bs-carousel-interval': `${delay}ms` }),
+  } as CSSProperties;
 
-    const slidesOnly = children.every(
-      (child) => isValidElement(child) && child.type === CarouselItem,
-    );
-    // Children are either `[items, prev, next]` or `[indicators, items, prev, next]`
-    const withIndicators = !slidesOnly && !Array.isArray(children[0]);
+  const all = Children.toArray(children);
+  const firstItem = all.findIndex(isItem);
+  const others = all.filter((child) => !isItem(child));
+  const before = firstItem < 0 ? others : all.slice(0, firstItem);
+  const after = others.slice(before.length);
 
-    let indicators: ReactNode = null;
-    if (withIndicators) {
-      const el = children[0] as ReactElement<CarouselIndicatorsProps>;
-      indicators = cloneElement(el, {
-        onClickHandler: (idx: number) => {
-          if (typeof el.props.onClickHandler === 'function') {
-            this.setState({ indicatorClicked: true }, () =>
-              el.props.onClickHandler(idx),
-            );
-          }
-        },
-      });
-    }
+  /* oxlint-disable jsx-a11y/no-noninteractive-tabindex -- scroll container must be focusable */
+  const inner = (
+    <div
+      className={mapToCssModules('carousel-inner', cssModule)}
+      ref={innerRef}
+      tabIndex={keyboard && !fade ? 0 : undefined}
+      onPointerDown={() => setPlaying(false)}
+    >
+      {items.map((item, index) =>
+        cloneElement(item, { active: index === activeIndex }),
+      )}
+    </div>
+  );
+  /* oxlint-enable jsx-a11y/no-noninteractive-tabindex */
 
-    const [carouselItems, controlLeft, controlRight] = slidesOnly
-      ? [children]
-      : children.slice(withIndicators ? 1 : 0);
-
-    return (
-      <div
-        {...attributes}
-        className={outerClasses}
-        onMouseEnter={this.hoverStart}
-        onMouseLeave={this.hoverEnd}
-        {...(withIndicators && {
-          onTouchStart: this.handleTouchStart,
-          onTouchEnd: this.handleTouchEnd,
-        })}
-      >
-        <CarouselContext.Provider value={this.getContextValue()}>
-          {indicators}
-          {this.renderItems(carouselItems, innerClasses)}
-          {controlLeft}
-          {controlRight}
-        </CarouselContext.Provider>
-      </div>
-    );
-  }
+  return (
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- delegates to its controls
+    <div
+      {...attributes}
+      className={classes}
+      style={{ ...style, ...cssVars }}
+      onKeyDown={handleKeyDown}
+      onClick={handleClick}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+    >
+      <CarouselContext.Provider value={context}>
+        {overlay ? (
+          <>
+            {inner}
+            {others.length > 0 && (
+              <div
+                className={mapToCssModules(
+                  'carousel-overlay-controls',
+                  cssModule,
+                )}
+              >
+                {others}
+              </div>
+            )}
+          </>
+        ) : (
+          <>
+            {before}
+            {inner}
+            {after}
+          </>
+        )}
+      </CarouselContext.Provider>
+    </div>
+  );
 }
 
 export default Carousel;

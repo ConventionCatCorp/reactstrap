@@ -22,7 +22,16 @@ const items = [
 ];
 
 function Example() {
-  return <UncontrolledCarousel items={items} />;
+  return <UncontrolledCarousel items={items} ends="stop" />;
 }
+
+Example.parameters = {
+  docs: {
+    description: {
+      story:
+        '`UncontrolledCarousel` keeps the active index itself. `ends="stop"` halts at the first/last slide and disables the controls there; pass `autoplay` to cycle (a play/pause button is added).',
+    },
+  },
+};
 
 export default Example;

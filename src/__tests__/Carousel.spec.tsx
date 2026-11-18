@@ -1,810 +1,621 @@
-import { StrictMode, type ReactNode } from 'react';
-import { act, render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import Carousel from '../Carousel';
-import CarouselItem from '../CarouselItem';
-import CarouselIndicators from '../CarouselIndicators';
-import CarouselControl from '../CarouselControl';
-import CarouselCaption from '../CarouselCaption';
-import { CarouselContext } from '../CarouselContext';
+import { useState } from 'react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import {
+  Carousel,
+  CarouselControl,
+  CarouselIndicators,
+  CarouselItem,
+  CarouselPlayPause,
+  type CarouselProps,
+} from '..';
 
-const DEFAULT_TIMER_TIME = 600;
+// jsdom has neither IntersectionObserver nor Element#scrollTo: stub both for these specs.
+type IOCallback = (entries: Partial<IntersectionObserverEntry>[]) => void;
+class MockIntersectionObserver {
+  static instances: MockIntersectionObserver[] = [];
+  targets: Element[] = [];
+  disconnected = false;
+  constructor(
+    public callback: IOCallback,
+    public options: IntersectionObserverInit,
+  ) {
+    MockIntersectionObserver.instances.push(this);
+  }
+  observe(el: Element) {
+    this.targets.push(el);
+  }
+  unobserve() {}
+  disconnect() {
+    this.disconnected = true;
+  }
+  /** Report `ratios[i]` for the i-th observed slide. */
+  report(ratios: number[]) {
+    act(() =>
+      this.callback(
+        ratios.map((ratio, i) => ({
+          target: this.targets[i],
+          isIntersecting: ratio > 0,
+          intersectionRatio: ratio,
+        })),
+      ),
+    );
+  }
+}
+const lastObserver = () => MockIntersectionObserver.instances.at(-1)!;
+
+const scrollTo = vi.fn();
+
+beforeEach(() => {
+  MockIntersectionObserver.instances = [];
+  vi.stubGlobal('IntersectionObserver', MockIntersectionObserver);
+  Element.prototype.scrollTo = scrollTo as unknown as Element['scrollTo'];
+  // Slides are laid out 100px apart from the viewport's left edge.
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
+    function (this: HTMLElement) {
+      const index = this.classList.contains('carousel-item')
+        ? Array.from(this.parentElement!.children).indexOf(this)
+        : 0;
+      return DOMRect.fromRect({ x: index * 100, y: 0, width: 100, height: 50 });
+    },
+  );
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  scrollTo.mockReset();
+  delete (Element.prototype as Partial<Element>).scrollTo;
+});
+
+const slides = [0, 1, 2].map((i) => (
+  <CarouselItem key={i} data-testid={`item-${i}`}>
+    Slide {i}
+  </CarouselItem>
+));
+
+function renderCarousel(props: Partial<CarouselProps> = {}) {
+  const next = vi.fn();
+  const previous = vi.fn();
+  const utils = render(
+    <Carousel data-testid="carousel" next={next} previous={previous} {...props}>
+      {props.children ?? slides}
+    </Carousel>,
+  );
+  return { ...utils, next, previous, carousel: screen.getByTestId('carousel') };
+}
 
 describe('Carousel', () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
+  describe('markup', () => {
+    it('renders the slides inside .carousel-inner', () => {
+      const { carousel } = renderCarousel({ activeIndex: 1 });
+      expect(carousel).toHaveClass('carousel', { exact: true });
+      const inner = carousel.querySelector(':scope > .carousel-inner')!;
+      expect(inner.children).toHaveLength(3);
+      expect(screen.getByTestId('item-0')).toHaveClass('carousel-item', {
+        exact: true,
+      });
+      expect(screen.getByTestId('item-1')).toHaveClass('carousel-item active');
+      expect(inner).toHaveAttribute('tabindex', '0');
+    });
+
+    it('renders the layout modifiers', () => {
+      const { carousel } = renderCarousel({
+        overlay: true,
+        center: true,
+        auto: true,
+        itemsPerView: 3,
+        className: 'custom',
+      });
+      expect(carousel).toHaveClass(
+        'custom carousel carousel-overlay carousel-center carousel-auto',
+        { exact: true },
+      );
+      expect(carousel.style.getPropertyValue('--bs-carousel-items')).toBe('3');
+    });
+
+    it('renders other children in source order around the slides', () => {
+      const { carousel } = renderCarousel({
+        children: [
+          <h5 key="title">Title</h5>,
+          ...slides,
+          <p key="after">After</p>,
+        ],
+      });
+      expect(
+        Array.from(carousel.children, (el) => el.tagName.toLowerCase()),
+      ).toEqual(['h5', 'div', 'p']);
+      expect(carousel.children[1]).toHaveClass('carousel-inner');
+    });
+
+    it('wraps the controls in .carousel-overlay-controls with `overlay`', () => {
+      const { carousel } = renderCarousel({
+        overlay: true,
+        children: [<span key="a">A</span>, ...slides, <span key="b">B</span>],
+      });
+      expect(carousel.children).toHaveLength(2);
+      expect(carousel.children[0]).toHaveClass('carousel-inner');
+      expect(carousel.children[1]).toHaveClass('carousel-overlay-controls');
+      expect(carousel.children[1]).toHaveTextContent('AB');
+    });
   });
 
-  afterEach(() => {
-    vi.clearAllTimers();
-    vi.useRealTimers();
+  describe('scrolling', () => {
+    it('jumps to the initial slide on mount', () => {
+      renderCarousel({ activeIndex: 2 });
+      expect(scrollTo).toHaveBeenCalledExactlyOnceWith({
+        left: 200,
+        behavior: 'instant',
+      });
+    });
+
+    it('does not scroll when already at the active slide', () => {
+      renderCarousel();
+      expect(scrollTo).not.toHaveBeenCalled();
+    });
+
+    it('smooth-scrolls to the new active slide', () => {
+      const { rerender, next, previous } = renderCarousel();
+      rerender(
+        <Carousel activeIndex={1} next={next} previous={previous}>
+          {slides}
+        </Carousel>,
+      );
+      expect(scrollTo).toHaveBeenCalledExactlyOnceWith({
+        left: 100,
+        behavior: 'smooth',
+      });
+      expect(screen.getByTestId('item-1')).toHaveClass('active');
+    });
+
+    it('scrolls instantly under prefers-reduced-motion', () => {
+      window.matchMedia = vi.fn(() => ({ matches: true })) as any;
+      const { rerender, next, previous } = renderCarousel();
+      rerender(
+        <Carousel activeIndex={1} next={next} previous={previous}>
+          {slides}
+        </Carousel>,
+      );
+      expect(scrollTo).toHaveBeenCalledWith({ left: 100, behavior: 'instant' });
+      delete (window as Partial<Window>).matchMedia;
+    });
+
+    it('reports user scrolls through onSlide', () => {
+      const onSlide = vi.fn();
+      renderCarousel({ onSlide });
+      const io = lastObserver();
+      expect(io.options.root).toHaveClass('carousel-inner');
+      expect(io.targets).toHaveLength(3);
+
+      io.report([0.2, 1, 0]);
+      expect(onSlide).toHaveBeenCalledExactlyOnceWith(1);
+      // Still mostly between slides: no change.
+      io.report([0.5, 0.5, 0]);
+      expect(onSlide).toHaveBeenCalledTimes(1);
+    });
+
+    it('ignores intersection changes during a programmatic scroll', () => {
+      vi.useFakeTimers();
+      const onSlide = vi.fn();
+      const { rerender, next, previous } = renderCarousel({ onSlide });
+      rerender(
+        <Carousel
+          activeIndex={2}
+          next={next}
+          previous={previous}
+          onSlide={onSlide}
+        >
+          {slides}
+        </Carousel>,
+      );
+      lastObserver().report([0, 1, 0]);
+      expect(onSlide).not.toHaveBeenCalled();
+
+      act(() => vi.advanceTimersByTime(1000));
+      lastObserver().report([1, 0, 0]);
+      expect(onSlide).toHaveBeenCalledWith(0);
+      vi.useRealTimers();
+    });
+
+    it('neither scrolls nor observes in fade mode', () => {
+      const { carousel, rerender, next, previous } = renderCarousel({
+        fade: true,
+      });
+      rerender(
+        <Carousel fade activeIndex={1} next={next} previous={previous}>
+          {slides}
+        </Carousel>,
+      );
+      expect(carousel).toHaveClass('carousel-fade');
+      expect(scrollTo).not.toHaveBeenCalled();
+      expect(MockIntersectionObserver.instances).toHaveLength(0);
+      expect(screen.getByTestId('item-1')).toHaveClass('active');
+    });
+
+    it('copes without IntersectionObserver and scrollTo', () => {
+      vi.stubGlobal('IntersectionObserver', undefined);
+      delete (Element.prototype as Partial<Element>).scrollTo;
+      const { rerender, next, previous } = renderCarousel();
+      rerender(
+        <Carousel activeIndex={2} next={next} previous={previous}>
+          {slides}
+        </Carousel>,
+      );
+      expect(screen.getByTestId('item-2')).toHaveClass('active');
+    });
   });
 
-  const setupUser = () =>
-    userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+  describe('keyboard', () => {
+    it('calls previous/next on ArrowLeft/ArrowRight', () => {
+      const { carousel, next, previous } = renderCarousel();
+      fireEvent.keyDown(carousel, { key: 'ArrowRight' });
+      expect(next).toHaveBeenCalledTimes(1);
+      fireEvent.keyDown(carousel, { key: 'ArrowLeft' });
+      expect(previous).toHaveBeenCalledTimes(1);
+      fireEvent.keyDown(carousel, { key: 'ArrowUp' });
+      expect(next).toHaveBeenCalledTimes(1);
+    });
 
-  const items = [
-    { src: 'slide.png', altText: 'a', caption: 'caption 1' },
-    { src: 'slide.png', altText: 'b', caption: 'caption 2' },
-    { src: 'slide.png', altText: 'c', caption: 'caption 3' },
-  ];
+    it('listens on the carousel, not the document', () => {
+      const { next } = renderCarousel();
+      fireEvent.keyDown(document.body, { key: 'ArrowRight' });
+      expect(next).not.toHaveBeenCalled();
+    });
 
-  const slides = items.map((item, idx) => {
-    return (
-      <CarouselItem key={idx}>
-        <CarouselCaption
-          captionText={item.caption}
-          captionHeader={item.caption}
-        />
-      </CarouselItem>
+    it('ignores keys typed into inputs', () => {
+      const { next } = renderCarousel({
+        children: [...slides, <input key="i" data-testid="input" />],
+      });
+      fireEvent.keyDown(screen.getByTestId('input'), { key: 'ArrowRight' });
+      expect(next).not.toHaveBeenCalled();
+    });
+
+    it('does nothing with keyboard={false}', () => {
+      const { carousel, next } = renderCarousel({ keyboard: false });
+      fireEvent.keyDown(carousel, { key: 'ArrowRight' });
+      expect(next).not.toHaveBeenCalled();
+      expect(carousel.querySelector('.carousel-inner')).not.toHaveAttribute(
+        'tabindex',
+      );
+    });
+  });
+
+  describe('autoplay', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('does not cycle by default', () => {
+      const { carousel, next } = renderCarousel();
+      act(() => vi.advanceTimersByTime(10000));
+      expect(next).not.toHaveBeenCalled();
+      expect(carousel).not.toHaveClass('carousel-playing');
+    });
+
+    it('calls next every interval', () => {
+      function Controlled() {
+        const [index, setIndex] = useState(0);
+        return (
+          <Carousel
+            data-testid="carousel"
+            autoplay
+            interval={1000}
+            activeIndex={index}
+            next={() => setIndex((i) => (i + 1) % 3)}
+            previous={() => {}}
+          >
+            {slides}
+          </Carousel>
+        );
+      }
+      render(<Controlled />);
+      const carousel = screen.getByTestId('carousel');
+      expect(carousel).toHaveClass('carousel-playing');
+      expect(carousel.style.getPropertyValue('--bs-carousel-interval')).toBe(
+        '1000ms',
+      );
+
+      act(() => vi.advanceTimersByTime(1000));
+      expect(screen.getByTestId('item-1')).toHaveClass('active');
+      act(() => vi.advanceTimersByTime(1000));
+      expect(screen.getByTestId('item-2')).toHaveClass('active');
+    });
+
+    it('accepts a string interval and defaults to 5000ms', () => {
+      const { next, rerender, previous } = renderCarousel({ autoplay: true });
+      act(() => vi.advanceTimersByTime(4999));
+      expect(next).not.toHaveBeenCalled();
+      act(() => vi.advanceTimersByTime(1));
+      expect(next).toHaveBeenCalledTimes(1);
+
+      rerender(
+        <Carousel autoplay interval="200" next={next} previous={previous}>
+          {slides}
+        </Carousel>,
+      );
+      act(() => vi.advanceTimersByTime(200));
+      expect(next).toHaveBeenCalledTimes(2);
+    });
+
+    it('does not cycle with interval={false}', () => {
+      const { next, carousel } = renderCarousel({
+        autoplay: true,
+        interval: false,
+      });
+      act(() => vi.advanceTimersByTime(10000));
+      expect(next).not.toHaveBeenCalled();
+      expect(carousel).not.toHaveClass('carousel-playing');
+    });
+
+    it('pauses while hovered', () => {
+      const mouseEnter = vi.fn();
+      const { carousel, next } = renderCarousel({
+        autoplay: true,
+        interval: 1000,
+        mouseEnter,
+      });
+      fireEvent.mouseEnter(carousel);
+      expect(mouseEnter).toHaveBeenCalled();
+      expect(carousel).not.toHaveClass('carousel-playing');
+      act(() => vi.advanceTimersByTime(2000));
+      expect(next).not.toHaveBeenCalled();
+
+      fireEvent.mouseLeave(carousel);
+      act(() => vi.advanceTimersByTime(1000));
+      expect(next).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps cycling on hover with pause={false}', () => {
+      const { carousel, next } = renderCarousel({
+        autoplay: true,
+        interval: 1000,
+        pause: false,
+      });
+      fireEvent.mouseEnter(carousel);
+      act(() => vi.advanceTimersByTime(1000));
+      expect(next).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+      [
+        'a control click',
+        () => fireEvent.click(screen.getByRole('button', { name: 'Next' })),
+      ],
+      [
+        'an indicator click',
+        () => fireEvent.click(screen.getByRole('button', { name: 'Slide 2' })),
+      ],
+      [
+        'a key press',
+        () =>
+          fireEvent.keyDown(screen.getByTestId('carousel'), {
+            key: 'ArrowLeft',
+          }),
+      ],
+      [
+        'a pointer on the track',
+        () =>
+          fireEvent.pointerDown(
+            screen.getByTestId('carousel').querySelector('.carousel-inner')!,
+          ),
+      ],
+    ])('stops for good after %s', (_name, interact) => {
+      const next = vi.fn();
+      render(
+        <Carousel
+          data-testid="carousel"
+          autoplay
+          interval={1000}
+          next={next}
+          previous={() => {}}
+        >
+          {slides}
+          <CarouselIndicators items={[{}, {}, {}]} onClickHandler={() => {}} />
+          <CarouselControl
+            direction="next"
+            directionText="Next"
+            onClickHandler={() => {}}
+          />
+        </Carousel>,
+      );
+      interact();
+      const callsAfterInteraction = next.mock.calls.length;
+      act(() => vi.advanceTimersByTime(5000));
+      expect(next).toHaveBeenCalledTimes(callsAfterInteraction);
+      expect(screen.getByTestId('carousel')).not.toHaveClass(
+        'carousel-playing',
+      );
+    });
+
+    it('stops when the user scrolls to another slide', () => {
+      const { carousel } = renderCarousel({ autoplay: true });
+      lastObserver().report([0, 1, 0]);
+      expect(carousel).not.toHaveClass('carousel-playing');
+    });
+
+    it('is toggled by CarouselPlayPause', () => {
+      const { carousel, next } = renderCarousel({
+        autoplay: true,
+        interval: 1000,
+        children: [...slides, <CarouselPlayPause key="pp" />],
+      });
+      const button = screen.getByRole('button', { name: 'Pause' });
+      expect(button).not.toHaveClass('paused');
+
+      fireEvent.click(button);
+      expect(button).toHaveClass('paused');
+      expect(button).toHaveAccessibleName('Play');
+      expect(carousel).not.toHaveClass('carousel-playing');
+      act(() => vi.advanceTimersByTime(2000));
+      expect(next).not.toHaveBeenCalled();
+
+      fireEvent.click(button);
+      expect(button).toHaveAccessibleName('Pause');
+      act(() => vi.advanceTimersByTime(1000));
+      expect(next).toHaveBeenCalledTimes(1);
+    });
+  });
+});
+
+describe('CarouselItem', () => {
+  it('renders div.carousel-item', () => {
+    render(<CarouselItem data-testid="item">Hi</CarouselItem>);
+    expect(screen.getByTestId('item').tagName).toBe('DIV');
+    expect(screen.getByTestId('item')).toHaveClass('carousel-item', {
+      exact: true,
+    });
+  });
+
+  it('renders custom tag, classes and active', () => {
+    render(
+      <CarouselItem tag="li" className="custom" active data-testid="item" />,
+    );
+    const item = screen.getByTestId('item');
+    expect(item.tagName).toBe('LI');
+    expect(item).toHaveClass('custom carousel-item active', { exact: true });
+  });
+});
+
+describe('CarouselControl', () => {
+  it('renders an icon button', () => {
+    const onClickHandler = vi.fn();
+    render(
+      <CarouselControl
+        direction="prev"
+        directionText="Previous"
+        onClickHandler={onClickHandler}
+      />,
+    );
+    const button = screen.getByRole('button', { name: 'Previous' });
+    expect(button).toHaveAttribute('type', 'button');
+    expect(button).toHaveAttribute('data-bs-slide', 'prev');
+    expect(button).toHaveClass('btn-icon btn-sm', { exact: true });
+    expect(button.querySelector('.carousel-icon-prev')).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    );
+    expect(button.querySelector('.visually-hidden')).toHaveTextContent(
+      'Previous',
+    );
+
+    fireEvent.click(button);
+    expect(onClickHandler).toHaveBeenCalledTimes(1);
+  });
+
+  it('falls back to the direction as text', () => {
+    render(<CarouselControl direction="next" onClickHandler={() => {}} />);
+    expect(screen.getByRole('button', { name: 'next' })).toBeInTheDocument();
+  });
+
+  it('renders size, variant and color', () => {
+    render(
+      <CarouselControl
+        direction="next"
+        onClickHandler={() => {}}
+        size={null}
+        variant="subtle"
+        color="secondary"
+        disabled
+      />,
+    );
+    const button = screen.getByRole('button');
+    expect(button).toHaveClass('btn-icon btn-subtle theme-secondary', {
+      exact: true,
+    });
+    expect(button).toBeDisabled();
+  });
+});
+
+describe('CarouselIndicators', () => {
+  const items = [{ caption: 'First' }, { key: 'b' }, { key: 'c' }];
+
+  it('renders one button per item', () => {
+    const onClickHandler = vi.fn();
+    render(
+      <CarouselIndicators
+        items={items}
+        activeIndex={1}
+        onClickHandler={onClickHandler}
+        className="custom"
+        data-testid="indicators"
+      />,
+    );
+    expect(screen.getByTestId('indicators')).toHaveClass(
+      'custom carousel-indicators',
+      { exact: true },
+    );
+    const buttons = screen.getAllByRole('button');
+    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual([
+      'First',
+      'Slide 2',
+      'Slide 3',
+    ]);
+    buttons.forEach((button, i) => {
+      expect(button).toHaveAttribute('type', 'button');
+      expect(button).toHaveAttribute('data-bs-target');
+      expect(button).toHaveAttribute('data-bs-slide-to', String(i));
+    });
+    expect(buttons[1]).toHaveClass('active');
+    expect(buttons[1]).toHaveAttribute('aria-current', 'true');
+    expect(buttons[0]).not.toHaveClass('active');
+    expect(buttons[0]).not.toHaveAttribute('aria-current');
+
+    fireEvent.click(buttons[2]);
+    expect(onClickHandler).toHaveBeenCalledWith(2);
+  });
+
+  it("defaults to the carousel's activeIndex", () => {
+    render(
+      <Carousel activeIndex={2} next={() => {}} previous={() => {}}>
+        {slides}
+        <CarouselIndicators items={items} onClickHandler={() => {}} />
+      </Carousel>,
+    );
+    expect(screen.getByRole('button', { name: 'Slide 3' })).toHaveClass(
+      'active',
     );
   });
+});
 
-  describe('captions', () => {
-    it('should render a header and a caption', () => {
-      render(<CarouselCaption captionHeader="abc" captionText="def" />);
-      expect(screen.getByText('abc').tagName.toLowerCase()).toBe('h3');
-      expect(screen.getByText('def').tagName.toLowerCase()).toBe('p');
-    });
+describe('CarouselPlayPause', () => {
+  it('renders the play/pause button', () => {
+    render(<CarouselPlayPause />);
+    const button = screen.getByRole('button', { name: 'Play' });
+    expect(button).toHaveClass(
+      'btn-icon btn-sm carousel-control-play-pause paused',
+      { exact: true },
+    );
+    expect(button.querySelector('.carousel-icon-pause')).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    );
+    expect(button.querySelector('.carousel-icon-play')).toBeInTheDocument();
   });
 
-  describe('items', () => {
-    it('should render custom tag', () => {
-      render(<CarouselItem tag="main">Hello</CarouselItem>);
-      expect(screen.getByText(/hello/i).tagName.toLowerCase()).toBe('main');
-    });
+  it('is controlled by `paused` and reports onToggle', () => {
+    const onToggle = vi.fn();
+    const { rerender } = render(
+      <CarouselPlayPause
+        paused={false}
+        onToggle={onToggle}
+        playLabel="Start"
+        pauseLabel="Stop"
+      />,
+    );
+    const button = screen.getByRole('button', { name: 'Stop' });
+    expect(button).not.toHaveClass('paused');
+    fireEvent.click(button);
+    expect(onToggle).toHaveBeenCalledWith(true);
+    expect(button).not.toHaveClass('paused');
 
-    it('should render an image if one is passed in', () => {
-      render(
-        <CarouselItem>
-          <img src={items[0].src} alt={items[0].altText} />
-        </CarouselItem>,
-      );
-      expect(screen.getByAltText(items[0].altText)).toBeInTheDocument();
-    });
-
-    it('should render a caption if one is passed in', () => {
-      render(
-        <CarouselItem>
-          <CarouselCaption captionHeader="header" captionText="text" />
-        </CarouselItem>,
-      );
-      expect(screen.getByText('header')).toBeInTheDocument();
-      expect(screen.getByText('text')).toBeInTheDocument();
-    });
-
-    describe('transitions', () => {
-      it('should add the appropriate classes when entering right', () => {
-        const wrapper = ({ children }: { children: ReactNode }) => (
-          <CarouselContext.Provider value={{ direction: 'end' }}>
-            {children}
-          </CarouselContext.Provider>
-        );
-
-        const { rerender } = render(
-          <CarouselItem in={false}>the mandalorian</CarouselItem>,
-          { wrapper },
-        );
-        rerender(<CarouselItem in>the mandalorian</CarouselItem>);
-        expect(screen.getByText(/the mandalorian/i)).toHaveClass(
-          'carousel-item carousel-item-start carousel-item-next',
-        );
-        act(() => vi.advanceTimersByTime(DEFAULT_TIMER_TIME));
-        expect(screen.getByText(/the mandalorian/i)).toHaveClass(
-          'carousel-item active',
-        );
-        rerender(<CarouselItem in={false}>the mandalorian</CarouselItem>);
-        expect(screen.getByText(/the mandalorian/i)).toHaveClass(
-          'carousel-item active carousel-item-start',
-        );
-        act(() => vi.advanceTimersByTime(DEFAULT_TIMER_TIME));
-        expect(screen.getByText(/the mandalorian/i)).toHaveClass(
-          'carousel-item',
-        );
-      });
-
-      it('should add the appropriate classes when entering left', () => {
-        const wrapper = ({ children }: { children: ReactNode }) => (
-          <CarouselContext.Provider value={{ direction: 'start' }}>
-            {children}
-          </CarouselContext.Provider>
-        );
-
-        const { rerender } = render(
-          <CarouselItem in={false}>the mandalorian</CarouselItem>,
-          { wrapper },
-        );
-        rerender(<CarouselItem in>the mandalorian</CarouselItem>);
-        expect(screen.getByText(/the mandalorian/i)).toHaveClass(
-          'carousel-item carousel-item-end carousel-item-prev',
-        );
-        act(() => vi.advanceTimersByTime(DEFAULT_TIMER_TIME));
-        expect(screen.getByText(/the mandalorian/i)).toHaveClass(
-          'carousel-item active',
-        );
-        rerender(<CarouselItem in={false}>the mandalorian</CarouselItem>);
-        expect(screen.getByText(/the mandalorian/i)).toHaveClass(
-          'carousel-item active carousel-item-end',
-        );
-        act(() => vi.advanceTimersByTime(DEFAULT_TIMER_TIME));
-        expect(screen.getByText(/the mandalorian/i)).toHaveClass(
-          'carousel-item',
-        );
-      });
-
-      it('should call all callbacks when transitioning in and out', () => {
-        const callbacks = {
-          onEnter: vi.fn(),
-          onEntering: vi.fn(),
-          onEntered: vi.fn(),
-          onExit: vi.fn(),
-          onExiting: vi.fn(),
-          onExited: vi.fn(),
-        };
-        const { rerender } = render(<CarouselItem in={false} {...callbacks} />);
-        rerender(<CarouselItem in {...callbacks} />);
-        expect(callbacks.onEnter).toHaveBeenCalled();
-        expect(callbacks.onEntering).toHaveBeenCalled();
-        expect(callbacks.onEntered).not.toHaveBeenCalled();
-        act(() => vi.advanceTimersByTime(DEFAULT_TIMER_TIME));
-        expect(callbacks.onEntered).toHaveBeenCalled();
-        expect(callbacks.onExit).not.toHaveBeenCalled();
-
-        rerender(<CarouselItem in={false} {...callbacks} />);
-        expect(callbacks.onExit).toHaveBeenCalled();
-        expect(callbacks.onExiting).toHaveBeenCalled();
-        expect(callbacks.onExited).not.toHaveBeenCalled();
-        act(() => vi.advanceTimersByTime(DEFAULT_TIMER_TIME));
-        expect(callbacks.onExiting).toHaveBeenCalled();
-        expect(callbacks.onExited).toHaveBeenCalled();
-      });
-
-      it('should transition on React 19 without findDOMNode', () => {
-        const spy = vi.spyOn(console, 'error');
-        const onEntered = vi.fn();
-        const onExited = vi.fn();
-        const ui = (isIn: boolean) => (
-          <StrictMode>
-            <CarouselItem in={isIn} onEntered={onEntered} onExited={onExited}>
-              grogu
-            </CarouselItem>
-          </StrictMode>
-        );
-        const { rerender } = render(ui(false));
-        const node = screen.getByText('grogu');
-        const slide = vi.fn();
-        const slid = vi.fn();
-        node.addEventListener('slide.bs.carousel', slide);
-        node.addEventListener('slid.bs.carousel', slid);
-
-        rerender(ui(true));
-        act(() => vi.advanceTimersByTime(DEFAULT_TIMER_TIME));
-        expect(onEntered).toHaveBeenCalledWith(node, false);
-        expect(node).toHaveClass('carousel-item active');
-
-        rerender(ui(false));
-        expect(slide).toHaveBeenCalledTimes(1);
-        act(() => vi.advanceTimersByTime(DEFAULT_TIMER_TIME));
-        expect(onExited).toHaveBeenCalledWith(node);
-        expect(slid).toHaveBeenCalledTimes(1);
-        expect(node).not.toHaveClass('active');
-        expect(spy).not.toHaveBeenCalled();
-        spy.mockRestore();
-      });
-    });
-  });
-
-  describe('indicators', () => {
-    it('should render a list with the right number of items', () => {
-      render(
-        <CarouselIndicators
-          items={items}
-          activeIndex={0}
-          onClickHandler={() => {}}
-        />,
-      );
-      expect(screen.getAllByLabelText(/caption/i).length).toBe(3);
-    });
-
-    it('should append the correct active class', () => {
-      render(
-        <CarouselIndicators
-          items={items}
-          activeIndex={0}
-          onClickHandler={() => {}}
-        />,
-      );
-      expect(screen.getByLabelText(/caption 1/i)).toHaveClass('active');
-    });
-
-    it('should call the click hanlder', async () => {
-      const user = setupUser();
-      const onClick = vi.fn();
-      render(
-        <CarouselIndicators
-          items={items}
-          activeIndex={0}
-          onClickHandler={onClick}
-        />,
-      );
-      await user.click(screen.getByLabelText(/caption 1/i));
-      expect(onClick).toHaveBeenCalled();
-    });
-  });
-
-  describe('controls', () => {
-    it('should render an anchor tag', () => {
-      render(<CarouselControl direction="next" onClickHandler={() => {}} />);
-      expect(screen.getByRole('button').tagName.toLowerCase()).toBe('a');
-    });
-
-    it('should call the onClickHandler', async () => {
-      const user = setupUser();
-      const onClick = vi.fn();
-      render(<CarouselControl direction="next" onClickHandler={onClick} />);
-      await user.click(screen.getByRole('button'));
-      expect(onClick).toHaveBeenCalled();
-    });
-  });
-
-  describe('rendering', () => {
-    it('should show the carousel indicators', () => {
-      render(
-        <Carousel activeIndex={0} next={() => {}} previous={() => {}}>
-          <CarouselIndicators
-            items={items}
-            data-testid="c3po"
-            activeIndex={0}
-            onClickHandler={() => {}}
-          />
-          {slides}
-        </Carousel>,
-      );
-      expect(screen.getByTestId('c3po')).toHaveClass('carousel-indicators');
-    });
-
-    it('should show controls', () => {
-      render(
-        <Carousel activeIndex={0} next={() => {}} previous={() => {}}>
-          {slides}
-          <CarouselControl
-            direction="prev"
-            directionText="Previous"
-            onClickHandler={() => {}}
-          />
-          <CarouselControl
-            direction="next"
-            directionText="Next"
-            onClickHandler={() => {}}
-          />
-        </Carousel>,
-      );
-      screen.getAllByRole('button').forEach((element) => {
-        expect(element.className).toMatch(/carousel-control/i);
-      });
-    });
-
-    it('should show a single slide', () => {
-      render(
-        <Carousel
-          activeIndex={0}
-          next={() => {}}
-          previous={() => {}}
-          data-testid="carousel"
-        >
-          {slides}
-        </Carousel>,
-      );
-      expect(
-        screen.getByTestId('carousel').getElementsByClassName('active').length,
-      ).toBe(1);
-    });
-
-    it('should show indicators and controls', () => {
-      render(
-        <Carousel activeIndex={0} next={() => {}} previous={() => {}}>
-          <CarouselIndicators
-            items={items}
-            data-testid="carousel-indicator"
-            activeIndex={0}
-            onClickHandler={() => {}}
-          />
-          {slides}
-          <CarouselControl
-            direction="prev"
-            data-testid="prev"
-            directionText="Previous"
-            onClickHandler={() => {}}
-          />
-          <CarouselControl
-            direction="next"
-            data-testid="next"
-            directionText="Next"
-            onClickHandler={() => {}}
-          />
-        </Carousel>,
-      );
-
-      expect(screen.getByTestId('carousel-indicator')).toBeInTheDocument();
-      expect(screen.getByTestId('prev')).toBeInTheDocument();
-      expect(screen.getByTestId('next')).toBeInTheDocument();
-    });
-
-    it('should tolerate booleans, null and undefined values rendered as children of Carousel', () => {
-      render(
-        <Carousel activeIndex={0} next={() => {}} previous={() => {}}>
-          {null}
-          {true}
-          {false}
-          {undefined}
-          {(() => {})()}
-          <CarouselIndicators
-            items={items}
-            data-testid="carousel-indicator"
-            activeIndex={0}
-            onClickHandler={() => {}}
-          />
-          {slides}
-          <CarouselControl
-            direction="prev"
-            data-testid="prev"
-            directionText="Previous"
-            onClickHandler={() => {}}
-          />
-          <CarouselControl
-            direction="next"
-            data-testid="next"
-            directionText="Next"
-            onClickHandler={() => {}}
-          />
-        </Carousel>,
-      );
-
-      expect(screen.getByTestId('carousel-indicator')).toBeInTheDocument();
-      expect(screen.getByTestId('prev')).toBeInTheDocument();
-      expect(screen.getByTestId('next')).toBeInTheDocument();
-    });
-
-    it('should not have the class "carousel-dark" by default', () => {
-      render(
-        <Carousel
-          data-testid="star-wars"
-          activeIndex={0}
-          next={() => {}}
-          previous={() => {}}
-        >
-          {slides}
-        </Carousel>,
-      );
-
-      expect(screen.getByTestId('star-wars')).not.toHaveClass('carousel-dark');
-    });
-
-    it('should have the class "carousel-dark" when dark prop is true', () => {
-      render(
-        <Carousel
-          data-testid="star-wars"
-          dark
-          activeIndex={0}
-          next={() => {}}
-          previous={() => {}}
-        >
-          {slides}
-        </Carousel>,
-      );
-
-      expect(screen.getByTestId('star-wars')).toHaveClass('carousel-dark');
-    });
-  });
-
-  describe('carouseling', () => {
-    const carouselItems = [
-      { src: 'slide.png', altText: 'a', caption: 'Grogu' },
-      { src: 'slide.png', altText: 'b', caption: 'Boba Fett' },
-      { src: 'slide.png', altText: 'c', caption: 'The Mandalorian' },
-    ];
-
-    const carouselSlides = carouselItems.map((item, idx) => {
-      return <CarouselItem key={idx}>{item.caption}</CarouselItem>;
-    });
-
-    it('should set second slide to active if second indicator clicked', async () => {
-      const user = setupUser();
-      const { rerender } = render(
-        <Carousel activeIndex={0} next={() => {}} previous={() => {}}>
-          <CarouselIndicators
-            items={carouselItems}
-            data-testid="boba-fett"
-            activeIndex={0}
-            onClickHandler={() => function () {}}
-          />
-          {carouselSlides}
-          <CarouselControl
-            direction="prev"
-            directionText="Previous"
-            onClickHandler={() => {}}
-          />
-          <CarouselControl
-            direction="next"
-            directionText="Next"
-            onClickHandler={() => {}}
-          />
-        </Carousel>,
-      );
-
-      await user.click(screen.getByLabelText(/boba fett/i));
-
-      rerender(
-        <Carousel activeIndex={1} next={() => {}} previous={() => {}}>
-          <CarouselIndicators
-            items={carouselItems}
-            data-testid="boba-fett"
-            activeIndex={1}
-            onClickHandler={() => function () {}}
-          />
-          {carouselSlides}
-          <CarouselControl
-            direction="prev"
-            directionText="Previous"
-            onClickHandler={() => {}}
-          />
-          <CarouselControl
-            direction="next"
-            directionText="Next"
-            onClickHandler={() => {}}
-          />
-        </Carousel>,
-      );
-
-      expect(screen.getByText(/boba fett/i)).toHaveClass(
-        'carousel-item carousel-item-start carousel-item-next',
-      );
-      act(() => vi.advanceTimersByTime(DEFAULT_TIMER_TIME));
-      expect(screen.getByText(/boba fett/i)).toHaveClass(
-        'carousel-item active',
-      );
-    });
-
-    it('should go right when the index increases', () => {
-      const { rerender } = render(
-        <Carousel
-          interval={1000}
-          activeIndex={0}
-          next={() => {}}
-          previous={() => {}}
-        >
-          {carouselSlides}
-        </Carousel>,
-      );
-
-      rerender(
-        <Carousel
-          interval={1000}
-          activeIndex={1}
-          next={() => {}}
-          previous={() => {}}
-        >
-          {carouselSlides}
-        </Carousel>,
-      );
-      expect(screen.getByText(/boba fett/i)).toHaveClass(
-        'carousel-item carousel-item-start carousel-item-next',
-      );
-      act(() => vi.advanceTimersByTime(DEFAULT_TIMER_TIME));
-      expect(screen.getByText(/boba fett/i)).toHaveClass('active');
-    });
-
-    it('should go left when the index decreases', () => {
-      const { rerender } = render(
-        <Carousel
-          interval={1000}
-          activeIndex={1}
-          next={() => {}}
-          previous={() => {}}
-        >
-          {carouselSlides}
-        </Carousel>,
-      );
-
-      rerender(
-        <Carousel
-          interval={1000}
-          activeIndex={0}
-          next={() => {}}
-          previous={() => {}}
-        >
-          {carouselSlides}
-        </Carousel>,
-      );
-      expect(screen.getByText(/grogu/i)).toHaveClass(
-        'carousel-item carousel-item-prev carousel-item-end',
-      );
-      act(() => vi.advanceTimersByTime(DEFAULT_TIMER_TIME));
-      expect(screen.getByText(/grogu/i)).toHaveClass('active');
-    });
-
-    it('should go right if transitioning from the last to first slide by non-indicator', () => {
-      const { rerender } = render(
-        <Carousel
-          interval={1000}
-          activeIndex={2}
-          next={() => {}}
-          previous={() => {}}
-        >
-          {carouselSlides}
-        </Carousel>,
-      );
-
-      rerender(
-        <Carousel
-          interval={1000}
-          activeIndex={0}
-          next={() => {}}
-          previous={() => {}}
-        >
-          {carouselSlides}
-        </Carousel>,
-      );
-      expect(screen.getByText(/grogu/i)).toHaveClass(
-        'carousel-item carousel-item-start carousel-item-next',
-      );
-      act(() => vi.advanceTimersByTime(DEFAULT_TIMER_TIME));
-      expect(screen.getByText(/grogu/i)).toHaveClass('active');
-    });
-
-    it('should go left if transitioning from the last to first slide by indicator', async () => {
-      const user = setupUser();
-      const { rerender } = render(
-        <Carousel
-          interval={1000}
-          activeIndex={2}
-          next={() => {}}
-          previous={() => {}}
-        >
-          <CarouselIndicators
-            items={carouselItems}
-            activeIndex={2}
-            onClickHandler={() => {}}
-          />
-          {carouselSlides}
-          <CarouselControl
-            direction="prev"
-            directionText="Previous"
-            onClickHandler={() => {}}
-          />
-          <CarouselControl
-            direction="next"
-            directionText="Next"
-            onClickHandler={() => {}}
-          />
-        </Carousel>,
-      );
-
-      await user.click(screen.getByLabelText(/grogu/i));
-
-      rerender(
-        <Carousel
-          interval={1000}
-          activeIndex={0}
-          next={() => {}}
-          previous={() => {}}
-        >
-          <CarouselIndicators
-            items={carouselItems}
-            activeIndex={0}
-            onClickHandler={() => {}}
-          />
-          {carouselSlides}
-          <CarouselControl
-            direction="prev"
-            directionText="Previous"
-            onClickHandler={() => {}}
-          />
-          <CarouselControl
-            direction="next"
-            directionText="Next"
-            onClickHandler={() => {}}
-          />
-        </Carousel>,
-      );
-
-      expect(screen.getByText(/grogu/i)).toHaveClass(
-        'carousel-item carousel-item-end carousel-item-prev',
-      );
-    });
-
-    it('should go left if transitioning from the first to last slide by non-indicator', () => {
-      const { rerender } = render(
-        <Carousel
-          interval={1000}
-          activeIndex={0}
-          next={() => {}}
-          previous={() => {}}
-        >
-          {carouselSlides}
-        </Carousel>,
-      );
-
-      rerender(
-        <Carousel
-          interval={1000}
-          activeIndex={2}
-          next={() => {}}
-          previous={() => {}}
-        >
-          {carouselSlides}
-        </Carousel>,
-      );
-
-      expect(screen.getByText(/the mandalorian/i)).toHaveClass(
-        'carousel-item carousel-item-end carousel-item-prev',
-      );
-      act(() => vi.advanceTimersByTime(DEFAULT_TIMER_TIME));
-      expect(screen.getByText(/the mandalorian/i)).toHaveClass('active');
-    });
-
-    it('should go right if transitioning from the first to last slide by indicator', async () => {
-      const user = setupUser();
-      const { rerender } = render(
-        <Carousel
-          interval={1000}
-          activeIndex={0}
-          next={() => {}}
-          previous={() => {}}
-        >
-          <CarouselIndicators
-            items={carouselItems}
-            activeIndex={0}
-            onClickHandler={() => {}}
-          />
-          {carouselSlides}
-          <CarouselControl
-            direction="prev"
-            directionText="Previous"
-            onClickHandler={() => {}}
-          />
-          <CarouselControl
-            direction="next"
-            directionText="Next"
-            onClickHandler={() => {}}
-          />
-        </Carousel>,
-      );
-
-      await user.click(screen.getByLabelText(/the mandalorian/i));
-
-      rerender(
-        <Carousel
-          interval={1000}
-          activeIndex={2}
-          next={() => {}}
-          previous={() => {}}
-        >
-          <CarouselIndicators
-            items={carouselItems}
-            activeIndex={2}
-            onClickHandler={() => {}}
-          />
-          {carouselSlides}
-          <CarouselControl
-            direction="prev"
-            directionText="Previous"
-            onClickHandler={() => {}}
-          />
-          <CarouselControl
-            direction="next"
-            directionText="Next"
-            onClickHandler={() => {}}
-          />
-        </Carousel>,
-      );
-
-      expect(screen.getByText(/the mandalorian/i)).toHaveClass(
-        'carousel-item carousel-item-start carousel-item-next',
-      );
-      act(() => vi.advanceTimersByTime(DEFAULT_TIMER_TIME));
-      expect(screen.getByText(/the mandalorian/i)).toHaveClass('active');
-    });
-  });
-
-  describe('interval', () => {
-    it('should not autoplay by default', () => {
-      const next = vi.fn();
-      render(
-        <Carousel
-          next={next}
-          previous={() => {}}
-          interval={1000}
-          activeIndex={0}
-        >
-          {slides}
-        </Carousel>,
-      );
-      act(() => vi.advanceTimersByTime(1000));
-      expect(next).not.toHaveBeenCalled();
-    });
-
-    it('should autoplay when ride is carousel', () => {
-      const next = vi.fn();
-      render(
-        <Carousel
-          next={next}
-          previous={() => {}}
-          interval={1000}
-          activeIndex={0}
-          ride="carousel"
-        >
-          {slides}
-        </Carousel>,
-      );
-      act(() => vi.advanceTimersByTime(1000));
-      expect(next).toHaveBeenCalled();
-    });
-
-    it('should accept a number', () => {
-      const next = vi.fn();
-      render(
-        <Carousel
-          next={next}
-          previous={() => {}}
-          interval={1000}
-          activeIndex={0}
-          ride="carousel"
-        >
-          {slides}
-        </Carousel>,
-      );
-      act(() => vi.advanceTimersByTime(1000));
-      expect(next).toHaveBeenCalled();
-    });
-
-    it('should accept a boolean', () => {
-      const next = vi.fn();
-      render(
-        <Carousel
-          next={next}
-          previous={() => {}}
-          activeIndex={0}
-          interval={false}
-        >
-          {slides}
-        </Carousel>,
-      );
-      act(() => vi.advanceTimersByTime(5000));
-      expect(next).not.toHaveBeenCalled();
-    });
-
-    it('should default to 5000', () => {
-      const next = vi.fn();
-      render(
-        <Carousel
-          next={next}
-          previous={() => {}}
-          activeIndex={0}
-          ride="carousel"
-        >
-          {slides}
-        </Carousel>,
-      );
-      act(() => vi.advanceTimersByTime(5000));
-      expect(next).toHaveBeenCalled();
-    });
-
-    it('should accept a string', () => {
-      const next = vi.fn();
-      render(
-        <Carousel
-          next={next}
-          previous={() => {}}
-          interval="1000"
-          activeIndex={0}
-          ride="carousel"
-        >
-          {slides}
-        </Carousel>,
-      );
-      act(() => vi.advanceTimersByTime(1000));
-      expect(next).toHaveBeenCalled();
-    });
+    rerender(
+      <CarouselPlayPause paused onToggle={onToggle} playLabel="Start" />,
+    );
+    expect(button).toHaveAccessibleName('Start');
+    fireEvent.click(button);
+    expect(onToggle).toHaveBeenLastCalledWith(false);
   });
 });

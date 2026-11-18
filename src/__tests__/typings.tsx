@@ -25,7 +25,7 @@ import {
   CardText,
   CardTitle,
   Carousel,
-  CarouselCaption,
+  CarouselPlayPause,
   CarouselControl,
   CarouselItem,
   CarouselIndicators,
@@ -4657,16 +4657,8 @@ class Example115 extends React.Component<any, any> {
 
     const slides = this.items.map((item) => {
       return (
-        <CarouselItem
-          onExiting={this.onExiting}
-          onExited={this.onExited}
-          key={item.src}
-        >
+        <CarouselItem key={item.src}>
           <img src={item.src} alt={item.altText} />
-          <CarouselCaption
-            captionText={item.caption}
-            captionHeader={item.caption}
-          />
         </CarouselItem>
       );
     });
@@ -4761,7 +4753,7 @@ import { default as Carousel_ } from '../Carousel';
 import { default as CarouselItem_ } from '../CarouselItem';
 import { default as CarouselControl_ } from '../CarouselControl';
 import { default as CarouselIndicators_ } from '../CarouselIndicators';
-import { default as CarouselCaption_ } from '../CarouselCaption';
+import { default as CarouselPlayPause_ } from '../CarouselPlayPause';
 import { default as Col_ } from '../Col';
 import { default as Collapse_ } from '../Collapse';
 import { default as Container_ } from '../Container';
@@ -5068,59 +5060,40 @@ class Example130 extends React.Component {
           activeIndex={1}
           next={() => {}}
           previous={() => {}}
-          enableTouch={false}
+          onSlide={(index: number) => {}}
+          autoplay
+          interval={3000}
+          pause={false}
+          keyboard={false}
+          fade
+          overlay
+          center
+          auto
+          itemsPerView={3}
         >
-          <CarouselIndicators
-            items={[]}
-            activeIndex={1}
-            onClickHandler={() => {}}
-          />
+          <CarouselItem>a</CarouselItem>
+          <CarouselIndicators items={[]} onClickHandler={() => {}} />
           <CarouselControl
             direction="prev"
             directionText="Previous"
             onClickHandler={() => {}}
+            size={null}
+            variant="subtle"
+            color="secondary"
           />
-          <CarouselControl
-            direction="next"
-            directionText="Next"
-            onClickHandler={() => {}}
-          />
-        </Carousel>
-        <Carousel
-          activeIndex={1}
-          next={() => {}}
-          previous={() => {}}
-          enableTouch={true}
-        >
-          <CarouselIndicators
-            items={[]}
-            activeIndex={1}
-            onClickHandler={() => {}}
-          />
-          <CarouselControl
-            direction="prev"
-            directionText="Previous"
-            onClickHandler={() => {}}
-          />
-          <CarouselControl
-            direction="next"
-            directionText="Next"
-            onClickHandler={() => {}}
+          <CarouselPlayPause
+            paused
+            onToggle={(paused: boolean) => {}}
+            playLabel="Play"
+            pauseLabel="Pause"
           />
         </Carousel>
         <UncontrolledCarousel
-          activeIndex={1}
           next={() => {}}
           previous={() => {}}
-          enableTouch={false}
-          items={[]}
-        />
-        <UncontrolledCarousel
-          activeIndex={1}
-          next={() => {}}
-          previous={() => {}}
-          enableTouch={true}
-          items={[]}
+          ends="stop"
+          playPause
+          items={[{ src: 'a.png', altText: 'A', caption: 'A' }]}
         />
       </>
     );
@@ -5215,11 +5188,7 @@ const MegaTest = () => {
         previous={noop}
         next={noop}
       />
-      <CarouselCaption
-        ref={React.createRef<any>()}
-        {...htmlProps}
-        captionText="a"
-      />
+      <CarouselPlayPause ref={React.createRef<any>()} {...htmlProps} />
       <CarouselControl
         ref={React.createRef<any>()}
         {...htmlProps}

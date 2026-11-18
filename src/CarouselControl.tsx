@@ -1,58 +1,83 @@
-import type { AnchorHTMLAttributes, Ref } from 'react';
+import type { ButtonHTMLAttributes, MouseEvent, Ref } from 'react';
 import classNames from 'classnames';
-import { mapToCssModules, type CSSModule } from './utils';
+import {
+  mapToCssModules,
+  themeClass,
+  type ButtonSize,
+  type ButtonVariant,
+  type CSSModule,
+  type ThemeColor,
+} from './utils';
 
-export interface CarouselControlProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
+export interface CarouselControlProps extends Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  'color'
+> {
   /** Set the direction of control button */
   direction: 'prev' | 'next';
   /** Function to be triggered on click */
   onClickHandler: () => void;
   /** Change underlying component's CSS base class name */
   cssModule?: CSSModule;
-  /** Screen reader text */
+  /** Screen reader text; defaults to `direction` */
   directionText?: string;
+  /** Button size (`.btn-*`); `null` for the default size
+   * @default 'sm'
+   */
+  size?: ButtonSize | null;
+  /** Button style (`.btn-${variant}`); unset for a plain icon button */
+  variant?: ButtonVariant;
+  /** Theme color (`.theme-*`) */
+  color?: ThemeColor | null;
   /** Add custom class */
   className?: string;
-  ref?: Ref<HTMLAnchorElement>;
+  ref?: Ref<HTMLButtonElement>;
 }
 
+/** Previous/next `<button class="btn-icon">`. Clicking it stops the carousel's autoplay. */
 function CarouselControl({
   direction,
   onClickHandler,
   cssModule,
   directionText,
+  size = 'sm',
+  variant,
+  color,
   className,
+  onClick,
   ...attributes
 }: CarouselControlProps) {
-  const anchorClasses = mapToCssModules(
-    classNames(className, `carousel-control-${direction}`),
+  const classes = mapToCssModules(
+    classNames(
+      className,
+      'btn-icon',
+      size && `btn-${size}`,
+      variant && `btn-${variant}`,
+      themeClass(color),
+    ),
     cssModule,
   );
-  const iconClasses = mapToCssModules(
-    `carousel-control-${direction}-icon`,
-    cssModule,
-  );
-  const screenReaderClasses = mapToCssModules('visually-hidden', cssModule);
 
-  // Bootstrap's markup uses `<a role="button">`; keyboard nav is handled by Carousel's arrow keys.
-  /* oxlint-disable jsx-a11y/anchor-is-valid, jsx-a11y/click-events-have-key-events, jsx-a11y/prefer-tag-over-role */
   return (
-    <a
+    <button
+      type="button"
+      data-bs-slide={direction}
       {...attributes}
-      className={anchorClasses}
-      style={{ cursor: 'pointer' }}
-      role="button"
-      tabIndex={0}
-      onClick={(e) => {
-        e.preventDefault();
+      className={classes}
+      onClick={(e: MouseEvent<HTMLButtonElement>) => {
+        onClick?.(e);
         onClickHandler();
       }}
     >
-      <span className={iconClasses} aria-hidden="true" />
-      <span className={screenReaderClasses}>{directionText || direction}</span>
-    </a>
+      <span
+        className={mapToCssModules(`carousel-icon-${direction}`, cssModule)}
+        aria-hidden="true"
+      />
+      <span className={mapToCssModules('visually-hidden', cssModule)}>
+        {directionText || direction}
+      </span>
+    </button>
   );
-  /* oxlint-enable jsx-a11y/anchor-is-valid, jsx-a11y/click-events-have-key-events, jsx-a11y/prefer-tag-over-role */
 }
 
 export default CarouselControl;
