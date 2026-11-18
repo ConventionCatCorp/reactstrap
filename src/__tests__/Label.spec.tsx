@@ -40,6 +40,11 @@ describe('Label', () => {
     expect(screen.getByText(/yo!/i)).not.toHaveClass('form-check-label');
   });
 
+  it('should render no class for a check label', () => {
+    render(<Label check>Yo!</Label>);
+    expect(screen.getByText(/yo!/i).className).toBe('');
+  });
+
   it('should pass col size specific classes as Strings', () => {
     render(<Label sm="6">Yo!</Label>);
     expect(screen.getByText(/yo!/i)).toHaveClass('sm:col-6');

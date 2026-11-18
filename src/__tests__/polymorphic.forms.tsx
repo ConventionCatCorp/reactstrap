@@ -83,6 +83,7 @@ export const ok = (
     />
     <Input type="switch" bsSize="lg" color="success" wrapperClassName="x" />
     <Input type="checkbox" indeterminate color="danger" bsSize="sm" />
+    <Label check htmlFor="x" />
     <Input type="range" min={0} max={5} wrapperClassName="x" />
     <Input ghost placeholder="x" />
     <FormText tag={Link} to="/" color="danger" />
@@ -136,8 +137,6 @@ export const bad = (
     <FormGroup check />
     {/* @ts-expect-error removed in v6 */}
     <FormGroup row />
-    {/* @ts-expect-error removed in v6: use a plain <label> */}
-    <Label check />
     {/* @ts-expect-error removed in v6: wrap the input in InputGroupText */}
     <Input type="checkbox" addon />
     {/* @ts-expect-error validate is boolean | 'valid' */}

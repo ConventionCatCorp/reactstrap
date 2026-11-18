@@ -14,6 +14,11 @@ export interface LabelOwnProps extends ColumnSizeProps {
   hidden?: boolean;
   /** Horizontal form label size (`col-form-label-${size}`) */
   size?: Size;
+  /**
+   * Label of a checkbox, radio or switch: renders no `.form-label`. Inside a check `FormField`,
+   * Bootstrap 6 stretches a `.form-label` across both grid columns, away from its control.
+   */
+  check?: boolean;
   /** Alias of `htmlFor` */
   for?: string;
   cssModule?: CSSModule;
@@ -24,12 +29,13 @@ export type LabelProps<T extends ElementType = 'label'> = LabelOwnProps &
 
 /**
  * Form label: `.form-label`, or `.col-form-label[-sm|-lg]` with column props in horizontal forms.
- * Labels of checkboxes/radios/switches take no class: use a plain `<label htmlFor>`.
+ * Labels of checkboxes/radios/switches take no class: pass `check`.
  */
 function Label<T extends ElementType = 'label'>({
   className,
   cssModule,
   hidden,
+  check,
   widths,
   tag,
   size,
@@ -51,7 +57,7 @@ function Label<T extends ElementType = 'label'>({
       size && `col-form-label-${size}`,
       colClasses,
       colFormLabel && 'col-form-label',
-      !colFormLabel && 'form-label',
+      !colFormLabel && !check && 'form-label',
     ),
     cssModule,
   );
