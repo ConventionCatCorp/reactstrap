@@ -119,11 +119,6 @@ describe('Accordion', () => {
 
     expect(
       screen.getByTestId('item-1').querySelector('.accordion-collapse'),
-    ).toHaveClass('collapsing');
-
-    act(() => vi.advanceTimersByTime(350));
-    expect(
-      screen.getByTestId('item-1').querySelector('.accordion-collapse'),
     ).not.toHaveClass('show');
     expect(
       screen.getByTestId('item-2').querySelector('.accordion-collapse'),

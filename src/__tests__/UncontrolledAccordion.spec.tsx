@@ -61,10 +61,6 @@ describe('UncontrolledAccordion', () => {
 
     await user.click(screen.getByText(/accordion item 2/i));
 
-    expect(accordion2.querySelector('.accordion-collapse')).toHaveClass(
-      'collapsing',
-    );
-
     act(() => vi.advanceTimersByTime(350));
     expect(accordion1.querySelector('.accordion-collapse')).not.toHaveClass(
       'show',
@@ -97,10 +93,6 @@ describe('UncontrolledAccordion', () => {
     );
 
     await user.click(screen.getByText(/accordion item 2/i));
-
-    expect(accordion2.querySelector('.accordion-collapse')).toHaveClass(
-      'collapsing',
-    );
 
     act(() => vi.advanceTimersByTime(350));
     expect(accordion1.querySelector('.accordion-collapse')).toHaveClass('show');

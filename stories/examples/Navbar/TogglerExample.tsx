@@ -21,7 +21,7 @@ function Example() {
           reactstrap
         </NavbarBrand>
         <NavbarToggler onClick={toggleNavbar} className="me-2" />
-        <Collapse isOpen={!collapsed} navbar>
+        <Collapse isOpen={!collapsed}>
           <Nav navbar>
             <NavItem>
               <NavLink href="/components/">Components</NavLink>

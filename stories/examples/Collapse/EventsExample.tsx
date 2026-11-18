@@ -10,11 +10,12 @@ function Example() {
   const [collapse, setCollapse] = useState(false);
   const [status, setStatus] = useState('Closed');
 
-  const onEntering = () => setStatus('Opening...');
   const onEntered = () => setStatus('Opened');
-  const onExiting = () => setStatus('Closing...');
   const onExited = () => setStatus('Closed');
-  const toggle = () => setCollapse(!collapse);
+  const toggle = () => {
+    setStatus(collapse ? 'Closing...' : 'Opening...');
+    setCollapse(!collapse);
+  };
 
   return (
     <div>
@@ -22,13 +23,7 @@ function Example() {
         Toggle
       </Button>
       <h5>Current state: {status}</h5>
-      <Collapse
-        isOpen={collapse}
-        onEntering={onEntering}
-        onEntered={onEntered}
-        onExiting={onExiting}
-        onExited={onExited}
-      >
+      <Collapse isOpen={collapse} onEntered={onEntered} onExited={onExited}>
         <Card>
           <CardBody>
             Anim pariatur cliche reprehenderit, enim eiusmod high life accusamus

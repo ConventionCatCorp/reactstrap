@@ -2974,7 +2974,7 @@ class Example75 extends React.Component<any, any> {
         <Navbar color="faded" light expand="md">
           <NavbarBrand href="/">reactstrap</NavbarBrand>
           <NavbarToggler onClick={this.toggle} />
-          <Collapse isOpen={this.state.isOpen} navbar>
+          <Collapse isOpen={this.state.isOpen}>
             <Nav className="ms-auto" navbar>
               <NavItem>
                 <NavLink href="/components/">Components</NavLink>
@@ -3028,7 +3028,7 @@ class Example76 extends React.Component<any, any> {
             reactstrap
           </NavbarBrand>
           <NavbarToggler onClick={this.toggleNavbar} className="me-2" />
-          <Collapse isOpen={!this.state.collapsed} navbar>
+          <Collapse isOpen={!this.state.collapsed}>
             <Nav navbar>
               <NavItem>
                 <NavLink href="/components/">Components</NavLink>
@@ -4378,7 +4378,7 @@ class Example108 extends React.Component<any, any> {
         <Navbar color="faded" dark expand>
           <NavbarToggler onClick={this.toggle} />
           <NavbarBrand href="/">reactstrap</NavbarBrand>
-          <Collapse isOpen={this.state.isOpen} navbar>
+          <Collapse isOpen={this.state.isOpen}>
             <Nav className="ms-auto" navbar>
               <NavItem>
                 <NavLink href="/components/">Components</NavLink>
@@ -4417,7 +4417,7 @@ class Example109 extends React.Component<any, any> {
         <Navbar color="faded" light expand>
           <NavbarToggler onClick={this.toggle} />
           <NavbarBrand href="/">reactstrap</NavbarBrand>
-          <Collapse isOpen={this.state.isOpen} navbar>
+          <Collapse isOpen={this.state.isOpen}>
             <Nav className="ms-auto" navbar>
               <NavItem>
                 <NavLink href="/components/">Components</NavLink>
@@ -4456,7 +4456,7 @@ class Example110 extends React.Component<any, any> {
         <Navbar color="faded" light expand="md">
           <NavbarToggler onClick={this.toggle} />
           <NavbarBrand href="/">reactstrap</NavbarBrand>
-          <Collapse isOpen={this.state.isOpen} navbar>
+          <Collapse isOpen={this.state.isOpen}>
             <Nav className="ms-auto" navbar>
               <NavItem>
                 <NavLink href="/components/">Components</NavLink>
@@ -4497,7 +4497,7 @@ class Example111 extends React.Component<any, any> {
           <NavbarBrand tag="a" href="/">
             reactstrap
           </NavbarBrand>
-          <Collapse isOpen={this.state.isOpen} navbar>
+          <Collapse isOpen={this.state.isOpen}>
             <Nav className="ms-auto" navbar>
               <NavItem>
                 <NavLink href="/components/">Components</NavLink>
@@ -4538,7 +4538,7 @@ class Example112 extends React.Component<any, any> {
           <NavbarBrand className="logo" href="/">
             reactstrap
           </NavbarBrand>
-          <Collapse isOpen={this.state.isOpen} navbar>
+          <Collapse isOpen={this.state.isOpen}>
             <Nav className="ms-auto" navbar>
               <NavItem>
                 <NavLink href="/components/">Components</NavLink>

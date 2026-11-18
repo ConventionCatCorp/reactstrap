@@ -9,7 +9,7 @@ export default {
     docs: {
       description: {
         component: `
-  [Bootstrap Collapse](https://getbootstrap.com/docs/5.3/components/collapse/)
+  [Bootstrap Collapse](https://getbootstrap.com/docs/6.0/components/collapse/)
   
   Toggle the visibility of content across your project with Collapse.
   `,
