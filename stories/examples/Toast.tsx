@@ -67,7 +67,7 @@ function Example() {
           </ToastBody>
         </Toast>
       </div>
-      <div className="p-3 bg-dark my-2 rounded">
+      <div className="p-3 bg-black my-2 rounded">
         <Toast>
           <ToastHeader>Reactstrap</ToastHeader>
           <ToastBody>

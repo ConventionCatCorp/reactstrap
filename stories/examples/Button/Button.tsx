@@ -1,5 +1,5 @@
 import { Button, type ButtonProps } from '@conventioncatcorp/reactstrap';
-import { colors } from '../options';
+import { buttonVariants, colors } from '../options';
 
 function Example(args: ButtonProps) {
   return (
@@ -12,7 +12,9 @@ function Example(args: ButtonProps) {
 Example.args = {
   children: 'Click Me',
   color: 'primary',
-  outline: false,
+  variant: 'solid',
+  styled: false,
+  icon: false,
   size: undefined,
   block: false,
   active: false,
@@ -24,9 +26,13 @@ Example.argTypes = {
     control: { type: 'select' },
     options: colors,
   },
+  variant: {
+    control: { type: 'select' },
+    options: buttonVariants,
+  },
   size: {
     control: { type: 'select' },
-    options: ['', 'sm', 'lg'],
+    options: ['', 'xs', 'sm', 'lg'],
   },
 };
 

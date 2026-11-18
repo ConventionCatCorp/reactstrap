@@ -3,7 +3,7 @@ import classNames from 'classnames';
 import {
   mapToCssModules,
   type CSSModule,
-  type Size,
+  type ButtonSize,
   type PolymorphicExtras,
 } from './utils';
 
@@ -16,8 +16,10 @@ export interface ButtonGroupOwnProps {
   cssModule?: CSSModule;
   /** In order for assistive technologies (such as screen readers) to convey that a series of buttons is grouped, an appropriate role attribute needs to be provided. For button groups, this would be role="group", while toolbars should have a role="toolbar". */
   role?: AriaRole;
-  /** Make the button bigger or smaller */
-  size?: Size;
+  /** Separate the buttons with dividers (`.btn-group-divider`) */
+  divider?: boolean;
+  /** Make the buttons bigger or smaller (`.btn-group-${size}`) */
+  size?: ButtonSize;
   /** Make button group vertical */
   vertical?: boolean;
 }
@@ -29,6 +31,7 @@ function ButtonGroup<T extends ElementType = 'div'>({
   className,
   cssModule,
   size,
+  divider,
   vertical,
   tag,
   ...attributes
@@ -38,6 +41,7 @@ function ButtonGroup<T extends ElementType = 'div'>({
       className,
       size && `btn-group-${size}`,
       vertical ? 'btn-group-vertical' : 'btn-group',
+      divider && 'btn-group-divider',
     ),
     cssModule,
   );

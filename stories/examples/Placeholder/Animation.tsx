@@ -3,7 +3,7 @@ import { Placeholder } from '@conventioncatcorp/reactstrap';
 function Example() {
   return (
     <>
-      <Placeholder tag="p" animation="glow">
+      <Placeholder tag="p" animation="pulse">
         <Placeholder xs={12} />
       </Placeholder>
       <Placeholder tag="p" animation="wave">
@@ -18,7 +18,8 @@ export default Example;
 Example.parameters = {
   docs: {
     description: {
-      story: 'Use `wave` or `glow` animation using the `animation` prop.',
+      story:
+        'Set `animation` on a wrapping placeholder: `wave` (shimmer, the standard loading animation) or `pulse` (opacity; `glow` is an alias).',
     },
   },
 };

@@ -1,10 +1,18 @@
 import type { ComponentPropsWithRef, ElementType } from 'react';
 import classNames from 'classnames';
-import { mapToCssModules, type CSSModule, type Size } from './utils';
+import {
+  mapToCssModules,
+  themeClass,
+  type CSSModule,
+  type Size,
+  type ThemeColor,
+} from './utils';
 
 export interface PaginationOwnProps {
   /** Add custom class */
   className?: string;
+  /** Theme color for links and the active item (`.theme-*` on the list) */
+  color?: ThemeColor | null;
   /** Add custom class for list */
   listClassName?: string;
   /** Change underlying component's CSS base class name */
@@ -31,6 +39,7 @@ function Pagination<L extends ElementType = 'ul'>({
   listClassName,
   cssModule,
   size,
+  color,
   tag: Tag = 'nav',
   listTag,
   'aria-label': label = 'pagination',
@@ -39,7 +48,12 @@ function Pagination<L extends ElementType = 'ul'>({
   const ListTag: ElementType = listTag ?? 'ul';
   const classes = mapToCssModules(classNames(className), cssModule);
   const listClasses = mapToCssModules(
-    classNames(listClassName, 'pagination', size && `pagination-${size}`),
+    classNames(
+      listClassName,
+      'pagination',
+      themeClass(color),
+      size && `pagination-${size}`,
+    ),
     cssModule,
   );
 

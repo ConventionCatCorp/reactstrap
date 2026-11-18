@@ -40,12 +40,22 @@ describe('Spinner', () => {
 
   it('should render size if specified', () => {
     render(<Spinner size="sm" />);
-    expect(screen.getByRole('status')).toHaveClass('spinner-border-sm');
+    expect(screen.getByRole('status')).toHaveClass('spinner-sm');
     expect(screen.getByRole('status')).toHaveClass('spinner-border');
+    expect(screen.getByRole('status')).not.toHaveClass('spinner-border-sm');
+  });
+
+  it('should render the small size for grow spinners', () => {
+    render(<Spinner type="grow" size="sm" />);
+    expect(screen.getByRole('status')).toHaveClass(
+      'spinner-grow',
+      'spinner-sm',
+    );
   });
 
   it('should render color if specified', () => {
     render(<Spinner color="primary" />);
-    expect(screen.getByRole('status')).toHaveClass('text-primary');
+    expect(screen.getByRole('status')).toHaveClass('fg-primary');
+    expect(screen.getByRole('status')).not.toHaveClass('text-primary');
   });
 });

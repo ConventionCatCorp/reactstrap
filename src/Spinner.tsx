@@ -10,10 +10,10 @@ import {
 export interface SpinnerOwnProps {
   /** Change animation of spinner: `border` or `grow` */
   type?: 'border' | 'grow';
-  /** Change size of spinner (`sm`) */
+  /** Smaller spinner (`.spinner-sm`) */
   size?: 'sm';
-  /** Change color of spinner (`primary`, `secondary`, `success`, `danger`, `warning`, `info`, `light`, `dark`) */
-  color?: ThemeColor;
+  /** Text color of the spinner (`.fg-${color}`), e.g. `primary`, `white` */
+  color?: ThemeColor | 'white' | 'black';
   /** Add custom class */
   className?: string;
   /** Change existing className with a new className */
@@ -38,9 +38,9 @@ function Spinner<T extends ElementType = 'div'>({
   const classes = mapToCssModules(
     classNames(
       className,
-      size && `spinner-${type}-${size}`,
       `spinner-${type}`,
-      color && `text-${color}`,
+      size && `spinner-${size}`,
+      color && `fg-${color}`,
     ),
     cssModule,
   );

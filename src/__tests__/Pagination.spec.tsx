@@ -32,6 +32,20 @@ describe('Pagination', () => {
     testForChildrenInComponent(Pagination);
   });
 
+  it('should render a theme class on the list', () => {
+    render(<Pagination color="primary" data-testid="pagination" />);
+    expect(screen.getByTestId('pagination')).toHaveClass(
+      'pagination',
+      'theme-primary',
+    );
+    expect(screen.getByRole('navigation')).not.toHaveClass('theme-primary');
+  });
+
+  it('should render no theme class by default', () => {
+    render(<Pagination data-testid="pagination" />);
+    expect(screen.getByTestId('pagination').className).toBe('pagination');
+  });
+
   describe('should render pagination at different sizes', () => {
     it('should render with sm', () => {
       render(<Pagination size="sm" data-testid="pagination" />);

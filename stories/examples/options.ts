@@ -1,20 +1,34 @@
+/** Bootstrap 6 theme colors (`.theme-*`, `.bg-*`, `.fg-*`). */
 export const colors = [
   'primary',
+  'accent',
   'secondary',
   'success',
   'danger',
   'warning',
   'info',
-  'light',
-  'dark',
+  'inverse',
 ];
-export const buttonColors = [...colors, 'link'];
-export const bgColors = [...colors, 'transparent'];
+export const buttonVariants = ['solid', 'outline', 'subtle', 'text', 'link'];
+export const badgeVariants = ['solid', 'subtle', 'outline'];
+export const bgColors = [
+  ...colors,
+  'body',
+  '1',
+  '2',
+  '3',
+  '4',
+  'white',
+  'black',
+  'transparent',
+];
 export const textColors = [
   ...colors,
   'body',
-  'muted',
+  '1',
+  '2',
+  '3',
+  '4',
   'white',
-  'black-50',
-  'white-50',
+  'black',
 ];

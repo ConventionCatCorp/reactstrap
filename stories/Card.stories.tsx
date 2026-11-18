@@ -26,7 +26,7 @@ export default {
     docs: {
       description: {
         component: `
-[Bootstrap Card](https://getbootstrap.com/docs/5.3/components/card/)
+[Bootstrap Card](https://getbootstrap.com/docs/6.0/components/card/)
 
 Cards provide a flexible and extensible content container with multiple variants and options.
         `,
@@ -45,5 +45,6 @@ export { default as TextAlignment } from './examples/Card/Alignment';
 export { default as ImageCaps } from './examples/Card/ImageCaps';
 export { default as ImageOverlay } from './examples/Card/ImageOverlay';
 export { default as Backgrounds } from './examples/Card/Backgrounds';
-export { default as Border } from './examples/Card/Outline';
+export { default as Variants } from './examples/Card/Outline';
+export { default as Horizontal } from './examples/Card/Horizontal';
 export { default as CardGroups } from './examples/Card/Groups';

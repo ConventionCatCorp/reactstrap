@@ -11,7 +11,6 @@ import {
   CardHeader,
   CardImg,
   CardImgOverlay,
-  CardLink,
   CardSubtitle,
   CardText,
   CardTitle,
@@ -41,10 +40,15 @@ const Link = (props: {
 export const ok = (
   <>
     <ButtonGroup tag={Link} to="/" size="sm" />
+    <ButtonGroup size="xs" divider />
     <ButtonToolbar tag={Link} to="/" />
     <ButtonToggle tag={Link} to="/" defaultValue color="primary" />
     <ButtonToggle onBlur={() => {}} type="submit" />
     <Card tag={Link} to="/" body inverse />
+    <Card color="primary" variant="translucent" row />
+    <Card color={null} variant="subtle" />
+    <CardImg src="/x.png" alt="" start />
+    <CardImg src="/x.png" alt="" end />
     <CardBody tag={Link} to="/" />
     <CardFooter tag={Link} to="/" />
     <CardGroup tag={Link} to="/" />
@@ -52,17 +56,18 @@ export const ok = (
     <CardImg src="/x.png" alt="" top />
     <CardImg tag={Link} to="/" />
     <CardImgOverlay tag={Link} to="/" />
-    <CardLink href="/x" target="_blank" />
-    <CardLink tag={Link} to="/" replace />
     <CardSubtitle tag="h6" />
     <CardText tag={Link} to="/" />
     <CardTitle tag="h5" />
-    <CloseButton variant="white" onClick={() => {}} />
+    <CloseButton onClick={() => {}} />
     <CloseButton ref={(el: HTMLButtonElement | null) => void el} />
     <Col tag={Link} to="/" xs={6} md={{ size: 4, offset: 2 }} />
     <Container tag={Link} to="/" fluid="md" />
     <List tag="ol" type="unstyled" />
     <ListGroup tag={Link} to="/" flush />
+    <ListGroup horizontal="2xl" />
+    <ListGroupItem color="success" />
+    <ListGroupItem color={null} />
     <ListGroupItem tag={Link} to="/" action active />
     <ListGroupItem tag="a" href="/x" target="_blank" />
     <ListGroupItemHeading tag={Link} to="/" />
@@ -75,6 +80,9 @@ export const ok = (
     <Row tag={Link} to="/" md={2} />
     <Spinner tag={Link} to="/" color="primary" />
     <Table tag={Link} to="/" striped responsive="md" />
+    <Table color="primary" stripedColumns stacked="md" card dark />
+    <Table stacked />
+    <Progress color={null} value={1} />
     <Table ref={(el: HTMLTableElement | null) => void el} />
   </>
 );
@@ -97,6 +105,14 @@ export const bad = (
     <PlaceholderButton colour="primary" />
     {/* @ts-expect-error unknown prop */}
     <CloseButton colour="primary" />
+    {/* @ts-expect-error `outline` was removed */}
+    <Card outline />
+    {/* @ts-expect-error not a card variant */}
+    <Card variant="outline" />
+    {/* @ts-expect-error `.btn-close-white` was removed */}
+    <CloseButton variant="white" />
+    {/* @ts-expect-error not a button group size */}
+    <ButtonGroup size="md" />
     {/* @ts-expect-error div has no href */}
     <Container href="/x" />
     {/* @ts-expect-error img has no target */}

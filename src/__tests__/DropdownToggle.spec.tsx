@@ -65,7 +65,10 @@ describe('DropdownToggle', () => {
   describe('color', () => {
     it('should render the dropdown as a BUTTON element with default color secondary', async () => {
       customDropdownRender(<DropdownToggle data-testid="rick" />, contextProps);
-      expect(screen.getByTestId(/rick/i)).toHaveClass('btn-secondary');
+      expect(screen.getByTestId(/rick/i)).toHaveClass(
+        'btn-solid',
+        'theme-secondary',
+      );
     });
 
     it('should render the dropdown as a BUTTON element with explicit color success', async () => {
@@ -74,7 +77,10 @@ describe('DropdownToggle', () => {
         contextProps,
       );
 
-      expect(screen.getByTestId(/morty/i)).toHaveClass('btn-success');
+      expect(screen.getByTestId(/morty/i)).toHaveClass(
+        'btn-solid',
+        'theme-success',
+      );
     });
 
     it('should render the dropdown as an A element with no color attribute', async () => {

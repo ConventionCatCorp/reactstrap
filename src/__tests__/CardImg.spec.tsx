@@ -25,6 +25,16 @@ describe('CardImg', () => {
     );
   });
 
+  it.each(['start', 'end'] as const)(
+    'should render %s class name for row cards',
+    (side) => {
+      render(<CardImg {...{ [side]: true }} alt="awesome poster" src="/" />);
+      expect(screen.getByAltText(/awesome poster/i)).toHaveClass(
+        `card-img-${side}`,
+      );
+    },
+  );
+
   it('should render custom tag', () => {
     testForCustomTag(CardImg);
   });

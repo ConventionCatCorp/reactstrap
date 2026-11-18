@@ -15,7 +15,7 @@ Example.parameters = {
   docs: {
     description: {
       story:
-        'Add `size="sm` to make a smaller spinner that can quickly be used within other components.',
+        'Add `size="sm"` (`.spinner-sm`) to make a smaller spinner that can quickly be used within other components.',
     },
   },
 };

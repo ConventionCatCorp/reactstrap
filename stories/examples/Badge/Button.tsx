@@ -3,7 +3,7 @@ import { Badge, Button } from '@conventioncatcorp/reactstrap';
 function Example() {
   return (
     <div>
-      <Button color="primary" outline>
+      <Button color="primary" variant="outline">
         Notifications <Badge color="secondary">4</Badge>
       </Button>
     </div>

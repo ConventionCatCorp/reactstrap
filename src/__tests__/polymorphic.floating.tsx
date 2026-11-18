@@ -34,7 +34,7 @@ export const ok = (
     <DropdownItem ref={(el: HTMLButtonElement | null) => void el} />
     <DropdownToggle tag={Link} to="/" caret />
     <DropdownToggle tag={cond ? 'button' : 'a'} onClick={() => {}} caret />
-    <DropdownToggle color="primary" outline size="sm" href="/x" />
+    <DropdownToggle color="primary" variant="outline" size="sm" href="/x" />
     <DropdownToggle nav caret data-testid="x" />
     <DropdownMenu tag="ul" end data-testid="x" />
     <DropdownMenu tag={Link} to="/" />

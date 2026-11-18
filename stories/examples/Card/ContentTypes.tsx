@@ -2,7 +2,6 @@ import {
   Card,
   CardText,
   CardBody,
-  CardLink,
   CardTitle,
   CardSubtitle,
 } from '@conventioncatcorp/reactstrap';
@@ -12,7 +11,7 @@ function Example() {
     <Card style={{ width: '18rem' }}>
       <CardBody>
         <CardTitle tag="h5">Card title</CardTitle>
-        <CardSubtitle tag="h6" className="mb-2 text-muted">
+        <CardSubtitle tag="h6" className="mb-2 fg-3">
           Card subtitle
         </CardSubtitle>
       </CardBody>
@@ -22,8 +21,12 @@ function Example() {
           Some quick example text to build on the card title and make up the
           bulk of the card&lsquo;s content.
         </CardText>
-        <CardLink href="#">Card Link</CardLink>
-        <CardLink href="#">Another Link</CardLink>
+        <div className="d-flex gap-3">
+          {/* oxlint-disable-next-line jsx-a11y/anchor-is-valid -- demo link */}
+          <a href="#">Card Link</a>
+          {/* oxlint-disable-next-line jsx-a11y/anchor-is-valid -- demo link */}
+          <a href="#">Another Link</a>
+        </div>
       </CardBody>
     </Card>
   );
@@ -35,7 +38,7 @@ Example.parameters = {
   docs: {
     description: {
       story:
-        'Cards support a wide variety of content, including images, text, list groups, links, and more\n\nThe building block of a card is the `CardBody` Use it whenever you need a padded section within a card.\n\nCard titles are used by adding `CardTitle` with an optional `h*` prop. In the same way, links are added and placed next to each other by adding `CardLink`',
+        'Cards support a wide variety of content, including images, text, list groups, links, and more\n\nThe building block of a card is the `CardBody` Use it whenever you need a padded section within a card.\n\nCard titles are used by adding `CardTitle` with an optional `h*` prop. Bootstrap 6 has no `.card-link`: use plain links (with a gap utility) instead',
     },
   },
 };

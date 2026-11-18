@@ -115,10 +115,20 @@ describe('Progress', () => {
     );
   });
 
-  it('should render with "bg-${color}" class when color prop is defined', () => {
+  it('should render with "theme-${color}" class when color prop is defined', () => {
     render(<Progress color="yo" />);
 
-    expect(screen.getByRole('progressbar')).toHaveClass('bg-yo');
+    expect(screen.getByRole('progressbar')).toHaveClass('theme-yo');
+    expect(screen.getByRole('progressbar')).not.toHaveClass('bg-yo');
+  });
+
+  it('should render the theme class on bar-only progress', () => {
+    render(<Progress bar color="success" />);
+
+    expect(screen.getByRole('progressbar')).toHaveClass(
+      'progress-bar',
+      'theme-success',
+    );
   });
 
   it('should render additional classes', () => {

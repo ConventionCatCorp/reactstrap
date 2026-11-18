@@ -2,6 +2,7 @@ import type { CSSProperties, ElementType, ReactNode } from 'react';
 import classNames from 'classnames';
 import {
   mapToCssModules,
+  themeClass,
   type CSSModule,
   type ThemeColor,
   type PolymorphicExtras,
@@ -21,8 +22,8 @@ export interface ProgressOwnProps {
   className?: string;
   /** Change underlying component's CSS base class name */
   cssModule?: CSSModule;
-  /** Add custom color to the progress bar */
-  color?: ThemeColor;
+  /** Theme color of the bar (`.theme-*`) */
+  color?: ThemeColor | null;
   /** Maximum value of progress */
   max?: string | number;
   /** Minimum value of progress, defaults to zero */
@@ -72,7 +73,7 @@ function Progress<T extends ElementType = 'div'>({
       'progress-bar',
       bar ? className || barClassName : barClassName,
       animated && 'progress-bar-animated',
-      color && `bg-${color}`,
+      themeClass(color),
       (striped || animated) && 'progress-bar-striped',
     ),
     cssModule,

@@ -40,8 +40,8 @@ function Example() {
       <br />
       <InputGroup>
         <ButtonDropdown isOpen={splitButtonOpen} toggle={toggleSplit}>
-          <Button outline>Split Button</Button>
-          <DropdownToggle split outline />
+          <Button variant="outline">Split Button</Button>
+          <DropdownToggle split variant="outline" />
           <DropdownMenu>
             <DropdownItem header>Header</DropdownItem>
             <DropdownItem disabled>Action</DropdownItem>

@@ -14,6 +14,17 @@ describe('ButtonToggle', () => {
     expect(screen.getByText(/world/i)).toHaveClass('active');
   });
 
+  it('should reflect the toggled state in aria-pressed', async () => {
+    const user = userEvent.setup();
+    render(<ButtonToggle>Toggle</ButtonToggle>);
+    const button = screen.getByRole('button', { name: 'Toggle' });
+
+    expect(button).toHaveAttribute('aria-pressed', 'false');
+    await user.click(button);
+    expect(button).toHaveAttribute('aria-pressed', 'true');
+    expect(button).toHaveClass('active');
+  });
+
   describe('onClick', () => {
     it('calls props.onClick if it exists', async () => {
       const user = userEvent.setup();

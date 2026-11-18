@@ -16,6 +16,10 @@ export interface CardGroupOwnProps {
 export type CardGroupProps<T extends ElementType = 'div'> = CardGroupOwnProps &
   PolymorphicExtras<CardGroupOwnProps, T>;
 
+/**
+ * `.card-group`. Uses a container query: the cards only attach into a row inside a query
+ * container (e.g. a parent with `.contains-inline`); otherwise they stay stacked.
+ */
 function CardGroup<T extends ElementType = 'div'>({
   className,
   cssModule,

@@ -2,8 +2,8 @@ import { CloseButton } from '@conventioncatcorp/reactstrap';
 
 function Example() {
   return (
-    <div className="bg-dark p-3">
-      <CloseButton variant="white" />
+    <div className="bg-inverse fg-contrast-inverse p-3">
+      <CloseButton />
     </div>
   );
 }
@@ -12,7 +12,7 @@ Example.parameters = {
   docs: {
     description: {
       story:
-        'Change the default `ButtonClose` to be white with the `variant` prop. ',
+        'The icon is painted with `currentcolor`, so it adapts to dark surfaces on its own (the v5 `variant="white"` is gone).',
     },
   },
 };

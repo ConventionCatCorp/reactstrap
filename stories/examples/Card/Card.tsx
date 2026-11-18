@@ -15,7 +15,7 @@ function Example(args: CardProps) {
       <img src="https://picsum.photos/300/200" alt="Sample" />
       <CardBody>
         <CardTitle tag="h5">Card title</CardTitle>
-        <CardSubtitle tag="h6" className="mb-2 text-muted">
+        <CardSubtitle tag="h6" className="mb-2 fg-3">
           Card subtitle
         </CardSubtitle>
         <CardText>
@@ -30,7 +30,8 @@ function Example(args: CardProps) {
 
 Example.args = {
   color: undefined,
-  outline: false,
+  variant: undefined,
+  row: false,
   inverse: false,
   body: false,
 };
@@ -39,6 +40,10 @@ Example.argTypes = {
   color: {
     control: { type: 'select' },
     options: colors,
+  },
+  variant: {
+    control: { type: 'select' },
+    options: ['', 'subtle', 'translucent'],
   },
 };
 

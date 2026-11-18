@@ -21,11 +21,8 @@ function Example() {
       <Badge href="#" color="info">
         Info
       </Badge>
-      <Badge href="#" color="light">
-        Light
-      </Badge>
-      <Badge href="#" color="dark">
-        Dark
+      <Badge href="#" color="inverse">
+        Inverse
       </Badge>
     </div>
   );

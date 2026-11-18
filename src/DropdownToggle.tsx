@@ -12,7 +12,8 @@ import { DropdownContext } from './DropdownContext';
 import {
   mapToCssModules,
   type CSSModule,
-  type Size,
+  type ButtonSize,
+  type ButtonVariant,
   type ThemeColor,
   type PolymorphicClassExtras,
 } from './utils';
@@ -22,14 +23,14 @@ export interface DropdownToggleOwnProps {
   /** Render as `.dropdown-toggle` (with caret). */
   caret?: boolean;
   /** Button color, when rendered as the default `Button`. @default 'secondary' */
-  color?: ThemeColor | 'link';
+  color?: ThemeColor | null;
   className?: string;
   cssModule?: CSSModule;
   disabled?: boolean;
   /** Forwarded to `Button`. */
-  outline?: boolean;
+  variant?: ButtonVariant;
   /** Forwarded to `Button`. */
-  size?: Size;
+  size?: ButtonSize;
   /** @default true */
   'aria-haspopup'?: boolean;
   /** Render as `.dropdown-toggle-split`. */

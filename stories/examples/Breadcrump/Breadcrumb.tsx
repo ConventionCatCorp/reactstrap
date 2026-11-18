@@ -1,31 +1,47 @@
-import { Breadcrumb, BreadcrumbItem } from '@conventioncatcorp/reactstrap';
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+} from '@conventioncatcorp/reactstrap';
 
 function Example() {
   return (
     <>
       <Breadcrumb>
-        <BreadcrumbItem active>Home</BreadcrumbItem>
+        <BreadcrumbItem active>
+          <BreadcrumbLink active>Home</BreadcrumbLink>
+        </BreadcrumbItem>
       </Breadcrumb>
       <Breadcrumb>
         <BreadcrumbItem>
-          {/* oxlint-disable-next-line jsx-a11y/anchor-is-valid -- demo link */}
-          <a href="#">Home</a>
+          <BreadcrumbLink href="#">Home</BreadcrumbLink>
         </BreadcrumbItem>
-        <BreadcrumbItem active>Library</BreadcrumbItem>
+        <BreadcrumbItem active>
+          <BreadcrumbLink active>Library</BreadcrumbLink>
+        </BreadcrumbItem>
       </Breadcrumb>
       <Breadcrumb>
         <BreadcrumbItem>
-          {/* oxlint-disable-next-line jsx-a11y/anchor-is-valid -- demo link */}
-          <a href="#">Home</a>
+          <BreadcrumbLink href="#">Home</BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbItem>
-          {/* oxlint-disable-next-line jsx-a11y/anchor-is-valid -- demo link */}
-          <a href="#">Library</a>
+          <BreadcrumbLink href="#">Library</BreadcrumbLink>
         </BreadcrumbItem>
-        <BreadcrumbItem active>Data</BreadcrumbItem>
+        <BreadcrumbItem active>
+          <BreadcrumbLink active>Data</BreadcrumbLink>
+        </BreadcrumbItem>
       </Breadcrumb>
     </>
   );
 }
 
 export default Example;
+
+Example.parameters = {
+  docs: {
+    description: {
+      story:
+        '`Breadcrumb` inserts an empty `.breadcrumb-divider` (a CSS chevron) between items. Wrap each label in a `BreadcrumbLink`; mark the current page with `active` on both the item (`aria-current`) and the link.',
+    },
+  },
+};

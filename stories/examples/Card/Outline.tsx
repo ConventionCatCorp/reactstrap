@@ -12,7 +12,7 @@ function Example() {
     <>
       {colors.map((color) => (
         <Card
-          outline
+          variant="subtle"
           color={color}
           key={color}
           className="my-2"
@@ -37,7 +37,8 @@ export default Example;
 Example.parameters = {
   docs: {
     description: {
-      story: 'Cards include various options for customizing their borders too.',
+      story:
+        '`variant="subtle"` (`card-subtle`) tints the card with the theme\'s subtle background; `variant="translucent"` gives a frosted-glass surface.',
     },
   },
 };

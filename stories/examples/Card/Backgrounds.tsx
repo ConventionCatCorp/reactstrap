@@ -12,7 +12,6 @@ function Example() {
     <>
       {colors.map((color) => (
         <Card
-          inverse={color !== 'light'}
           color={color}
           key={color}
           className="my-2"
@@ -37,7 +36,8 @@ export default Example;
 Example.parameters = {
   docs: {
     description: {
-      story: 'Cards include various options for customizing their backgrounds.',
+      story:
+        'Set `color` to apply a theme (`theme-*`): cards read the theme for their border, header and text.',
     },
   },
 };

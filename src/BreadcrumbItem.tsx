@@ -7,7 +7,7 @@ import {
 } from './utils';
 
 export interface BreadcrumbItemOwnProps {
-  /** Adds a visual "active" state to a Breadcrumb Item */
+  /** Marks the current page (`aria-current="page"`); style the link with `BreadcrumbLink active` */
   active?: boolean;
   /** Add custom class to the element */
   className?: string;
@@ -27,7 +27,7 @@ function BreadcrumbItem<T extends ElementType = 'li'>({
 }: BreadcrumbItemProps<T>) {
   const Tag: ElementType = tag ?? 'li';
   const classes = mapToCssModules(
-    classNames(className, active && 'active', 'breadcrumb-item'),
+    classNames(className, 'breadcrumb-item'),
     cssModule,
   );
 

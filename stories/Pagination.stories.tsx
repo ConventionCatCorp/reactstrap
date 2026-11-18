@@ -26,3 +26,4 @@ export { default as Pagination } from './examples/Pagination/Pagination';
 export { default as Large } from './examples/Pagination/SizingLarge';
 export { default as Small } from './examples/Pagination/SizingSmall';
 export { default as State } from './examples/Pagination/State';
+export { default as Colors } from './examples/Pagination/Colors';

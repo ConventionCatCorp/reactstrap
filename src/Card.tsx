@@ -2,6 +2,7 @@ import type { ElementType, Ref } from 'react';
 import classNames from 'classnames';
 import {
   mapToCssModules,
+  themeClass,
   type CSSModule,
   type ThemeColor,
   type PolymorphicExtras,
@@ -12,15 +13,17 @@ export interface CardOwnProps {
   body?: boolean;
   /** Add custom class */
   className?: string;
-  /** Change background color of component */
-  color?: ThemeColor;
+  /** Theme color (`.theme-*`) */
+  color?: ThemeColor | null;
   /** Change underlying component's CSS base class name */
   cssModule?: CSSModule;
   innerRef?: Ref<any>;
-  /** Inverts the color */
+  /** Render the card in the dark color mode (`data-bs-theme="dark"`) */
   inverse?: boolean;
-  /** Changes the card to have only outline */
-  outline?: boolean;
+  /** Horizontal card (`.card-row`); pair with `CardImg start`/`end` */
+  row?: boolean;
+  /** Card style: `subtle` (`.card-subtle`, themed subtle background) or `translucent` (`.card-translucent`) */
+  variant?: 'subtle' | 'translucent';
 }
 
 export type CardProps<T extends ElementType = 'div'> = CardOwnProps &
@@ -32,7 +35,8 @@ function Card<T extends ElementType = 'div'>({
   color,
   body,
   inverse,
-  outline,
+  row,
+  variant,
   tag,
   innerRef,
   ref,
@@ -42,15 +46,23 @@ function Card<T extends ElementType = 'div'>({
     classNames(
       className,
       'card',
-      inverse && 'text-white',
+      themeClass(color),
+      variant && `card-${variant}`,
+      row && 'card-row',
       body && 'card-body',
-      color && `${outline ? 'border' : 'bg'}-${color}`,
     ),
     cssModule,
   );
   const Tag: ElementType = tag ?? 'div';
 
-  return <Tag {...attributes} className={classes} ref={innerRef ?? ref} />;
+  return (
+    <Tag
+      {...(inverse ? { 'data-bs-theme': 'dark' } : {})}
+      {...attributes}
+      className={classes}
+      ref={innerRef ?? ref}
+    />
+  );
 }
 
 export default Card;

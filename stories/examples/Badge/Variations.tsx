@@ -1,18 +1,27 @@
 import { Badge } from '@conventioncatcorp/reactstrap';
+import { badgeVariants, colors } from '../options';
 
 function Example() {
   return (
-    <div>
-      <Badge color="primary">Primary</Badge>
-      <Badge color="secondary">Secondary</Badge>
-      <Badge color="success">Success</Badge>
-      <Badge color="danger">Danger</Badge>
-      <Badge color="warning">Warning</Badge>
-      <Badge color="info">Info</Badge>
-      <Badge color="light" className="text-dark">
-        Light
-      </Badge>
-      <Badge color="dark">Dark</Badge>
+    <div className="d-flex flex-column gap-2">
+      {badgeVariants.map((variant) => (
+        <div className="d-flex flex-wrap gap-1" key={variant}>
+          {colors.map((color) => (
+            <Badge
+              color={color}
+              variant={variant as 'solid'}
+              key={`${variant}-${color}`}
+            >
+              {color}
+            </Badge>
+          ))}
+        </div>
+      ))}
+      <div>
+        <Badge color="primary" size="lg">
+          Large
+        </Badge>
+      </div>
     </div>
   );
 }
@@ -23,7 +32,7 @@ Example.parameters = {
   docs: {
     description: {
       story:
-        'Change `color` prop to quickly change the appearance of a badge. You can add `text-dark` class name to get darker text for light backgrounds.',
+        'Set `color` to a theme color and `variant` to `solid` (default), `subtle` or `outline`. `size="lg"` renders a larger badge.',
     },
   },
 };

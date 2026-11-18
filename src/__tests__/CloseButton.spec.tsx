@@ -8,9 +8,10 @@ describe('CloseButton', () => {
     expect(screen.getByTestId('close-btn')).toHaveClass('btn-close');
   });
 
-  it('should render white variant', () => {
-    render(<CloseButton variant="white" data-testid="close-btn" />);
-    expect(screen.getByTestId('close-btn')).toHaveClass('btn-close-white');
+  it('should only render the btn-close class (no white variant)', () => {
+    render(<CloseButton data-testid="close-btn" />);
+    expect(screen.getByTestId('close-btn').className).toBe('btn-close');
+    expect(screen.getByTestId('close-btn')).toHaveAttribute('type', 'button');
   });
 
   describe('onClick', () => {

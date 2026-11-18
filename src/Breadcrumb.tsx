@@ -1,5 +1,12 @@
-import type { ElementType, ReactNode } from 'react';
+import {
+  Children,
+  Fragment,
+  isValidElement,
+  type ElementType,
+  type ReactNode,
+} from 'react';
 import classNames from 'classnames';
+import BreadcrumbDivider from './BreadcrumbDivider';
 import {
   mapToCssModules,
   type CSSModule,
@@ -14,6 +21,11 @@ export interface BreadcrumbOwnProps {
   className?: string;
   /** Change existing className with a new className */
   cssModule?: CSSModule;
+  /**
+   * Content of the `.breadcrumb-divider` inserted between items. Leave unset for the default CSS
+   * chevron; `null` disables automatic dividers (place `BreadcrumbDivider`s yourself).
+   */
+  divider?: ReactNode | null;
   /** Add custom class to list tag */
   listClassName?: string;
   /** Set a custom element for list tag */
@@ -28,6 +40,7 @@ function Breadcrumb<T extends ElementType = 'nav'>({
   listClassName,
   cssModule,
   children,
+  divider,
   tag,
   listTag: ListTag = 'ol',
   'aria-label': label = 'breadcrumb',
@@ -40,9 +53,26 @@ function Breadcrumb<T extends ElementType = 'nav'>({
     cssModule,
   );
 
+  let content: ReactNode = children;
+  if (divider !== null) {
+    const items = Children.toArray(children).filter(isValidElement);
+    if (items.length > 1) {
+      content = items.map((item, i) => (
+        <Fragment key={item.key ?? i}>
+          {i > 0 && (
+            <BreadcrumbDivider cssModule={cssModule}>
+              {divider}
+            </BreadcrumbDivider>
+          )}
+          {item}
+        </Fragment>
+      ));
+    }
+  }
+
   return (
     <Tag {...attributes} className={classes} aria-label={label}>
-      <ListTag className={listClasses}>{children}</ListTag>
+      <ListTag className={listClasses}>{content}</ListTag>
     </Tag>
   );
 }

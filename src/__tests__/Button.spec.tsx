@@ -60,44 +60,81 @@ describe('Button', () => {
     expect(screen.getByText(/home/i)).not.toHaveAttribute('type');
   });
 
-  it('should render buttons with default color', () => {
-    testForDefaultClass(Button, 'btn-secondary');
+  it('should render solid secondary buttons by default', () => {
+    testForDefaultClass(Button, 'btn');
+    render(<Button>Home</Button>);
+    expect(screen.getByText(/home/i)).toHaveClass(
+      'btn',
+      'btn-solid',
+      'theme-secondary',
+    );
+    expect(screen.getByText(/home/i)).not.toHaveClass('btn-secondary');
   });
 
   it('should render buttons with other colors', () => {
     render(<Button color="danger">Home</Button>);
-    expect(screen.getByText(/home/i)).toHaveClass('btn-danger');
+    expect(screen.getByText(/home/i)).toHaveClass('btn-solid', 'theme-danger');
   });
 
-  it('should render buttons with outline variant', () => {
-    render(<Button outline>Home</Button>);
-    expect(screen.getByText(/home/i)).toHaveClass('btn-outline-secondary');
+  it('should render a neutral button when color is null', () => {
+    render(<Button color={null}>Home</Button>);
+    const node = screen.getByText(/home/i);
+    expect(node).toHaveClass('btn', 'btn-solid');
+    expect(node.className).not.toMatch(/theme-/);
   });
 
-  it('should render buttons with outline variant with different colors', () => {
+  it.each(['outline', 'subtle', 'text'] as const)(
+    'should render the %s variant with a theme',
+    (variant) => {
+      render(
+        <Button variant={variant} color="info">
+          Home
+        </Button>,
+      );
+      const node = screen.getByText(/home/i);
+      expect(node).toHaveClass('btn', `btn-${variant}`, 'theme-info');
+      expect(node).not.toHaveClass('btn-solid');
+    },
+  );
+
+  it('should render the link variant without a theme class', () => {
     render(
-      <Button outline color="info">
+      <Button variant="link" color="primary">
         Home
       </Button>,
     );
-    expect(screen.getByText(/home/i)).toHaveClass('btn-outline-info');
+    const node = screen.getByText(/home/i);
+    expect(node).toHaveClass('btn', 'btn-link');
+    expect(node.className).not.toMatch(/theme-/);
+  });
+
+  it('should render styled and icon modifiers', () => {
+    render(
+      <Button styled icon aria-label="Add">
+        +
+      </Button>,
+    );
+    expect(screen.getByLabelText('Add')).toHaveClass('btn-styled', 'btn-icon');
   });
 
   it('should render buttons at different sizes', () => {
     render(
       <>
+        <Button size="xs">Tiny Button</Button>
         <Button size="sm">Small Button</Button>
         <Button size="lg">Large Button</Button>
       </>,
     );
 
+    expect(screen.getByText(/tiny/i)).toHaveClass('btn-xs');
     expect(screen.getByText(/small/i)).toHaveClass('btn-sm');
     expect(screen.getByText(/large/i)).toHaveClass('btn-lg');
   });
 
-  it('should render block level buttons', () => {
+  it('should render block level buttons with w-100 only', () => {
     render(<Button block>Block Level Button</Button>);
-    expect(screen.getByText(/block/i)).toHaveClass('d-block w-100');
+    expect(screen.getByText(/block/i)).toHaveClass('w-100');
+    expect(screen.getByText(/block/i)).not.toHaveClass('d-block');
   });
 
   it('should render close icon with custom child and props', () => {

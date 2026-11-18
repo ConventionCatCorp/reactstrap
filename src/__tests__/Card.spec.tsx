@@ -11,38 +11,56 @@ describe('Card', () => {
     testForDefaultClass(Card, 'card');
   });
 
-  it('should render with "bg-primary" class', () => {
+  it('should render with "theme-primary" class', () => {
     render(
-      <Card inverse body color="primary">
+      <Card body color="primary">
         Yo!
       </Card>,
     );
 
-    expect(screen.getByText('Yo!')).toHaveClass(
-      'card card-body bg-primary text-white',
-    );
+    expect(screen.getByText('Yo!')).toHaveClass('card card-body theme-primary');
+    expect(screen.getByText('Yo!')).not.toHaveClass('bg-primary');
   });
 
-  it('should render with "outline" class when a color is provided', () => {
-    render(
-      <Card outline body color="primary">
-        Yo!
-      </Card>,
-    );
+  it('should render no theme class without a color', () => {
+    render(<Card body>Yo!</Card>);
 
-    expect(screen.getByText('Yo!')).toHaveClass(
-      'card card-body border-primary',
-    );
+    expect(screen.getByText('Yo!').className).not.toMatch(/theme-|bg-/);
   });
 
-  it('should not render with "outline" class when a color is not provided (no default)', () => {
-    render(
-      <Card outline body>
-        Yo!
-      </Card>,
-    );
+  it('should render inverse as the dark color mode', () => {
+    render(<Card inverse>Yo!</Card>);
 
-    expect(screen.getByText('Yo!').className).not.toMatch(/border/i);
+    expect(screen.getByText('Yo!')).toHaveAttribute('data-bs-theme', 'dark');
+    expect(screen.getByText('Yo!')).not.toHaveClass('text-white');
+  });
+
+  it('should not set data-bs-theme by default', () => {
+    render(<Card>Yo!</Card>);
+
+    expect(screen.getByText('Yo!')).not.toHaveAttribute('data-bs-theme');
+  });
+
+  it.each(['subtle', 'translucent'] as const)(
+    'should render the %s variant',
+    (variant) => {
+      render(
+        <Card variant={variant} color="info">
+          Yo!
+        </Card>,
+      );
+
+      expect(screen.getByText('Yo!')).toHaveClass(
+        `card-${variant}`,
+        'theme-info',
+      );
+    },
+  );
+
+  it('should render a horizontal card with "card-row"', () => {
+    render(<Card row>Yo!</Card>);
+
+    expect(screen.getByText('Yo!')).toHaveClass('card', 'card-row');
   });
 
   it('should render additional classes', () => {

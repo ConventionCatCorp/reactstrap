@@ -11,8 +11,8 @@ function Example() {
       <Placeholder xs={12} color="danger" />
       <Placeholder xs={12} color="warning" />
       <Placeholder xs={12} color="info" />
-      <Placeholder xs={12} color="light" />
-      <Placeholder xs={12} color="dark" />
+      <Placeholder xs={12} color="accent" />
+      <Placeholder xs={12} color="inverse" />
     </>
   );
 }

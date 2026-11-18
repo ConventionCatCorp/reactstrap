@@ -9,7 +9,7 @@ import {
 function Example(args: DropdownMenuProps) {
   return (
     <UncontrolledDropdown>
-      <DropdownToggle caret color="dark">
+      <DropdownToggle caret color="inverse">
         Primary
       </DropdownToggle>
       <DropdownMenu {...args} dark>

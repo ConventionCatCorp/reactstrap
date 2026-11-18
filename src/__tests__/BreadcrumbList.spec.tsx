@@ -25,9 +25,15 @@ describe('BreadcrumbItem', () => {
     expect(screen.getByText('Yo!')).not.toHaveClass('active');
   });
 
-  it('should render with the "active" class when the avtive prop is truthy', () => {
+  it('should set aria-current="page" (not the "active" class) when active', () => {
     render(<BreadcrumbItem active>Yo!</BreadcrumbItem>);
-    expect(screen.getByText('Yo!')).toHaveClass('active');
+    expect(screen.getByText('Yo!')).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByText('Yo!')).not.toHaveClass('active');
+  });
+
+  it('should not set aria-current by default', () => {
+    render(<BreadcrumbItem>Yo!</BreadcrumbItem>);
+    expect(screen.getByText('Yo!')).not.toHaveAttribute('aria-current');
   });
 
   it('should render custom tag', () => {

@@ -4,21 +4,21 @@ function Example() {
   return (
     <>
       <ButtonGroup size="lg" className="my-2">
-        <Button outline>Left</Button>
-        <Button outline>Middle</Button>
-        <Button outline>Right</Button>
+        <Button variant="outline">Left</Button>
+        <Button variant="outline">Middle</Button>
+        <Button variant="outline">Right</Button>
       </ButtonGroup>
       <br />
       <ButtonGroup className="my-2">
-        <Button outline>Left</Button>
-        <Button outline>Middle</Button>
-        <Button outline>Right</Button>
+        <Button variant="outline">Left</Button>
+        <Button variant="outline">Middle</Button>
+        <Button variant="outline">Right</Button>
       </ButtonGroup>
       <br />
       <ButtonGroup size="sm" className="my-2">
-        <Button outline>Left</Button>
-        <Button outline>Middle</Button>
-        <Button outline>Right</Button>
+        <Button variant="outline">Left</Button>
+        <Button variant="outline">Middle</Button>
+        <Button variant="outline">Right</Button>
       </ButtonGroup>
     </>
   );

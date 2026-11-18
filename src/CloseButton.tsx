@@ -3,8 +3,6 @@ import classNames from 'classnames';
 import { mapToCssModules, type CSSModule } from './utils';
 
 export interface CloseButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  /** Change the variant to white */
-  variant?: 'white';
   className?: string;
   cssModule?: CSSModule;
   innerRef?: Ref<HTMLButtonElement>;
@@ -14,13 +12,12 @@ export interface CloseButtonProps extends ButtonHTMLAttributes<HTMLButtonElement
 function CloseButton({
   className,
   cssModule,
-  variant,
   innerRef,
   ref,
   ...attributes
 }: CloseButtonProps) {
   const classes = mapToCssModules(
-    classNames(className, 'btn-close', variant && `btn-close-${variant}`),
+    classNames(className, 'btn-close'),
     cssModule,
   );
 

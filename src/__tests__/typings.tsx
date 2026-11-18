@@ -21,7 +21,6 @@ import {
   CardHeader,
   CardImg,
   CardImgOverlay,
-  CardLink,
   CardSubtitle,
   CardText,
   CardTitle,
@@ -294,22 +293,22 @@ class Example8 extends React.Component {
   override render() {
     return (
       <div>
-        <Button outline color="primary">
+        <Button variant="outline" color="primary">
           primary
         </Button>{' '}
-        <Button outline color="secondary">
+        <Button variant="outline" color="secondary">
           secondary
         </Button>{' '}
-        <Button outline color="success">
+        <Button variant="outline" color="success">
           success
         </Button>{' '}
-        <Button outline color="info">
+        <Button variant="outline" color="info">
           info
         </Button>{' '}
-        <Button outline color="warning">
+        <Button variant="outline" color="warning">
           warning
         </Button>{' '}
-        <Button outline color="danger">
+        <Button variant="outline" color="danger">
           danger
         </Button>
       </div>
@@ -740,8 +739,12 @@ const Example26 = (props: any) => {
             Some quick example text to build on the card title and make up the
             bulk of the card's content.
           </CardText>
-          <CardLink href="#">Card Link</CardLink>
-          <CardLink href="#">Another Link</CardLink>
+          <Button variant="link" href="#">
+            Card Link
+          </Button>
+          <Button variant="link" href="#">
+            Another Link
+          </Button>
         </CardBody>
       </Card>
     </div>
@@ -958,42 +961,42 @@ const Example32 = (props: any) => {
 const Example33 = (props: any) => {
   return (
     <div>
-      <Card body outline color="secondary">
+      <Card body variant="subtle" color="secondary">
         <CardTitle>Special Title Treatment</CardTitle>
         <CardText>
           With supporting text below as a natural lead-in to additional content.
         </CardText>
         <Button>Button</Button>
       </Card>
-      <Card body outline color="primary">
+      <Card body variant="subtle" color="primary">
         <CardTitle>Special Title Treatment</CardTitle>
         <CardText>
           With supporting text below as a natural lead-in to additional content.
         </CardText>
         <Button color="secondary">Button</Button>
       </Card>
-      <Card body outline color="success">
+      <Card body variant="subtle" color="success">
         <CardTitle>Special Title Treatment</CardTitle>
         <CardText>
           With supporting text below as a natural lead-in to additional content.
         </CardText>
         <Button color="secondary">Button</Button>
       </Card>
-      <Card body outline color="info">
+      <Card body variant="subtle" color="info">
         <CardTitle>Special Title Treatment</CardTitle>
         <CardText>
           With supporting text below as a natural lead-in to additional content.
         </CardText>
         <Button color="secondary">Button</Button>
       </Card>
-      <Card body outline color="warning">
+      <Card body variant="subtle" color="warning">
         <CardTitle>Special Title Treatment</CardTitle>
         <CardText>
           With supporting text below as a natural lead-in to additional content.
         </CardText>
         <Button color="secondary">Button</Button>
       </Card>
-      <Card body outline color="danger">
+      <Card body variant="subtle" color="danger">
         <CardTitle>Special Title Treatment</CardTitle>
         <CardText>
           With supporting text below as a natural lead-in to additional content.
@@ -4748,7 +4751,6 @@ function Example118() {
   const ref: React.Ref<any> = React.createRef();
 
   <Button innerRef={ref} />;
-  <CardLink innerRef={ref} />;
   <Form innerRef={ref} />;
   <Input innerRef={ref} />;
   <NavLink innerRef={ref} />;
@@ -4769,7 +4771,6 @@ import { default as CardGroup_ } from '../CardGroup';
 import { default as CardHeader_ } from '../CardHeader';
 import { default as CardImg_ } from '../CardImg';
 import { default as CardImgOverlay_ } from '../CardImgOverlay';
-import { default as CardLink_ } from '../CardLink';
 import { default as CardSubtitle_ } from '../CardSubtitle';
 import { default as CardText_ } from '../CardText';
 import { default as CardTitle_ } from '../CardTitle';
@@ -5222,7 +5223,6 @@ const MegaTest = () => {
       <CardHeader ref={React.createRef<any>()} {...htmlProps} />
       <CardImg ref={React.createRef<any>()} {...htmlProps} />
       <CardImgOverlay ref={React.createRef<any>()} {...htmlProps} />
-      <CardLink ref={React.createRef<any>()} {...htmlProps} />
       <CardSubtitle ref={React.createRef<any>()} {...htmlProps} />
       <CardText ref={React.createRef<any>()} {...htmlProps} />
       <CardTitle ref={React.createRef<any>()} {...htmlProps} />

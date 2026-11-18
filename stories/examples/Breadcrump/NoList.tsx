@@ -1,22 +1,44 @@
-import { Breadcrumb, BreadcrumbItem } from '@conventioncatcorp/reactstrap';
+import {
+  Breadcrumb,
+  BreadcrumbDivider,
+  BreadcrumbItem,
+  BreadcrumbLink,
+} from '@conventioncatcorp/reactstrap';
 
 function Example() {
   return (
-    <Breadcrumb tag="nav" listTag="div">
-      <BreadcrumbItem tag="a" href="#">
-        Home
-      </BreadcrumbItem>
-      <BreadcrumbItem tag="a" href="#">
-        Library
-      </BreadcrumbItem>
-      <BreadcrumbItem tag="a" href="#">
-        Data
-      </BreadcrumbItem>
-      <BreadcrumbItem active tag="span">
-        Bootstrap
-      </BreadcrumbItem>
-    </Breadcrumb>
+    <>
+      <Breadcrumb divider="/">
+        <BreadcrumbItem>
+          <BreadcrumbLink href="#">Home</BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbItem>
+          <BreadcrumbLink href="#">Library</BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbItem active>
+          <BreadcrumbLink active>Data</BreadcrumbLink>
+        </BreadcrumbItem>
+      </Breadcrumb>
+      <Breadcrumb divider={null}>
+        <BreadcrumbItem>
+          <BreadcrumbLink href="#">Home</BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbDivider>›</BreadcrumbDivider>
+        <BreadcrumbItem active>
+          <BreadcrumbLink active>Data</BreadcrumbLink>
+        </BreadcrumbItem>
+      </Breadcrumb>
+    </>
   );
 }
 
 export default Example;
+
+Example.parameters = {
+  docs: {
+    description: {
+      story:
+        'Pass `divider` to put custom content in every divider, or `divider={null}` to place `BreadcrumbDivider`s yourself.',
+    },
+  },
+};

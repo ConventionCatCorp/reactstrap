@@ -4,6 +4,7 @@ import {
   PaginationLink,
   type PaginationProps,
 } from '@conventioncatcorp/reactstrap';
+import { colors } from '../options';
 
 function Example(args: PaginationProps) {
   return (
@@ -40,6 +41,10 @@ function Example(args: PaginationProps) {
 }
 
 Example.argTypes = {
+  color: {
+    control: { type: 'select' },
+    options: colors,
+  },
   size: {
     control: { type: 'select' },
     options: ['', 'sm', 'lg'],

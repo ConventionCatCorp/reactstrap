@@ -1,14 +1,15 @@
 import { Button } from '@conventioncatcorp/reactstrap';
+import { colors } from '../options';
 
 function Example() {
   return (
-    <div>
-      <Button color="primary">primary</Button>{' '}
-      <Button color="secondary">secondary</Button>{' '}
-      <Button color="success">success</Button>{' '}
-      <Button color="info">info</Button>{' '}
-      <Button color="warning">warning</Button>{' '}
-      <Button color="danger">danger</Button> <Button color="link">link</Button>
+    <div className="d-flex flex-wrap gap-2">
+      {colors.map((color) => (
+        <Button color={color} key={color}>
+          {color}
+        </Button>
+      ))}
+      <Button color={null}>neutral</Button>
     </div>
   );
 }
@@ -19,7 +20,7 @@ Example.parameters = {
   docs: {
     description: {
       story:
-        'There are several predefined button styles, each serving its own semantic purpose, with a few extras thrown in for more control.',
+        'Buttons compose a variant (`btn-solid` by default) with a theme color (`theme-*`). `color={null}` renders the neutral, untinted look.',
     },
   },
 };

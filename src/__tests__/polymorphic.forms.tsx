@@ -2,7 +2,9 @@
 import type { ChangeEvent, ReactNode } from 'react';
 import {
   Breadcrumb,
+  BreadcrumbDivider,
   BreadcrumbItem,
+  BreadcrumbLink,
   Form,
   FormFeedback,
   FormGroup,
@@ -60,7 +62,16 @@ export const ok = (
     <NavbarToggler onClick={() => {}} />
     <Breadcrumb tag={Link} to="/" listTag="div" listClassName="x" />
     <BreadcrumbItem tag={Link} to="/" active />
+    <Breadcrumb divider="/" />
+    <Breadcrumb divider={null} />
+    <BreadcrumbLink href="/x" target="_blank" active />
+    <BreadcrumbLink tag={Link} to="/" replace />
+    <BreadcrumbLink ref={(el: HTMLAnchorElement | null) => void el} />
+    <BreadcrumbDivider>/</BreadcrumbDivider>
+    <BreadcrumbDivider tag="span" />
     <Pagination size="sm" aria-label="x" tag="main" listTag="div" />
+    <Pagination color="primary" />
+    <Pagination color={null} />
     <PaginationItem tag={Link} to="/" active disabled />
     <PaginationLink tag={Link} to="/" previous />
     <PaginationLink href="/x" next target="_blank" />
@@ -89,6 +100,10 @@ export const bad = (
     <NavbarBrand tag={Link} />
     {/* @ts-expect-error unknown prop */}
     <Breadcrumb lisTag="ul" />
+    {/* @ts-expect-error typo on Link prop */}
+    <BreadcrumbLink tag={Link} too="/" />
+    {/* @ts-expect-error li has no href */}
+    <BreadcrumbDivider href="/x" />
     {/* @ts-expect-error `to` is required by Link */}
     <PaginationLink tag={Link} />
     {/* @ts-expect-error typo on Link prop */}

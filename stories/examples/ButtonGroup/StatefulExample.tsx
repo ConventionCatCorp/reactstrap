@@ -20,7 +20,7 @@ function Example() {
       <ButtonGroup>
         <Button
           color="primary"
-          outline
+          variant="outline"
           onClick={() => setRSelected(1)}
           active={rSelected === 1}
         >
@@ -28,7 +28,7 @@ function Example() {
         </Button>
         <Button
           color="primary"
-          outline
+          variant="outline"
           onClick={() => setRSelected(2)}
           active={rSelected === 2}
         >
@@ -36,7 +36,7 @@ function Example() {
         </Button>
         <Button
           color="primary"
-          outline
+          variant="outline"
           onClick={() => setRSelected(3)}
           active={rSelected === 3}
         >
@@ -49,7 +49,7 @@ function Example() {
       <ButtonGroup>
         <Button
           color="primary"
-          outline
+          variant="outline"
           onClick={() => onCheckboxBtnClick(1)}
           active={cSelected.includes(1)}
         >
@@ -57,7 +57,7 @@ function Example() {
         </Button>
         <Button
           color="primary"
-          outline
+          variant="outline"
           onClick={() => onCheckboxBtnClick(2)}
           active={cSelected.includes(2)}
         >
@@ -65,7 +65,7 @@ function Example() {
         </Button>
         <Button
           color="primary"
-          outline
+          variant="outline"
           onClick={() => onCheckboxBtnClick(3)}
           active={cSelected.includes(3)}
         >

@@ -16,6 +16,14 @@ export {
   default as BreadcrumbItem,
   type BreadcrumbItemProps,
 } from './BreadcrumbItem';
+export {
+  default as BreadcrumbLink,
+  type BreadcrumbLinkProps,
+} from './BreadcrumbLink';
+export {
+  default as BreadcrumbDivider,
+  type BreadcrumbDividerProps,
+} from './BreadcrumbDivider';
 export { default as Button, type ButtonProps } from './Button';
 export {
   default as ButtonToggle,
@@ -66,7 +74,6 @@ export { default as Badge, type BadgeProps } from './Badge';
 export { default as Card, type CardProps } from './Card';
 export { default as CardGroup, type CardGroupProps } from './CardGroup';
 export { default as CardBody, type CardBodyProps } from './CardBody';
-export { default as CardLink, type CardLinkProps } from './CardLink';
 export { default as CardFooter, type CardFooterProps } from './CardFooter';
 export { default as CardHeader, type CardHeaderProps } from './CardHeader';
 export { default as CardImg, type CardImgProps } from './CardImg';

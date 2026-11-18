@@ -5,7 +5,6 @@ import {
   CardTitle,
   ListGroup,
   ListGroupItem,
-  CardLink,
 } from '@conventioncatcorp/reactstrap';
 
 function Example() {
@@ -22,8 +21,12 @@ function Example() {
         <ListGroupItem>And a third item</ListGroupItem>
       </ListGroup>
       <CardBody>
-        <CardLink href="#">Card Link</CardLink>
-        <CardLink href="#">Another Card Link</CardLink>
+        <div className="d-flex gap-3">
+          {/* oxlint-disable-next-line jsx-a11y/anchor-is-valid -- demo link */}
+          <a href="#">Card Link</a>
+          {/* oxlint-disable-next-line jsx-a11y/anchor-is-valid -- demo link */}
+          <a href="#">Another Card Link</a>
+        </div>
       </CardBody>
     </Card>
   );

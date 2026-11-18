@@ -37,6 +37,7 @@ function ButtonToggle<T extends ElementType = 'button'>({
   return (
     <Button
       active={toggled}
+      aria-pressed={toggled}
       onBlur={(e: FocusEvent<HTMLButtonElement>) => {
         onBlur?.(e);
         setFocus(false);
