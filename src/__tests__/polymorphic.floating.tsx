@@ -51,6 +51,14 @@ export const ok = (
     <FloatingContent tag={Link} to="/" target="x">
       x
     </FloatingContent>
+    <FloatingContent
+      target="x"
+      role="tooltip"
+      innerRef={(el: HTMLElement | null) => void el}
+      onMouseOver={() => {}}
+    >
+      x
+    </FloatingContent>
     <CarouselItem tag="li" ref={(el: HTMLElement | null) => void el} />
   </>
 );
@@ -79,6 +87,10 @@ export const bad = (
     <PopoverBody colour="x" />
     {/* @ts-expect-error typo on Link prop */}
     <FloatingContent tag={Link} too="/" target="x">
+      x
+    </FloatingContent>
+    {/* @ts-expect-error `transition` was removed */}
+    <FloatingContent target="x" transition={{}}>
       x
     </FloatingContent>
   </>

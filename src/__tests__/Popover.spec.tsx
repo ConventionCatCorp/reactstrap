@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
+import { PopoverBody, PopoverHeader } from '..';
 import { lastFloating, middleware } from '../testUtils';
 import FloatingContent from '../FloatingContent';
 import Popover from '../Popover';
@@ -15,26 +16,54 @@ describe('Popover', () => {
     document.body.removeChild(element);
   });
 
-  it('should apply floatingClassName to the floating element', () => {
+  it('should apply floatingClassName to the floating element', async () => {
     render(
       <Popover target="popover-target" floatingClassName="boba-was-here" isOpen>
         Bo-Katan Kryze
       </Popover>,
     );
+    await act(async () => {});
 
-    expect(screen.queryByText('Bo-Katan Kryze')?.parentElement).toHaveClass(
-      'popover show boba-was-here',
-    );
+    const popover = screen.getByRole('tooltip');
+    expect(popover).toHaveClass('popover', 'show', 'boba-was-here');
+    expect(popover).not.toHaveClass('popover-instant');
+    expect(screen.getByText('Bo-Katan Kryze')).toBe(popover);
   });
 
-  it('should apply arrowClassName to arrow', () => {
+  it('should apply arrowClassName to the arrow', () => {
     render(
       <Popover target="popover-target" arrowClassName="boba-was-here" isOpen>
         Bo-Katan Kryze
       </Popover>,
     );
 
-    expect(document.querySelector('.arrow')).toHaveClass('boba-was-here');
+    expect(document.querySelector('.popover-arrow')).toHaveClass(
+      'boba-was-here',
+    );
+  });
+
+  it('should render arrow, header and body as direct children, arrow first', () => {
+    render(
+      <Popover target="popover-target" isOpen>
+        <PopoverHeader>Title</PopoverHeader>
+        <PopoverBody>Body</PopoverBody>
+      </Popover>,
+    );
+
+    const popover = screen.getByRole('tooltip');
+    expect(popover.querySelector('.popover-inner')).toBeNull();
+    expect(
+      Array.from(popover.children).map((c) => c.className.split(' ')[0]),
+    ).toEqual(['popover-arrow', 'popover-header', 'popover-body']);
+  });
+
+  it('should add popover-instant when fade is false', () => {
+    render(
+      <Popover target="popover-target" isOpen fade={false}>
+        Content
+      </Popover>,
+    );
+    expect(screen.getByRole('tooltip')).toHaveClass('popover-instant');
   });
 
   // Regression: React 19 ignores defaultProps on function components.
@@ -89,9 +118,7 @@ describe('Popover', () => {
       );
 
       expect(lastFloating().placement).toBe('right');
-      expect(screen.getByText('Content').parentElement).toHaveClass(
-        'bs-popover-auto',
-      );
+      expect(screen.getByRole('tooltip')).toHaveClass('bs-popover-auto');
     });
 
     it('should toggle on target click (trigger "click")', () => {

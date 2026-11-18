@@ -14,7 +14,8 @@ export default {
     },
   },
   args: {
-    autohide: true,
+    autohide: false,
+    fade: true,
     flip: true,
   },
   argTypes: {

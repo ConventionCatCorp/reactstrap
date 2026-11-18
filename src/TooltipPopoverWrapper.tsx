@@ -1,7 +1,7 @@
 import {
   Component,
+  type FocusEvent as ReactFocusEvent,
   type HTMLAttributes,
-  type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
   type MouseEventHandler,
   type ReactNode,
@@ -25,7 +25,7 @@ import {
 
 export type TooltipPopoverDelay = number | { show?: number; hide?: number };
 
-/** Extra props go to the inner `div[role=tooltip]`. */
+/** Extra props go to the floating `[role=tooltip]` element. */
 export interface TooltipPopoverWrapperProps extends Omit<
   HTMLAttributes<HTMLDivElement>,
   'children'
@@ -42,14 +42,19 @@ export interface TooltipPopoverWrapperProps extends Omit<
   /** Clipping boundary for `shift`. */
   boundary?: Boundary;
   placement?: FloatingPlacement;
+  /** Class of the floating element. */
   className?: string;
+  /** When set, children are wrapped in a `div` with this class (Tooltip: `tooltip-inner`). */
   innerClassName?: string;
   arrowClassName?: string;
   floatingClassName?: string;
   cssModule?: CSSModule;
   /** Called to open or close the popup. */
   toggle?: MouseEventHandler<any> | (() => void);
-  /** Hide when the pointer leaves the target even if it moves onto the popup. */
+  /**
+   * Hide when the pointer leaves the target even if it moves onto the popup.
+   * @default false
+   */
   autohide?: boolean;
   /** Adds `${placementPrefix}-auto` to the floating element. */
   placementPrefix?: string;
@@ -60,10 +65,10 @@ export interface TooltipPopoverWrapperProps extends Omit<
   strategy?: Strategy;
   /** Distance from the target; falls back to `FloatingContent.defaultProps.offset`. */
   offset?: OffsetOptions;
+  /** Ref to the floating element. */
   innerRef?: Ref<HTMLElement>;
   /** Space separated: `click`, `hover`, `focus`, `legacy` or `manual`. */
   trigger?: Trigger;
-  fade?: boolean;
   flip?: boolean;
 }
 
@@ -98,7 +103,6 @@ const ownKeys = [
   'offset',
   'innerRef',
   'trigger',
-  'fade',
   'flip',
 ] as const;
 
@@ -134,10 +138,16 @@ class TooltipPopoverWrapper extends Component<
   override componentDidMount() {
     this.mounted = true;
     this.updateTarget();
+    this.syncEscapeListener();
+  }
+
+  override componentDidUpdate() {
+    this.syncEscapeListener();
   }
 
   override componentWillUnmount() {
     this.mounted = false;
+    this.removeEscapeListener();
     this.removeTargetEvents();
     this.targets = [];
     this.clearShowTimeout();
@@ -186,11 +196,54 @@ class TooltipPopoverWrapper extends Component<
     }
   };
 
-  onEscKeyDown = (e: KeyboardEvent | ReactKeyboardEvent) => {
-    if (e.key === 'Escape') this.hide(e);
+  /**
+   * Document capture listener while open (WCAG 1.4.13): Escape closes the popup wherever focus
+   * is, and is consumed so it doesn't also close a parent dialog.
+   */
+  onDocumentKeyDown = (e: KeyboardEvent) => {
+    if (e.key !== 'Escape' || !this.props.isOpen || this.props.disabled) return;
+    e.preventDefault();
+    e.stopPropagation();
+    this.hide(e);
   };
 
-  getRef = (el: HTMLDivElement | null) => {
+  private escapeListening = false;
+
+  syncEscapeListener() {
+    if (this.props.isOpen && !this.escapeListening) {
+      document.addEventListener('keydown', this.onDocumentKeyDown, true);
+      this.escapeListening = true;
+    } else if (!this.props.isOpen) {
+      this.removeEscapeListener();
+    }
+  }
+
+  removeEscapeListener() {
+    document.removeEventListener('keydown', this.onDocumentKeyDown, true);
+    this.escapeListening = false;
+  }
+
+  /** Focus moving from a target into the popup (or back) keeps it open. */
+  onTargetFocusOut = (e: FocusEvent) => {
+    const next = e.relatedTarget as Node | null;
+    if (next && isInDOMSubtree(next, this.popover)) return;
+    this.hide(e);
+  };
+
+  onBlurTooltipContent = (e: ReactFocusEvent) => {
+    if (!this.trigger.includes('focus')) return;
+    const next = e.relatedTarget as Node | null;
+    if (
+      next &&
+      (isInDOMSubtree(next, this.popover) ||
+        isInDOMSubtrees(next, this.targets))
+    ) {
+      return;
+    }
+    this.hide(e);
+  };
+
+  getRef = (el: HTMLElement | null) => {
     const { innerRef } = this.props;
     if (typeof innerRef === 'function') innerRef(el);
     else if (innerRef) (innerRef as RefObject<HTMLElement | null>).current = el;
@@ -277,18 +330,22 @@ class TooltipPopoverWrapper extends Component<
       }
       if (triggers.includes('focus')) {
         this.addEventOnTargets('focusin', this.show);
-        this.addEventOnTargets('focusout', this.hide);
+        this.addEventOnTargets(
+          'focusout',
+          this.onTargetFocusOut as EventListener,
+        );
       }
-      this.addEventOnTargets('keydown', this.onEscKeyDown as EventListener);
     }
   }
 
   removeTargetEvents() {
     this.removeEventOnTargets('mouseover', this.showWithDelay);
     this.removeEventOnTargets('mouseout', this.hideWithDelay);
-    this.removeEventOnTargets('keydown', this.onEscKeyDown as EventListener);
     this.removeEventOnTargets('focusin', this.show);
-    this.removeEventOnTargets('focusout', this.hide);
+    this.removeEventOnTargets(
+      'focusout',
+      this.onTargetFocusOut as EventListener,
+    );
     document.removeEventListener('click', this.handleDocumentClick, true);
   }
 
@@ -328,13 +385,17 @@ class TooltipPopoverWrapper extends Component<
       middleware,
       strategy,
       offset,
-      fade,
       flip,
       children,
     } = this.props;
 
     return (
+      // Hovering the popup keeps it open (unless `autohide`).
+      // oxlint-disable-next-line jsx-a11y/mouse-events-have-key-events -- focus trigger lives on targets
       <FloatingContent
+        {...omit(this.props, ownKeys)}
+        innerRef={this.getRef}
+        role="tooltip"
         className={className}
         target={target}
         isOpen={isOpen}
@@ -343,31 +404,28 @@ class TooltipPopoverWrapper extends Component<
         placement={placement}
         placementPrefix={placementPrefix}
         arrowClassName={arrowClassName}
-        floatingClassName={mapToCssModules(floatingClassName, cssModule)}
+        floatingClassName={floatingClassName}
         container={container}
         middleware={middleware}
         strategy={strategy}
         offset={offset}
         cssModule={cssModule}
-        fade={fade}
         flip={flip}
+        onMouseOver={this.onMouseOverTooltipContent}
+        onMouseLeave={this.onMouseLeaveTooltipContent}
+        onBlur={this.onBlurTooltipContent}
       >
-        {({ update }) => (
-          // Hovering the popup keeps it open; Esc is handled on targets too.
-          // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
-          <div
-            {...omit(this.props, ownKeys)}
-            ref={this.getRef}
-            className={mapToCssModules(innerClassName, cssModule)}
-            role="tooltip"
-            // oxlint-disable-next-line jsx-a11y/mouse-events-have-key-events -- focus trigger lives on targets
-            onMouseOver={this.onMouseOverTooltipContent}
-            onMouseLeave={this.onMouseLeaveTooltipContent}
-            onKeyDown={this.onEscKeyDown}
-          >
-            {typeof children === 'function' ? children({ update }) : children}
-          </div>
-        )}
+        {({ update }) => {
+          const content =
+            typeof children === 'function' ? children({ update }) : children;
+          return innerClassName ? (
+            <div className={mapToCssModules(innerClassName, cssModule)}>
+              {content}
+            </div>
+          ) : (
+            content
+          );
+        }}
       </FloatingContent>
     );
   }

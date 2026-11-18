@@ -9,7 +9,9 @@ function Example() {
   return (
     <div>
       <p>
-        Sometimes you need to allow users to select text within a{' '}
+        Tooltips stay open while the pointer is on them, so users can select
+        their text. Set <code>autohide</code> to hide as soon as the pointer
+        leaves the{' '}
         <span
           style={{ textDecoration: 'underline', color: 'blue' }}
           id="DisabledAutoHideExample"
@@ -21,11 +23,11 @@ function Example() {
       <Tooltip
         placement="top"
         isOpen={tooltipOpen}
-        autohide={false}
+        autohide
         target="DisabledAutoHideExample"
         toggle={toggle}
       >
-        Try to select this text!
+        This hides as soon as the pointer leaves the target.
       </Tooltip>
     </div>
   );

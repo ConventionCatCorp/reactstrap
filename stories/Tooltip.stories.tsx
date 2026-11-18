@@ -9,7 +9,7 @@ export default {
     docs: {
       description: {
         component:
-          '[Bootstrap Tooltips](https://getbootstrap.com/docs/5.3/components/tooltips/)',
+          '[Bootstrap Tooltips](https://getbootstrap.com/docs/6.0/components/tooltips/)',
       },
     },
   },

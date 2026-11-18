@@ -15,25 +15,76 @@ describe('Tooltip', () => {
     document.body.removeChild(element);
   });
 
-  it('should apply floatingClassName to the floating element', () => {
+  it('should apply floatingClassName to the floating element', async () => {
     render(
       <Tooltip target="tooltip-target" floatingClassName="boba-was-here" isOpen>
         Bo-Katan Kryze
       </Tooltip>,
     );
+    await act(async () => {});
 
-    expect(screen.queryByText('Bo-Katan Kryze')?.parentElement).toHaveClass(
-      'tooltip show boba-was-here',
-    );
+    const tooltip = screen.getByRole('tooltip');
+    expect(tooltip).toHaveClass('tooltip', 'show', 'boba-was-here');
+    expect(tooltip).not.toHaveClass('fade');
+    expect(tooltip).not.toHaveClass('tooltip-instant');
+    expect(screen.getByText('Bo-Katan Kryze')).toHaveClass('tooltip-inner');
+    expect(screen.getByText('Bo-Katan Kryze').parentElement).toBe(tooltip);
   });
 
-  it('should apply arrowClassName to arrow', () => {
+  it('should render the arrow first with arrowClassName', () => {
     render(
       <Tooltip target="tooltip-target" arrowClassName="boba-was-here" isOpen>
         Bo-Katan Kryze
       </Tooltip>,
     );
-    expect(document.querySelector('.arrow')).toHaveClass('boba-was-here');
+    const arrow = screen.getByRole('tooltip').firstElementChild;
+    expect(arrow).toHaveClass('tooltip-arrow', 'boba-was-here');
+    expect(arrow).not.toHaveClass('arrow');
+  });
+
+  it('should add tooltip-instant when fade is false', () => {
+    render(
+      <Tooltip target="tooltip-target" isOpen fade={false}>
+        Content
+      </Tooltip>,
+    );
+    expect(screen.getByRole('tooltip')).toHaveClass('tooltip-instant');
+  });
+
+  it('should close on Escape anywhere and not let it reach other listeners', () => {
+    const toggle = vi.fn();
+    const outer = vi.fn();
+    document.addEventListener('keydown', outer);
+    try {
+      render(
+        <Tooltip target="tooltip-target" isOpen toggle={toggle}>
+          Content
+        </Tooltip>,
+      );
+      fireEvent.keyDown(document.body, { key: 'Escape' });
+      expect(toggle).toHaveBeenCalledTimes(1);
+      expect(outer).not.toHaveBeenCalled();
+    } finally {
+      document.removeEventListener('keydown', outer);
+    }
+  });
+
+  it('should not intercept Escape while closed', () => {
+    const toggle = vi.fn();
+    const outer = vi.fn();
+    document.addEventListener('keydown', outer);
+    try {
+      render(
+        <Tooltip target="tooltip-target" isOpen={false} toggle={toggle}>
+          Content
+        </Tooltip>,
+      );
+      fireEvent.keyDown(document.body, { key: 'Escape' });
+      expect(toggle).not.toHaveBeenCalled();
+      expect(outer).toHaveBeenCalledTimes(1);
+    } finally {
+      document.removeEventListener('keydown', outer);
+    }
   });
 
   // Regression: React 19 ignores defaultProps on function components.
@@ -54,9 +105,7 @@ describe('Tooltip', () => {
       );
 
       expect(lastFloating().placement).toBe('top');
-      expect(screen.getByText('Content').parentElement).toHaveClass(
-        'bs-tooltip-auto',
-      );
+      expect(screen.getByRole('tooltip')).toHaveClass('bs-tooltip-auto');
     });
 
     it('should open on hover and focus, not on click (trigger "hover focus")', () => {
@@ -79,10 +128,28 @@ describe('Tooltip', () => {
       expect(toggle).toHaveBeenCalledTimes(2);
     });
 
-    it('should hide when the pointer moves onto the tooltip (autohide)', () => {
+    it('should stay open while the pointer is on the tooltip (autohide false)', () => {
       const toggle = vi.fn();
       render(
         <Tooltip target="tooltip-target" toggle={toggle} isOpen>
+          Content
+        </Tooltip>,
+      );
+
+      fireEvent.mouseOut(element);
+      fireEvent.mouseOver(screen.getByText('Content'));
+      act(() => vi.runAllTimers());
+      expect(toggle).not.toHaveBeenCalled();
+
+      fireEvent.mouseLeave(screen.getByRole('tooltip'));
+      act(() => vi.runAllTimers());
+      expect(toggle).toHaveBeenCalledTimes(1);
+    });
+
+    it('should hide when the pointer moves onto the tooltip with autohide', () => {
+      const toggle = vi.fn();
+      render(
+        <Tooltip target="tooltip-target" toggle={toggle} isOpen autohide>
           Content
         </Tooltip>,
       );

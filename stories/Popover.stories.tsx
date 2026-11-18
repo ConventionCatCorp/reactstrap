@@ -13,7 +13,7 @@ export default {
     docs: {
       description: {
         component:
-          '[Bootstrap Popovers](https://getbootstrap.com/docs/5.3/components/popovers/)',
+          '[Bootstrap Popovers](https://getbootstrap.com/docs/6.0/components/popovers/)',
       },
     },
   },

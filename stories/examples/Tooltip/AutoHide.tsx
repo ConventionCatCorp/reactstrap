@@ -13,7 +13,7 @@ export default {
       },
       description: {
         story:
-          'Disable `autohide` to allow users to select text inside tooltip',
+          'By default a tooltip stays open while hovered (WCAG 1.4.13); `autohide` hides it when the pointer leaves the target.',
       },
     },
   },

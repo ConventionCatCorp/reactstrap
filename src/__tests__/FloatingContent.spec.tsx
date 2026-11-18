@@ -61,7 +61,7 @@ describe('FloatingContent', () => {
       </FloatingContent>,
     );
 
-    expect(container.querySelector('.arrow.custom-arrow')).toBeInTheDocument();
+    expect(container.querySelector('.custom-arrow')).toBeInTheDocument();
   });
 
   it('should NOT render an arrow when "hideArrow" is truthy', () => {
@@ -77,12 +77,100 @@ describe('FloatingContent', () => {
       </FloatingContent>,
     );
 
-    expect(
-      container.querySelector('.arrow.custom-arrow'),
-    ).not.toBeInTheDocument();
+    expect(container.querySelector('.custom-arrow')).not.toBeInTheDocument();
   });
 
-  it('should pass additional classNames to the wrapper', () => {
+  it('should render the arrow first, without legacy classes', () => {
+    const { container } = render(
+      <FloatingContent
+        target="target"
+        isOpen
+        container="inline"
+        arrowClassName="custom-arrow"
+      >
+        <b>Yo!</b>
+      </FloatingContent>,
+    );
+    const floating = container.querySelector('[data-bs-placement]')!;
+    expect(floating.firstElementChild).toHaveClass('custom-arrow');
+    expect(floating.firstElementChild).not.toHaveClass('arrow');
+    expect(floating.lastElementChild!.tagName).toBe('B');
+    expect(floating).not.toHaveAttribute('data-popper-placement');
+    expect(floating).not.toHaveAttribute('data-bs-popper');
+    expect(floating).not.toHaveClass('fade');
+  });
+
+  it('should add .show once positioned and drop it while closing', async () => {
+    vi.useRealTimers();
+    const onClosed = vi.fn();
+    const { rerender } = render(
+      <FloatingContent
+        target="target"
+        isOpen
+        container="inline"
+        data-testid="floating"
+        onClosed={onClosed}
+      >
+        Yo!
+      </FloatingContent>,
+    );
+    await act(async () => {});
+    expect(screen.getByTestId('floating')).toHaveClass('show');
+
+    rerender(
+      <FloatingContent
+        target="target"
+        isOpen={false}
+        container="inline"
+        data-testid="floating"
+        onClosed={onClosed}
+      >
+        Yo!
+      </FloatingContent>,
+    );
+    // jsdom has no transition durations: the exit completes immediately.
+    expect(screen.queryByTestId('floating')).not.toBeInTheDocument();
+    expect(onClosed).toHaveBeenCalledTimes(1);
+  });
+
+  it('should put extra props and innerRef on the floating element', () => {
+    const ref = vi.fn();
+    render(
+      <FloatingContent
+        target="target"
+        isOpen
+        container="inline"
+        role="tooltip"
+        innerRef={ref}
+      >
+        Yo!
+      </FloatingContent>,
+    );
+    const floating = screen.getByRole('tooltip');
+    expect(floating).toHaveAttribute('data-bs-placement');
+    expect(ref).toHaveBeenCalledWith(floating);
+  });
+
+  it('should portal into an open dialog containing the target', () => {
+    const dialog = document.createElement('dialog');
+    dialog.setAttribute('open', '');
+    const inner = document.createElement('span');
+    inner.id = 'in-dialog';
+    dialog.appendChild(inner);
+    document.body.appendChild(dialog);
+    try {
+      render(
+        <FloatingContent target="in-dialog" isOpen data-testid="floating">
+          Yo!
+        </FloatingContent>,
+      );
+      expect(screen.getByTestId('floating').parentElement).toBe(dialog);
+    } finally {
+      dialog.remove();
+    }
+  });
+
+  it('should pass additional classNames to the floating element', () => {
     render(
       <FloatingContent
         className="extra"
@@ -167,14 +255,14 @@ describe('FloatingContent', () => {
       </FloatingContent>,
     );
 
-    const floating = container.querySelector('[data-popper-placement]')!;
-    expect(floating).toHaveAttribute('data-popper-placement', 'auto');
+    const floating = container.querySelector('[data-bs-placement]')!;
+    expect(floating).toHaveAttribute('data-bs-placement', 'auto');
     await act(async () => {});
 
-    expect(floating.getAttribute('data-popper-placement')).toMatch(
+    expect(floating.getAttribute('data-bs-placement')).toMatch(
       /^(top|right|bottom|left)$/,
     );
-    const arrowStyle = (container.querySelector('.arrow') as HTMLElement).style;
+    const arrowStyle = (floating.firstElementChild as HTMLElement).style;
     expect(arrowStyle.position).toBe('absolute');
     expect(arrowStyle.left || arrowStyle.top).toMatch(/px$/);
   });
@@ -239,7 +327,7 @@ describe('FloatingContent', () => {
     expect(lastFloating().strategy).toBe('fixed');
   });
 
-  it('should have data-popper-placement of auto by default', () => {
+  it('should have data-bs-placement of auto by default', () => {
     const { container } = render(
       <FloatingContent target="target" isOpen container="inline">
         Yo!
@@ -247,11 +335,11 @@ describe('FloatingContent', () => {
     );
 
     expect(
-      container.querySelector('div[data-popper-placement="auto"]'),
+      container.querySelector('div[data-bs-placement="auto"]'),
     ).toBeInTheDocument();
   });
 
-  it('should override data-popper-placement', () => {
+  it('should override data-bs-placement', () => {
     const { container } = render(
       <FloatingContent
         placement="top"
@@ -264,11 +352,11 @@ describe('FloatingContent', () => {
     );
 
     expect(
-      container.querySelector('div[data-popper-placement="auto"]'),
+      container.querySelector('div[data-bs-placement="auto"]'),
     ).not.toBeInTheDocument();
 
     expect(
-      container.querySelector('div[data-popper-placement="top"]'),
+      container.querySelector('div[data-bs-placement="top"]'),
     ).toBeInTheDocument();
   });
 
@@ -302,7 +390,7 @@ describe('FloatingContent', () => {
 
     expect(screen.getByText('Yo!')).toHaveClass('dropdown-auto');
     expect(
-      container.querySelector('div[data-popper-placement="top"]'),
+      container.querySelector('div[data-bs-placement="top"]'),
     ).toBeInTheDocument();
   });
 

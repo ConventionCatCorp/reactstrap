@@ -32,7 +32,8 @@ function Example(args: Partial<TooltipProps>) {
 }
 
 Example.args = {
-  autohide: true,
+  autohide: false,
+  fade: true,
   flip: true,
 };
 

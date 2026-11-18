@@ -13,18 +13,24 @@ export interface PopoverProps extends TooltipPopoverWrapperProps {
   trigger?: TooltipPopoverWrapperProps['trigger'];
   /** @default 8 */
   offset?: TooltipPopoverWrapperProps['offset'];
+  /**
+   * Fade in and out; `false` adds `popover-instant`.
+   * @default true
+   */
+  fade?: boolean;
   /** The underlying `TooltipPopoverWrapper` instance. */
   ref?: Ref<TooltipPopoverWrapper>;
 }
 
+/** Children (`PopoverHeader`, `PopoverBody`) render directly inside `.popover`, after the arrow. */
 function Popover({
   placement = 'right',
   placementPrefix = 'bs-popover',
   trigger = 'click',
   offset = 8,
+  fade = true,
   arrowClassName,
   floatingClassName,
-  innerClassName,
   ...props
 }: PopoverProps) {
   return (
@@ -35,8 +41,11 @@ function Popover({
       trigger={trigger}
       offset={offset}
       arrowClassName={classNames('popover-arrow', arrowClassName)}
-      floatingClassName={classNames('popover', 'show', floatingClassName)}
-      innerClassName={classNames('popover-inner', innerClassName)}
+      floatingClassName={classNames(
+        'popover',
+        !fade && 'popover-instant',
+        floatingClassName,
+      )}
     />
   );
 }

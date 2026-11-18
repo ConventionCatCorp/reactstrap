@@ -1,9 +1,13 @@
 import {
   Component,
+  useCallback,
+  useRef,
   useState,
+  type CSSProperties,
   type ElementType,
   type HTMLAttributes,
   type ReactNode,
+  type Ref,
 } from 'react';
 import { createPortal } from 'react-dom';
 import classNames from 'classnames';
@@ -23,14 +27,15 @@ import {
   type Placement,
   type Strategy,
 } from '@floating-ui/react-dom';
+import { usePresence } from './hooks';
 import {
   getTarget,
   mapToCssModules,
+  resolveContainer,
   type CSSModule,
   type PolymorphicClassExtras,
   type Target,
 } from './utils';
-import Fade, { type FadeProps } from './Fade';
 
 /** Floating UI middleware; falsy entries are skipped (`[cond && hide()]`). */
 export type FloatingMiddleware = Middleware | false | null | undefined;
@@ -65,29 +70,45 @@ export interface FloatingContentDefaultProps {
   container: Target;
   middleware: FloatingMiddleware[];
   onClosed: () => void;
-  fade: boolean;
-  transition: FadeProps;
 }
 
 export interface FloatingContentOwnProps {
   children: ReactNode | ((args: { update: () => void }) => ReactNode);
   /** Element the floating element is positioned against. */
   target: Target;
-  /** Where to portal the floating element; `'inline'` renders in place. */
+  /**
+   * Where to portal the floating element; `'inline'` renders in place. `body` resolves to the
+   * target's open `<dialog>` (top layer) when there is one.
+   * @default 'body'
+   */
   container?: Target;
+  /** Class of the floating element (merged with `className`). */
   floatingClassName?: string;
+  /** @default 'auto' */
   placement?: FloatingPlacement;
   /** Adds `${placementPrefix}-auto` to the floating element. */
   placementPrefix?: string;
   arrowClassName?: string;
+  /** @default false */
   hideArrow?: boolean;
+  /**
+   * Show the floating element. It gets `.show` once positioned; on close `.show` is removed
+   * and the element unmounts after its CSS transition.
+   * @default false
+   */
   isOpen?: boolean;
   cssModule?: CSSModule;
-  /** Distance from the target (`offset` middleware). */
+  /**
+   * Distance from the target (`offset` middleware).
+   * @default 0
+   */
   offset?: OffsetOptions;
   /** Placements to try when `flip`ping (ignored for `auto*` placements). */
   fallbackPlacements?: Placement[];
-  /** Flip to the opposite side when it would overflow. */
+  /**
+   * Flip to the opposite side when it would overflow.
+   * @default true
+   */
   flip?: boolean;
   /**
    * Extra Floating UI middleware, run after the defaults (`offset`, `flip` or `autoPlacement`,
@@ -95,44 +116,46 @@ export interface FloatingContentOwnProps {
    */
   middleware?: FloatingMiddleware[];
   strategy?: Strategy;
-  /** Clipping boundary for `shift` (which keeps the element tethered to the target). */
+  /**
+   * Clipping boundary for `shift` (which keeps the element tethered to the target).
+   * @default 'clippingAncestors'
+   */
   boundary?: Boundary;
+  /** Called once the close transition ends and the element unmounted. */
   onClosed?: () => void;
-  /** Animate with Fade. */
-  fade?: boolean;
-  /** Props for the Fade transition. */
-  transition?: FadeProps;
+  /** Ref to the floating element. */
+  innerRef?: Ref<HTMLElement>;
 }
 
-/** Props of `FloatingContent`; extra props (typed by `tag`, default `div`) go to the Fade wrapper. */
+/** Props of `FloatingContent`; extra props (typed by `tag`, default `div`) go to the floating element. */
 export type FloatingContentProps<T extends ElementType = 'div'> =
   FloatingContentOwnProps & PolymorphicClassExtras<FloatingContentOwnProps, T>;
-
-interface FloatingContentState {
-  isOpen?: boolean;
-}
 
 type ResolvedProps = FloatingContentOwnProps &
   FloatingContentDefaultProps &
   Omit<HTMLAttributes<HTMLElement>, 'children'> & { tag?: ElementType };
 
-type FloatingProps = Pick<
+type FloatingProps = Omit<
   ResolvedProps,
-  | 'children'
-  | 'placement'
-  | 'offset'
-  | 'flip'
-  | 'fallbackPlacements'
-  | 'boundary'
-  | 'middleware'
-  | 'strategy'
-  | 'hideArrow'
-  | 'arrowClassName'
-> & { reference: Element | null; className: string };
+  'target' | 'container' | 'isOpen' | 'onClosed' | 'innerRef'
+> & {
+  reference: Element | null;
+  show: boolean;
+  setNode: (el: HTMLElement | null) => void;
+};
+
+function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
+  if (typeof ref === 'function') ref(value);
+  else if (ref) ref.current = value;
+}
 
 function Floating({
   reference,
+  show,
+  setNode,
+  tag,
   placement,
+  placementPrefix,
   offset,
   flip,
   fallbackPlacements,
@@ -141,9 +164,14 @@ function Floating({
   strategy,
   hideArrow,
   className,
+  floatingClassName,
   arrowClassName,
+  cssModule,
+  style,
   children,
+  ...attrs
 }: FloatingProps) {
+  const Tag: ElementType = tag ?? 'div';
   const [arrowElement, setArrowElement] = useState<HTMLElement | null>(null);
   const [side, alignment] = placement.split('-') as [string, Alignment?];
   const auto = side === 'auto';
@@ -180,21 +208,38 @@ function Floating({
     whileElementsMounted: autoUpdate,
   });
   const { setFloating } = refs;
+  const ref = useCallback(
+    (el: HTMLElement | null) => {
+      setFloating(el);
+      setNode(el);
+    },
+    [setFloating, setNode],
+  );
   const arrowData = middlewareData.arrow;
 
   return (
-    <div
-      ref={setFloating}
-      style={floatingStyles}
-      className={className}
-      // Bootstrap 5 CSS keys arrows and spacing off this attribute.
-      data-popper-placement={isPositioned ? actualPlacement : placement}
+    <Tag
+      {...attrs}
+      ref={ref}
+      style={{ ...style, ...floatingStyles } as CSSProperties}
+      className={mapToCssModules(
+        classNames(
+          className,
+          floatingClassName,
+          placementPrefix && `${placementPrefix}-auto`,
+          // Only once positioned, so the CSS fade-in starts at the final position.
+          show && isPositioned && 'show',
+        ),
+        cssModule,
+      )}
+      // Bootstrap 6 CSS keys arrows, spacing and transform origins off this attribute.
+      data-bs-placement={isPositioned ? actualPlacement : placement}
     >
-      {typeof children === 'function' ? children({ update }) : children}
+      {/* First child: `.popover-arrow:has(+ .popover-header)` relies on the order. */}
       {!hideArrow && (
         <span
           ref={setArrowElement}
-          className={arrowClassName}
+          className={mapToCssModules(arrowClassName, cssModule) || undefined}
           style={{
             position: 'absolute',
             left: arrowData?.x,
@@ -202,13 +247,57 @@ function Floating({
           }}
         />
       )}
-    </div>
+      {typeof children === 'function' ? children({ update }) : children}
+    </Tag>
   );
 }
 
+function FloatingPresence({
+  target,
+  container,
+  isOpen,
+  onClosed,
+  innerRef,
+  ...props
+}: ResolvedProps) {
+  const nodeRef = useRef<HTMLElement | null>(null);
+  const { mounted, closing } = usePresence(!!isOpen, nodeRef, {
+    onExited: onClosed,
+  });
+  const setNode = useCallback(
+    (el: HTMLElement | null) => {
+      nodeRef.current = el;
+      assignRef(innerRef, el);
+    },
+    [innerRef],
+  );
+
+  if (!mounted) return null;
+
+  const reference = target instanceof Element ? target : getTarget(target);
+  const floating = (
+    <Floating
+      {...props}
+      reference={reference}
+      show={!!isOpen && !closing}
+      setNode={setNode}
+    />
+  );
+
+  return container === 'inline'
+    ? floating
+    : createPortal(
+        floating,
+        resolveContainer(getTarget(container) as Element, reference),
+      );
+}
+
+/**
+ * Floating element (tooltip/popover body) positioned against `target` with Floating UI.
+ * Transitions are CSS-driven (Bootstrap 6 `.show` + `@starting-style`).
+ */
 class FloatingContent<T extends ElementType = 'div'> extends Component<
-  FloatingContentProps<T>,
-  FloatingContentState
+  FloatingContentProps<T>
 > {
   // Not `Readonly<P>`: lets JSX infer `T` from a string `tag` (else it widens to `ElementType`).
   declare props: FloatingContentProps<T>;
@@ -222,114 +311,10 @@ class FloatingContent<T extends ElementType = 'div'> extends Component<
     container: 'body',
     middleware: [],
     onClosed: () => {},
-    fade: true,
-    transition: {},
   };
-
-  private element: HTMLDivElement | null = null;
-
-  constructor(props: FloatingContentProps<T>) {
-    super(props);
-    this.state = { isOpen: props.isOpen };
-  }
-
-  static getDerivedStateFromProps(
-    props: { isOpen?: boolean },
-    state: FloatingContentState,
-  ): FloatingContentState | null {
-    return props.isOpen && !state.isOpen ? { isOpen: props.isOpen } : null;
-  }
-
-  override componentDidUpdate() {
-    const child = this.element?.childNodes[0] as HTMLElement | undefined;
-    child?.focus?.();
-  }
-
-  onClosed = () => {
-    (this.props as ResolvedProps).onClosed();
-    this.setState({ isOpen: false });
-  };
-
-  getRef = (el: HTMLDivElement | null) => {
-    this.element = el;
-  };
-
-  renderChildren(reference: Element | null) {
-    const {
-      cssModule,
-      isOpen,
-      target: _target,
-      placementPrefix,
-      arrowClassName,
-      floatingClassName,
-      tag,
-      container: _container,
-      onClosed: _onClosed,
-      fade,
-      transition,
-      children,
-      placement,
-      offset,
-      flip,
-      fallbackPlacements,
-      boundary,
-      middleware,
-      strategy,
-      hideArrow,
-      ...attrs
-    } = this.props as ResolvedProps;
-
-    return (
-      <Fade
-        {...transition}
-        baseClass={fade ? transition.baseClass : ''}
-        timeout={fade ? transition.timeout : 0}
-        {...attrs}
-        in={isOpen}
-        onExited={this.onClosed}
-        tag={tag}
-      >
-        <Floating
-          {...{
-            reference,
-            children,
-            placement,
-            offset,
-            flip,
-            fallbackPlacements,
-            boundary,
-            middleware,
-            strategy,
-            hideArrow,
-          }}
-          className={mapToCssModules(
-            classNames(
-              floatingClassName,
-              placementPrefix && `${placementPrefix}-auto`,
-            ),
-            cssModule,
-          )}
-          arrowClassName={mapToCssModules(
-            classNames('arrow', arrowClassName),
-            cssModule,
-          )}
-        />
-      </Fade>
-    );
-  }
 
   override render() {
-    if (!this.state.isOpen) return null;
-
-    const { target, container } = this.props as ResolvedProps;
-    const reference = target instanceof Element ? target : getTarget(target);
-
-    return container === 'inline'
-      ? this.renderChildren(reference)
-      : createPortal(
-          <div ref={this.getRef}>{this.renderChildren(reference)}</div>,
-          getTarget(container) as Element,
-        );
+    return <FloatingPresence {...(this.props as ResolvedProps)} />;
   }
 }
 

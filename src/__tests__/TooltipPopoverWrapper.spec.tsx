@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createRef } from 'react';
 import { lastFloating } from '../testUtils';
@@ -37,7 +37,9 @@ describe('Tooltip', () => {
       </TooltipPopoverWrapper>,
     );
 
-    expect(document.querySelector('.arrow')).toBeInTheDocument();
+    const arrow = screen.getByRole('tooltip').firstElementChild;
+    expect(arrow?.tagName).toBe('SPAN');
+    expect(arrow).not.toHaveClass('arrow');
   });
 
   it('should render not render arrow if hiderArrow is true', async () => {
@@ -47,7 +49,7 @@ describe('Tooltip', () => {
       </TooltipPopoverWrapper>,
     );
 
-    expect(document.querySelector('.arrow')).not.toBeInTheDocument();
+    expect(screen.getByRole('tooltip').firstElementChild).toBeNull();
   });
 
   it('should not render children if isOpen is false', async () => {
@@ -368,7 +370,7 @@ describe('Tooltip', () => {
     };
 
     const { unmount } = render(
-      <TooltipPopoverWrapper isOpen={false} target={targetObj}>
+      <TooltipPopoverWrapper isOpen={false} target={targetObj} trigger="hover">
         Yo!
       </TooltipPopoverWrapper>,
     );
@@ -377,6 +379,61 @@ describe('Tooltip', () => {
 
     expect(targetObj.current.addEventListener).toHaveBeenCalled();
     expect(targetObj.current.removeEventListener).toHaveBeenCalled();
+  });
+
+  it('should put role, extra props and innerRef on the floating element', () => {
+    const ref = vi.fn();
+    render(
+      <TooltipPopoverWrapper
+        target="target"
+        isOpen
+        innerRef={ref}
+        className="extra"
+        data-testid="tip"
+        innerClassName="inner"
+      >
+        Yo!
+      </TooltipPopoverWrapper>,
+    );
+    const tip = screen.getByTestId('tip');
+    expect(tip).toHaveAttribute('role', 'tooltip');
+    expect(tip).toHaveAttribute('data-bs-placement');
+    expect(tip).toHaveClass('extra');
+    expect(ref).toHaveBeenCalledWith(tip);
+    expect(screen.getByText('Yo!')).toHaveClass('inner');
+    expect(screen.getByText('Yo!').parentElement).toBe(tip);
+  });
+
+  it('should keep a focus-triggered popup open while focus moves into it', () => {
+    const toggle = vi.fn();
+    render(
+      <TooltipPopoverWrapper
+        target="target"
+        isOpen
+        trigger="focus"
+        toggle={toggle}
+      >
+        <button type="button">inside</button>
+      </TooltipPopoverWrapper>,
+    );
+    const inside = screen.getByText('inside');
+    fireEvent.focusOut(document.getElementById('target')!, {
+      relatedTarget: inside,
+    });
+    expect(toggle).not.toHaveBeenCalled();
+    fireEvent.blur(inside, { relatedTarget: document.body });
+    expect(toggle).toHaveBeenCalledTimes(1);
+  });
+
+  it('should not handle Escape when disabled', () => {
+    const toggle = vi.fn();
+    render(
+      <TooltipPopoverWrapper target="target" isOpen disabled toggle={toggle}>
+        Yo!
+      </TooltipPopoverWrapper>,
+    );
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(toggle).not.toHaveBeenCalled();
   });
 
   describe('multi target', () => {
