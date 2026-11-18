@@ -154,15 +154,20 @@ export {
   type InputGroupTextProps,
 } from './InputGroupText';
 export { default as Label, type LabelProps } from './Label';
-export { default as Offcanvas, type OffcanvasProps } from './Offcanvas';
 export {
-  default as OffcanvasBody,
-  type OffcanvasBodyProps,
-} from './OffcanvasBody';
+  default as Drawer,
+  type DrawerProps,
+  type DrawerDirection,
+} from './Drawer';
 export {
-  default as OffcanvasHeader,
-  type OffcanvasHeaderProps,
-} from './OffcanvasHeader';
+  default as DrawerHeader,
+  type DrawerHeaderProps,
+} from './DrawerHeader';
+export { default as DrawerBody, type DrawerBodyProps } from './DrawerBody';
+export {
+  default as DrawerFooter,
+  type DrawerFooterProps,
+} from './DrawerFooter';
 export { default as Pagination, type PaginationProps } from './Pagination';
 export {
   default as PaginationItem,

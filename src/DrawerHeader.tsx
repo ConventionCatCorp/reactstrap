@@ -8,7 +8,7 @@ import classNames from 'classnames';
 import { mapToCssModules, type CSSModule } from './utils';
 
 /** Props go to the wrapper (`wrapTag`, a `div` by default). */
-export interface OffcanvasHeaderProps extends ComponentPropsWithRef<'div'> {
+export interface DrawerHeaderProps extends ComponentPropsWithRef<'div'> {
   children?: ReactNode;
   /** Add custom class */
   className?: string;
@@ -26,7 +26,7 @@ export interface OffcanvasHeaderProps extends ComponentPropsWithRef<'div'> {
   wrapTag?: ElementType;
 }
 
-function OffcanvasHeader({
+function DrawerHeader({
   className,
   cssModule,
   children,
@@ -36,9 +36,9 @@ function OffcanvasHeader({
   closeAriaLabel = 'Close',
   close,
   ...attributes
-}: OffcanvasHeaderProps) {
+}: DrawerHeaderProps) {
   const classes = mapToCssModules(
-    classNames(className, 'offcanvas-header'),
+    classNames(className, 'drawer-header'),
     cssModule,
   );
 
@@ -53,7 +53,7 @@ function OffcanvasHeader({
 
   return (
     <WrapTag {...attributes} className={classes}>
-      <Tag className={mapToCssModules('offcanvas-title', cssModule)}>
+      <Tag className={mapToCssModules('drawer-title', cssModule)}>
         {children}
       </Tag>
       {close || closeButton}
@@ -61,4 +61,4 @@ function OffcanvasHeader({
   );
 }
 
-export default OffcanvasHeader;
+export default DrawerHeader;

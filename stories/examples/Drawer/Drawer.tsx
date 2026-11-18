@@ -1,13 +1,13 @@
 import type { StoryObj } from '@storybook/react-vite';
-import Example from './OffcanvasExample';
-import OffcanvasExample from './OffcanvasExample?raw';
+import Example from './DrawerExample';
+import DrawerExample from './DrawerExample?raw';
 
 export default {
   render: Example,
   parameters: {
     docs: {
       source: {
-        code: OffcanvasExample,
+        code: DrawerExample,
         language: 'tsx',
         type: 'auto',
       },
@@ -15,13 +15,15 @@ export default {
   },
   args: {
     backdrop: true,
-    fade: true,
+    animation: true,
+    sheet: false,
+    translucent: false,
     scrollable: false,
   },
   argTypes: {
     direction: {
       control: { type: 'select' },
-      options: ['top', 'start', 'end', 'bottom'],
+      options: ['start', 'end', 'top', 'bottom', 'fullscreen'],
     },
   },
 } satisfies StoryObj<typeof Example>;

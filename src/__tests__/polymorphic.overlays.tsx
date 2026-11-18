@@ -12,9 +12,10 @@ import {
   DialogBody,
   DialogFooter,
   DialogHeader,
-  Offcanvas,
-  OffcanvasBody,
-  OffcanvasHeader,
+  Drawer,
+  DrawerBody,
+  DrawerFooter,
+  DrawerHeader,
   TabContent,
   TabPane,
   Toast,
@@ -49,7 +50,8 @@ function Ok() {
       <ToastBody tag={Link} to="/" />
       <DialogBody tag={Link} to="/" />
       <DialogFooter tag={Link} to="/" />
-      <OffcanvasBody tag={Link} to="/" />
+      <DrawerBody tag={Link} to="/" />
+      <DrawerFooter tag="footer" />
       <Accordion tag={Link} to="/" open="1" toggle={() => {}} />
       <UncontrolledAccordion tag={Link} to="/" defaultOpen="1" />
       <AccordionItem tag={Link} to="/" />
@@ -58,10 +60,16 @@ function Ok() {
       <TabContent tag={Link} to="/" activeTab="1" />
       <TabPane tag={Link} to="/" tabId="1" />
       <DialogHeader tag="h1" wrapTag="header" toggle={() => {}} />
-      <OffcanvasHeader tag="h1" toggle={() => {}} />
+      <DrawerHeader tag="h1" toggle={() => {}} />
       <ToastHeader icon="primary" tag="span" />
       <Dialog isOpen animation="slide-up" fullscreen="md" aria-label="m" />
-      <Offcanvas isOpen direction="end" data-testid="o" />
+      <Drawer
+        isOpen
+        direction="fullscreen"
+        responsive="lg"
+        sheet
+        data-testid="o"
+      />
     </>
   );
 }
@@ -96,12 +104,16 @@ export const bad = (
     <TabPane tag={Link} too="/" />
     {/* @ts-expect-error unknown prop */}
     <Dialog isopen />
+    {/* @ts-expect-error unknown prop */}
+    <Drawer directon="end" />
+    {/* @ts-expect-error not a drawer direction */}
+    <Drawer direction="left" />
     {/* @ts-expect-error not a dialog animation */}
     <Dialog animation="zoom" />
     {/* @ts-expect-error removed: dialogs are always centered */}
     <Dialog centered />
-    {/* @ts-expect-error unknown prop */}
-    <Offcanvas directon="end" />
+    {/* @ts-expect-error typo on Link prop */}
+    <DrawerFooter tag={Link} too="/" />
     {/* @ts-expect-error unknown prop */}
     <DialogHeader closeAriaLabl="x" />
     {/* @ts-expect-error unknown prop */}

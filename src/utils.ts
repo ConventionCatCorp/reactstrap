@@ -90,50 +90,6 @@ export type PolymorphicClassExtras<Own, T extends ElementType> = {
   tag?: T;
 } & Omit<ComponentPropsWithoutRef<T>, keyof Own | 'tag'>;
 
-// https://github.com/twbs/bootstrap/blob/v4.0.0-alpha.4/js/src/modal.js#L436-L443
-export function getScrollbarWidth(): number {
-  const scrollDiv = document.createElement('div');
-  Object.assign(scrollDiv.style, {
-    position: 'absolute',
-    top: '-9999px',
-    width: '50px',
-    height: '50px',
-    overflow: 'scroll',
-  });
-  document.body.appendChild(scrollDiv);
-  const scrollbarWidth = scrollDiv.offsetWidth - scrollDiv.clientWidth;
-  document.body.removeChild(scrollDiv);
-  return scrollbarWidth;
-}
-
-export function setScrollbarWidth(padding: number): void {
-  document.body.style.paddingRight = padding > 0 ? `${padding}px` : '';
-}
-
-export function isBodyOverflowing(): boolean {
-  return document.body.clientWidth < window.innerWidth;
-}
-
-export function getOriginalBodyPadding(): number {
-  const style = window.getComputedStyle(document.body, null);
-  return parseInt(style?.getPropertyValue('padding-right') || '0', 10);
-}
-
-export function conditionallyUpdateScrollbar(): void {
-  const scrollbarWidth = getScrollbarWidth();
-  // https://github.com/twbs/bootstrap/blob/v4.0.0-alpha.6/js/src/modal.js#L433
-  const fixedContent = document.querySelector<HTMLElement>(
-    '.fixed-top, .fixed-bottom, .is-fixed, .sticky-top',
-  );
-  const bodyPadding = fixedContent
-    ? parseInt(fixedContent.style.paddingRight || '0', 10)
-    : 0;
-
-  if (isBodyOverflowing()) {
-    setScrollbarWidth(bodyPadding + scrollbarWidth);
-  }
-}
-
 /** v6 breakpoint name for a JSX prop name: `xxl` → `2xl`. */
 export function breakpointName(breakpoint: string): string {
   return breakpoint === 'xxl' ? '2xl' : breakpoint;
@@ -270,9 +226,7 @@ export function warnOnce(message: string): void {
 export const TransitionTimeouts = {
   Fade: 150, // $transition-fade
   Collapse: 350, // $transition-collapse
-  Modal: 300, // $modal-transition
   Carousel: 600, // $carousel-transition
-  Offcanvas: 300, // $offcanvas-transition
 } as const;
 
 /** Props consumed by `Transition`; stripped before spreading onto DOM nodes. */
@@ -406,7 +360,7 @@ export const focusableElements = [
   'button:not([disabled])',
   'object',
   'embed',
-  '[tabindex]:not(.modal):not(.offcanvas)',
+  '[tabindex]',
   'audio[controls]',
   'video[controls]',
   '[contenteditable]:not([contenteditable="false"])',

@@ -6,29 +6,29 @@ import {
   type PolymorphicExtras,
 } from './utils';
 
-export interface OffcanvasBodyOwnProps {
+export interface DrawerBodyOwnProps {
   /** Add custom class */
   className?: string;
-  /** Change existing className with a new className */
+  /** Change underlying component's CSS base class name */
   cssModule?: CSSModule;
 }
 
-export type OffcanvasBodyProps<T extends ElementType = 'div'> =
-  OffcanvasBodyOwnProps & PolymorphicExtras<OffcanvasBodyOwnProps, T>;
+export type DrawerBodyProps<T extends ElementType = 'div'> =
+  DrawerBodyOwnProps & PolymorphicExtras<DrawerBodyOwnProps, T>;
 
-function OffcanvasBody<T extends ElementType = 'div'>({
+function DrawerBody<T extends ElementType = 'div'>({
   className,
   cssModule,
   tag,
   ...attributes
-}: OffcanvasBodyProps<T>) {
+}: DrawerBodyProps<T>) {
   const Tag: ElementType = tag ?? 'div';
   const classes = mapToCssModules(
-    classNames(className, 'offcanvas-body'),
+    classNames(className, 'drawer-body'),
     cssModule,
   );
 
   return <Tag {...attributes} className={classes} />;
 }
 
-export default OffcanvasBody;
+export default DrawerBody;

@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import {
-  Collapse,
+  Drawer,
+  DrawerBody,
+  DrawerHeader,
   Navbar,
   NavbarToggler,
   NavbarBrand,
@@ -10,9 +12,9 @@ import {
 } from '@conventioncatcorp/reactstrap';
 
 function Example() {
-  const [collapsed, setCollapsed] = useState(true);
+  const [isOpen, setIsOpen] = useState(false);
 
-  const toggleNavbar = () => setCollapsed(!collapsed);
+  const toggle = () => setIsOpen(!isOpen);
 
   return (
     <div>
@@ -20,19 +22,32 @@ function Example() {
         <NavbarBrand href="/" className="me-auto">
           reactstrap
         </NavbarBrand>
-        <NavbarToggler onClick={toggleNavbar} className="me-2" />
-        <Collapse isOpen={!collapsed}>
-          <Nav navbar>
-            <NavItem>
-              <NavLink href="/components/">Components</NavLink>
-            </NavItem>
-            <NavItem>
-              <NavLink href="https://github.com/ConventionCatCorp/reactstrap">
-                GitHub
-              </NavLink>
-            </NavItem>
-          </Nav>
-        </Collapse>
+        <NavbarToggler
+          onClick={toggle}
+          className="me-2"
+          aria-controls="toggler-drawer"
+          aria-expanded={isOpen}
+        />
+        <Drawer
+          id="toggler-drawer"
+          direction="end"
+          isOpen={isOpen}
+          toggle={toggle}
+        >
+          <DrawerHeader toggle={toggle}>reactstrap</DrawerHeader>
+          <DrawerBody>
+            <Nav navbar>
+              <NavItem>
+                <NavLink href="/components/">Components</NavLink>
+              </NavItem>
+              <NavItem>
+                <NavLink href="https://github.com/ConventionCatCorp/reactstrap">
+                  GitHub
+                </NavLink>
+              </NavItem>
+            </Nav>
+          </DrawerBody>
+        </Drawer>
       </Navbar>
     </div>
   );
