@@ -2971,7 +2971,7 @@ class Example75 extends React.Component<any, any> {
   override render() {
     return (
       <div>
-        <Navbar color="faded" light expand="md">
+        <Navbar color="faded" expand="md">
           <NavbarBrand href="/">reactstrap</NavbarBrand>
           <NavbarToggler onClick={this.toggle} />
           <Collapse isOpen={this.state.isOpen}>
@@ -3023,7 +3023,7 @@ class Example76 extends React.Component<any, any> {
   override render() {
     return (
       <div>
-        <Navbar color="faded" light>
+        <Navbar color="faded">
           <NavbarBrand href="/" className="me-auto">
             reactstrap
           </NavbarBrand>
@@ -4375,7 +4375,7 @@ class Example108 extends React.Component<any, any> {
   override render() {
     return (
       <div>
-        <Navbar color="faded" dark expand>
+        <Navbar color="faded" expand>
           <NavbarToggler onClick={this.toggle} />
           <NavbarBrand href="/">reactstrap</NavbarBrand>
           <Collapse isOpen={this.state.isOpen}>
@@ -4414,7 +4414,7 @@ class Example109 extends React.Component<any, any> {
   override render() {
     return (
       <div>
-        <Navbar color="faded" light expand>
+        <Navbar color="faded" expand>
           <NavbarToggler onClick={this.toggle} />
           <NavbarBrand href="/">reactstrap</NavbarBrand>
           <Collapse isOpen={this.state.isOpen}>
@@ -4453,7 +4453,7 @@ class Example110 extends React.Component<any, any> {
   override render() {
     return (
       <div>
-        <Navbar color="faded" light expand="md">
+        <Navbar color="faded" expand="md">
           <NavbarToggler onClick={this.toggle} />
           <NavbarBrand href="/">reactstrap</NavbarBrand>
           <Collapse isOpen={this.state.isOpen}>
@@ -4492,7 +4492,7 @@ class Example111 extends React.Component<any, any> {
   override render() {
     return (
       <div>
-        <Navbar color="faded" light expand="md">
+        <Navbar color="faded" expand="md">
           <NavbarToggler onClick={this.toggle} />
           <NavbarBrand tag="a" href="/">
             reactstrap
@@ -4533,7 +4533,7 @@ class Example112 extends React.Component<any, any> {
   override render() {
     return (
       <div>
-        <Navbar color="faded" light expand="md">
+        <Navbar color="faded" expand="md">
           <NavbarToggler onClick={this.toggle} />
           <NavbarBrand className="logo" href="/">
             reactstrap

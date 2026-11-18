@@ -16,8 +16,6 @@ export default {
   },
   args: {
     color: undefined,
-    light: true,
-    dark: false,
     expand: 'md',
     container: 'fluid',
   },

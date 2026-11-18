@@ -16,7 +16,7 @@ function Example() {
 
   return (
     <div>
-      <Navbar color="faded" light>
+      <Navbar color="faded">
         <NavbarBrand href="/" className="me-auto">
           reactstrap
         </NavbarBrand>

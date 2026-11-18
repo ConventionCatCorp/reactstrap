@@ -1,5 +1,6 @@
 import { screen, render } from '@testing-library/react';
-import { Navbar } from '..';
+import { useContext } from 'react';
+import { Navbar, NavbarContext } from '..';
 import { testForCustomTag } from '../testUtils';
 
 describe('Navbar', () => {
@@ -106,8 +107,6 @@ describe('Navbar', () => {
     render(
       <Navbar
         data-testid="navBar"
-        light
-        dark
         expand="sm"
         color="success"
         sticky="top"
@@ -118,9 +117,22 @@ describe('Navbar', () => {
     expect(node).toHaveClass('bg-success');
     expect(node).toHaveClass('navbar');
     expect(node).toHaveClass('sm:navbar-expand');
-    expect(node).toHaveClass('navbar-light');
-    expect(node).toHaveClass('navbar-dark');
     expect(node).toHaveClass('fixed-top');
     expect(node).toHaveClass('sticky-top');
+    expect(node.className).not.toMatch(/navbar-(light|dark)/);
+  });
+
+  it('should tell descendants they are in a navbar', () => {
+    function Probe() {
+      return <span>{String(useContext(NavbarContext).inNavbar)}</span>;
+    }
+    render(<Probe />);
+    expect(screen.getByText('false')).toBeInTheDocument();
+    render(
+      <Navbar>
+        <Probe />
+      </Navbar>,
+    );
+    expect(screen.getByText('true')).toBeInTheDocument();
   });
 });

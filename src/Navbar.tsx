@@ -8,6 +8,9 @@ import {
   type ThemeColor,
   type PolymorphicExtras,
 } from './utils';
+import { NavbarContext } from './NavbarContext';
+
+const navbarContext = { inNavbar: true };
 
 export interface NavbarOwnProps {
   children?: ReactNode;
@@ -19,8 +22,6 @@ export interface NavbarOwnProps {
   container?: boolean | 'fluid' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'xxl';
   /** Change underlying component's CSS base class name */
   cssModule?: CSSModule;
-  /** This prop is passed if the background is dark, to make the text lighter */
-  dark?: boolean;
   /**
    * Breakpoint from which the navbar expands (`md:navbar-expand`; `true` = always). Breakpoint variants
    * use container queries.
@@ -28,8 +29,6 @@ export interface NavbarOwnProps {
   expand?: boolean | Breakpoint;
   /** Make the navbar fixed (`fixed-${fixed}`), e.g. `top`, `bottom` */
   fixed?: 'top' | 'bottom';
-  /** Add `.navbar-light` class */
-  light?: boolean;
   /** Use `position: sticky` (`sticky-${sticky}`), e.g. `top` */
   sticky?: 'top' | 'bottom';
 }
@@ -41,8 +40,6 @@ function Navbar<T extends ElementType = 'nav'>({
   expand = false,
   className,
   cssModule,
-  light,
-  dark,
   fixed,
   sticky,
   color,
@@ -58,8 +55,6 @@ function Navbar<T extends ElementType = 'nav'>({
       'navbar',
       expand && responsiveClass(expand, 'navbar-expand'),
       {
-        'navbar-light': light,
-        'navbar-dark': dark,
         [`bg-${color}`]: color,
         [`fixed-${fixed}`]: fixed,
         [`sticky-${sticky}`]: sticky,
@@ -69,23 +64,25 @@ function Navbar<T extends ElementType = 'nav'>({
   );
 
   return (
-    <Tag {...attributes} className={classes}>
-      {container ? (
-        <div
-          className={
-            container === true
-              ? 'container'
-              : container === 'fluid'
-                ? 'container-fluid'
-                : responsiveClass(container, 'container')
-          }
-        >
-          {children}
-        </div>
-      ) : (
-        children
-      )}
-    </Tag>
+    <NavbarContext.Provider value={navbarContext}>
+      <Tag {...attributes} className={classes}>
+        {container ? (
+          <div
+            className={
+              container === true
+                ? 'container'
+                : container === 'fluid'
+                  ? 'container-fluid'
+                  : responsiveClass(container, 'container')
+            }
+          >
+            {children}
+          </div>
+        ) : (
+          children
+        )}
+      </Tag>
+    </NavbarContext.Provider>
   );
 }
 

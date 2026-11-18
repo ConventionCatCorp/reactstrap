@@ -3,7 +3,7 @@ import { Navbar, NavbarBrand } from '@conventioncatcorp/reactstrap';
 function Example() {
   return (
     <>
-      <Navbar color="black" className="my-2" dark>
+      <Navbar color="black" className="my-2" data-bs-theme="dark">
         <NavbarBrand href="/">
           <img
             src="/logo-white.svg"
@@ -12,10 +12,10 @@ function Example() {
           />
         </NavbarBrand>
       </Navbar>
-      <Navbar color="secondary" className="my-2" dark>
+      <Navbar color="secondary" className="my-2" data-bs-theme="dark">
         <NavbarBrand href="/">Reactstrap</NavbarBrand>
       </Navbar>
-      <Navbar color="black" className="my-2" dark>
+      <Navbar color="black" className="my-2" data-bs-theme="dark">
         <NavbarBrand href="/">
           <img
             src="/logo-white.svg"

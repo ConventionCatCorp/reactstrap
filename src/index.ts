@@ -8,6 +8,7 @@ export {
   default as NavbarToggler,
   type NavbarTogglerProps,
 } from './NavbarToggler';
+export { NavbarContext, type NavbarContextValue } from './NavbarContext';
 export { default as Nav, type NavProps } from './Nav';
 export { default as NavItem, type NavItemProps } from './NavItem';
 export { default as NavLink, type NavLinkProps } from './NavLink';

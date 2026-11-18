@@ -27,7 +27,7 @@ function NavbarToggler<T extends ElementType = 'button'>({
 }: NavbarTogglerProps<T>) {
   const Tag: ElementType = tag ?? 'button';
   const classes = mapToCssModules(
-    classNames(className, 'navbar-toggler'),
+    classNames(className, 'btn-icon navbar-toggler'),
     cssModule,
   );
 
@@ -39,7 +39,10 @@ function NavbarToggler<T extends ElementType = 'button'>({
       className={classes}
     >
       {children || (
-        <span className={mapToCssModules('navbar-toggler-icon', cssModule)} />
+        <span
+          className={mapToCssModules('navbar-toggler-icon', cssModule)}
+          aria-hidden="true"
+        />
       )}
     </Tag>
   );

@@ -54,7 +54,13 @@ export const ok = (
     <NavItem tag={Link} to="/" active />
     <NavLink href="#" active disabled onClick={(e) => e.preventDefault()} />
     <NavLink tag={Link} to="/" replace active />
-    <Navbar tag={Link} to="/" expand="md" container={false} dark />
+    <Navbar
+      tag={Link}
+      to="/"
+      expand="md"
+      container={false}
+      data-bs-theme="dark"
+    />
     <NavbarBrand tag={Link} to="/" />
     <NavbarBrand href="/" />
     <NavbarText tag={Link} to="/" />

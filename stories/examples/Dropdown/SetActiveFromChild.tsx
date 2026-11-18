@@ -11,7 +11,7 @@ import {
 
 export default function Example() {
   return (
-    <Navbar color="body" light expand="md">
+    <Navbar color="body" expand="md">
       <Nav className="ms-auto" navbar>
         <NavItem>
           <NavLink href="#" disabled>
