@@ -2,6 +2,9 @@ import type { Meta } from '@storybook/react-vite';
 import {
   ButtonCheck,
   Form,
+  FormAdorn,
+  FormAdornIcon,
+  FormAdornText,
   FormFeedback,
   FormField,
   FormFieldContent,
@@ -26,6 +29,9 @@ export default {
     Input,
     FormText,
     Range,
+    FormAdorn,
+    FormAdornIcon,
+    FormAdornText,
     ButtonCheck,
   },
   parameters: {
@@ -58,5 +64,6 @@ export { default as InputSizing } from './examples/Form/InputSizing';
 export { default as InputType } from './examples/Form/InputType';
 export { default as Switches } from './examples/Form/Switches';
 export { default as Range } from './examples/Form/Range';
+export { default as FormAdorn } from './examples/Form/FormAdorn';
 export { default as ButtonCheck } from './examples/Form/ButtonCheck';
 export { default as Validation } from './examples/Form/Validation';

@@ -7,6 +7,9 @@ import {
   BreadcrumbLink,
   ButtonCheck,
   Form,
+  FormAdorn,
+  FormAdornIcon,
+  FormAdornText,
   FormFeedback,
   FormField,
   FormFieldContent,
@@ -50,6 +53,9 @@ export const ok = (
     <FormField tag="li" />
     <FormFieldContent tag={Link} to="/" />
     <FormFloating always invalid tag={Link} to="/" />
+    <FormAdorn end bsSize="sm" tag={Link} to="/" />
+    <FormAdornIcon tag="span" />
+    <FormAdornText tag={Link} to="/" />
     <ButtonCheck
       type="radio"
       name="r"

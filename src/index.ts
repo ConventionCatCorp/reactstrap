@@ -147,6 +147,15 @@ export {
   default as FormFloating,
   type FormFloatingProps,
 } from './FormFloating';
+export { default as FormAdorn, type FormAdornProps } from './FormAdorn';
+export {
+  default as FormAdornIcon,
+  type FormAdornIconProps,
+} from './FormAdornIcon';
+export {
+  default as FormAdornText,
+  type FormAdornTextProps,
+} from './FormAdornText';
 export { default as FormText, type FormTextProps } from './FormText';
 export { default as Input, type InputProps } from './Input';
 export { default as Range, type RangeProps, type RangeTick } from './Range';
