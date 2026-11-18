@@ -247,6 +247,16 @@ export {
 export { default as AvatarStack, type AvatarStackProps } from './AvatarStack';
 export { default as Chip, type ChipProps } from './Chip';
 export {
+  default as ChipInput,
+  type ChipInputProps,
+  type ChipInputChipState,
+} from './ChipInput';
+export {
+  default as OtpInput,
+  type OtpInputProps,
+  type OtpInputType,
+} from './OtpInput';
+export {
   default as PasswordStrength,
   scorePassword,
   usePasswordStrength,
