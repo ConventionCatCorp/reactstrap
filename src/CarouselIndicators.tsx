@@ -3,11 +3,11 @@ import classNames from 'classnames';
 import { mapToCssModules, type CSSModule } from './utils';
 import { CarouselContext } from './CarouselContext';
 
-/** Indicator data; extra fields are allowed (they feed the fallback key). */
+/** Indicator data; extra fields are allowed. */
 export interface CarouselIndicatorItem extends Record<string, unknown> {
   /** Used as the indicator's `aria-label` (default `Slide n`) */
   caption?: string;
-  /** React key; falls back to the item's joined values */
+  /** React key; falls back to the item's position */
   key?: Key;
 }
 
@@ -52,7 +52,8 @@ function CarouselIndicators({
             data-bs-slide-to={idx}
             aria-label={item.caption || `Slide ${idx + 1}`}
             aria-current={active ? 'true' : undefined}
-            key={`${item.key || Object.values(item).join('')}`}
+            // Indicators are positional (`data-bs-slide-to`); joined values collide for `{}` items
+            key={item.key ?? `indicator-${idx}`}
             onClick={() => onClickHandler(idx)}
             className={mapToCssModules(classNames({ active }), cssModule)}
           />

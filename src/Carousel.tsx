@@ -31,16 +31,17 @@ export interface CarouselProps extends HTMLAttributes<HTMLDivElement> {
    * @default 0
    */
   activeIndex?: number;
-  /** Advance to the next slide (update `activeIndex`); called by autoplay and ArrowRight */
+  /** Advance to the next slide (update `activeIndex`); called by autoplay and ArrowRight (ArrowLeft in RTL) */
   next: () => void;
-  /** Go back to the previous slide (update `activeIndex`); called by ArrowLeft */
+  /** Go back to the previous slide (update `activeIndex`); called by ArrowLeft (ArrowRight in RTL) */
   previous: () => void;
   /**
    * Called with the slide the user scrolled/swiped to. Update `activeIndex` from it to keep the
    * indicators in sync.
    */
   onSlide?: (index: number) => void;
-  /** ArrowLeft/ArrowRight call `previous`/`next` while focus is inside the carousel
+  /** ArrowLeft/ArrowRight call `previous`/`next` (swapped in RTL) while focus is inside the
+   * carousel
    * @default true
    */
   keyboard?: boolean;
@@ -257,8 +258,10 @@ function Carousel({
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     e.preventDefault();
     setPlaying(false);
-    if (e.key === 'ArrowLeft') previous();
-    else next();
+    // The arrow pointing in the reading direction goes forward
+    const rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
+    if (e.key === (rtl ? 'ArrowLeft' : 'ArrowRight')) next();
+    else previous();
   };
 
   // Controls and indicators are user interaction: stop autoplay for good.

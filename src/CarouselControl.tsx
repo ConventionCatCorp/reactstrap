@@ -1,5 +1,12 @@
-import type { ButtonHTMLAttributes, MouseEvent, Ref } from 'react';
+import {
+  useLayoutEffect,
+  useRef,
+  type ButtonHTMLAttributes,
+  type MouseEvent,
+  type Ref,
+} from 'react';
 import classNames from 'classnames';
+import { useMergedRef } from './hooks';
 import {
   mapToCssModules,
   themeClass,
@@ -34,7 +41,12 @@ export interface CarouselControlProps extends Omit<
   ref?: Ref<HTMLButtonElement>;
 }
 
-/** Previous/next `<button class="btn-icon">`. Clicking it stops the carousel's autoplay. */
+/**
+ * Previous/next `<button class="btn-icon">`. Clicking it stops the carousel's autoplay. When it
+ * becomes `disabled` while focused (e.g. at the last slide), focus moves to the opposite control,
+ * else to the focusable `.carousel-inner`, else it is dropped, so it isn't left on a disabled
+ * button.
+ */
 function CarouselControl({
   direction,
   onClickHandler,
@@ -45,8 +57,30 @@ function CarouselControl({
   color,
   className,
   onClick,
+  disabled,
+  ref,
   ...attributes
 }: CarouselControlProps) {
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const setRef = useMergedRef(buttonRef, ref);
+
+  useLayoutEffect(() => {
+    const button = buttonRef.current;
+    if (!disabled || !button || button.ownerDocument.activeElement !== button) {
+      return;
+    }
+    const carousel = button.closest('.carousel');
+    const opposite = direction === 'prev' ? 'next' : 'prev';
+    const fallback =
+      carousel?.querySelector<HTMLElement>(
+        `[data-bs-slide="${opposite}"]:not(:disabled)`,
+      ) ??
+      carousel?.querySelector<HTMLElement>('.carousel-inner[tabindex="0"]');
+    fallback?.focus({ preventScroll: true });
+    // Browsers differ on when they drop focus from a disabled button
+    if (button.ownerDocument.activeElement === button) button.blur();
+  }, [disabled, direction]);
+
   const classes = mapToCssModules(
     classNames(
       className,
@@ -63,6 +97,8 @@ function CarouselControl({
       type="button"
       data-bs-slide={direction}
       {...attributes}
+      ref={setRef}
+      disabled={disabled}
       className={classes}
       onClick={(e: MouseEvent<HTMLButtonElement>) => {
         onClick?.(e);

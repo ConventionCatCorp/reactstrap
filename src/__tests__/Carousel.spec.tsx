@@ -255,6 +255,16 @@ describe('Carousel', () => {
       expect(next).toHaveBeenCalledTimes(1);
     });
 
+    it('swaps the arrows in RTL', () => {
+      const { carousel, next, previous } = renderCarousel({
+        style: { direction: 'rtl' },
+      });
+      fireEvent.keyDown(carousel, { key: 'ArrowLeft' });
+      expect(next).toHaveBeenCalledTimes(1);
+      fireEvent.keyDown(carousel, { key: 'ArrowRight' });
+      expect(previous).toHaveBeenCalledTimes(1);
+    });
+
     it('listens on the carousel, not the document', () => {
       const { next } = renderCarousel();
       fireEvent.keyDown(document.body, { key: 'ArrowRight' });
@@ -510,6 +520,66 @@ describe('CarouselControl', () => {
     expect(screen.getByRole('button', { name: 'next' })).toBeInTheDocument();
   });
 
+  it('moves focus to the opposite control when disabled while focused', () => {
+    function Example({ atEnd }: { atEnd: boolean }) {
+      return (
+        <Carousel next={() => {}} previous={() => {}}>
+          {slides}
+          <CarouselControl direction="prev" onClickHandler={() => {}} />
+          <CarouselControl
+            direction="next"
+            onClickHandler={() => {}}
+            disabled={atEnd}
+          />
+        </Carousel>
+      );
+    }
+    const { rerender } = render(<Example atEnd={false} />);
+    act(() => screen.getByRole('button', { name: 'next' }).focus());
+    rerender(<Example atEnd />);
+    expect(screen.getByRole('button', { name: 'prev' })).toHaveFocus();
+  });
+
+  it('falls back to the viewport, else drops focus', () => {
+    function Example({
+      atEnd,
+      keyboard,
+    }: {
+      atEnd: boolean;
+      keyboard: boolean;
+    }) {
+      return (
+        <Carousel next={() => {}} previous={() => {}} keyboard={keyboard}>
+          {slides}
+          <CarouselControl
+            direction="next"
+            onClickHandler={() => {}}
+            disabled={atEnd}
+          />
+        </Carousel>
+      );
+    }
+    const { rerender, container } = render(<Example atEnd={false} keyboard />);
+    const button = screen.getByRole('button', { name: 'next' });
+    act(() => button.focus());
+    rerender(<Example atEnd keyboard />);
+    expect(container.querySelector('.carousel-inner')).toHaveFocus();
+
+    rerender(<Example atEnd={false} keyboard={false} />);
+    act(() => button.focus());
+    rerender(<Example atEnd keyboard={false} />);
+    expect(button).not.toHaveFocus();
+    expect(document.body).toHaveFocus();
+  });
+
+  it('forwards its ref', () => {
+    const ref = { current: null as HTMLButtonElement | null };
+    render(
+      <CarouselControl direction="next" onClickHandler={() => {}} ref={ref} />,
+    );
+    expect(ref.current).toBe(screen.getByRole('button'));
+  });
+
   it('renders size, variant and color', () => {
     render(
       <CarouselControl
@@ -565,6 +635,14 @@ describe('CarouselIndicators', () => {
 
     fireEvent.click(buttons[2]);
     expect(onClickHandler).toHaveBeenCalledWith(2);
+  });
+
+  it('keys keyless items by position', () => {
+    const error = vi.spyOn(console, 'error');
+    render(<CarouselIndicators items={[{}, {}]} onClickHandler={() => {}} />);
+    expect(screen.getAllByRole('button')).toHaveLength(2);
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
   });
 
   it("defaults to the carousel's activeIndex", () => {
