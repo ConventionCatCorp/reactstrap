@@ -1,6 +1,6 @@
 # 12.0.0 (unreleased)
 
-Bootstrap 6 (`6.0.0-alpha.1`). Breaking for every app: the components render Bootstrap 6 markup, so they need
+Bootstrap 6 (`6.0.0-alpha.2`). Breaking for every app: the components render Bootstrap 6 markup, so they need
 Bootstrap 6 CSS. Full list and code changes in [v12-migration.md](v12-migration.md).
 
 - Colors are `.theme-*` classes (`ThemeColor` gains `accent`/`inverse`, loses `light`/`dark`); responsive classes

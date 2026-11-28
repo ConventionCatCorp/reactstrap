@@ -13,12 +13,12 @@ Stateless React components for Bootstrap 6. A maintained fork of [reactstrap](ht
 
 ## Getting Started
 
-reactstrap 12 targets **React 19+** and **Bootstrap 6** (currently `6.0.0-alpha.1`) and ships as ESM with bundled TypeScript types.
+reactstrap 12 targets **React 19+** and **Bootstrap 6** (currently `6.0.0-alpha.2`) and ships as ESM with bundled TypeScript types.
 
 ```sh
 npm create vite@latest my-app -- --template react-ts
 cd my-app
-npm i @conventioncatcorp/reactstrap bootstrap@6.0.0-alpha.1
+npm i @conventioncatcorp/reactstrap bootstrap@6.0.0-alpha.2
 ```
 
 Import Bootstrap CSS once (e.g. `src/main.tsx`):

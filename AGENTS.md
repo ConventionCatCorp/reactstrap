@@ -4,7 +4,7 @@ Guidance for coding agents working in this repo.
 
 ## What this is
 
-`reactstrap` v12 (fork): stateless-ish React 19 components rendering Bootstrap 6 (`6.0.0-alpha.1`) markup. No Bootstrap JS,
+`reactstrap` v12 (fork): stateless-ish React 19 components rendering Bootstrap 6 (`6.0.0-alpha.2`) markup. No Bootstrap JS,
 no jQuery. Bootstrap's plugin behaviour is reimplemented in React.
 Positioning via Floating UI (`@floating-ui/react-dom`, `useFloating` called directly; no Popper). Source of truth for
 class names is `node_modules/bootstrap/dist/css/bootstrap.css`; grep it before emitting a class (prefix classes are

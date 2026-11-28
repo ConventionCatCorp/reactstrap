@@ -2,7 +2,7 @@
 
 `@conventioncatcorp/reactstrap` 11.x (Bootstrap 5) → 12.0.0 (Bootstrap 6). Branch: `bootstrap-6`, unreleased.
 
-Bootstrap 6 is only published as `6.0.0-alpha.1`. This port targets that alpha; later Bootstrap prereleases may
+Bootstrap 6 is only published as prereleases. This port targets `6.0.0-alpha.2`; later Bootstrap prereleases may
 change markup again. Read Bootstrap's own [migration guide](https://getbootstrap.com/docs/6.0/guides/migration/)
 for the CSS side (utilities, Sass, color modes); this document covers what changes in the React components.
 
@@ -10,7 +10,7 @@ for the CSS side (utilities, Sass, color modes); this document covers what chang
 
 |                    | v11                                   | v12                                                              |
 | ------------------ | ------------------------------------- | ---------------------------------------------------------------- |
-| Bootstrap CSS      | 5.3                                   | 6.0.0-alpha.1                                                    |
+| Bootstrap CSS      | 5.3                                   | 6.0.0-alpha.2                                                    |
 | Colors             | `btn-primary`, `alert-danger`, `bg-*` | variant + `.theme-*` (`btn btn-solid theme-primary`)             |
 | Responsive classes | `col-md-6`, `navbar-expand-lg`        | prefix syntax `md:col-6`, `lg:navbar-expand`; `xxl` → `2xl`      |
 | Modal / Offcanvas  | portal + wrapper divs + JS focus trap | `Dialog` / `Drawer` on native `<dialog>`, rendered inline        |
@@ -24,7 +24,7 @@ for the CSS side (utilities, Sass, color modes); this document covers what chang
 ## Install
 
 ```sh
-npm i @conventioncatcorp/reactstrap@12 bootstrap@6.0.0-alpha.1
+npm i @conventioncatcorp/reactstrap@12 bootstrap@6.0.0-alpha.2
 # only if you use the Datepicker:
 npm i vanilla-calendar-pro@^3.4.0
 ```
