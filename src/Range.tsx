@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useId,
   useLayoutEffect,
   useRef,
@@ -124,6 +125,35 @@ function Range({
     // oxlint-disable-next-line react/exhaustive-effect-dependencies -- value/min/max/step change what the input settles on
   }, [current, value, min, max, step]);
 
+  // Native form reset restores the input's default value without an `input` event: read it back
+  // once the browser has applied it (the reset event fires first, and may be canceled).
+  const latest = useRef({ current, onValueChange });
+  useLayoutEffect(() => {
+    latest.current = { current, onValueChange };
+  });
+  useEffect(() => {
+    const input = inputRef.current;
+    if (!input) return undefined;
+    const doc = input.ownerDocument;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const onReset = (event: Event) => {
+      if (!input.form || event.target !== input.form) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        const n = input.valueAsNumber;
+        if (event.defaultPrevented || Number.isNaN(n)) return;
+        if (n === latest.current.current) return;
+        setCurrent(n);
+        latest.current.onValueChange?.(n);
+      });
+    };
+    doc.addEventListener('reset', onReset, true);
+    return () => {
+      clearTimeout(timer);
+      doc.removeEventListener('reset', onReset, true);
+    };
+  }, []);
+
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const n = e.currentTarget.valueAsNumber;
     if (!Number.isNaN(n)) {
@@ -180,7 +210,7 @@ function Range({
         aria-invalid={invalid}
       />
       {bubble && (
-        <output
+        <div
           className={mapToCssModules(
             'form-range-bubble tooltip bs-tooltip-top show',
             cssModule,
@@ -191,7 +221,7 @@ function Range({
           <div className={mapToCssModules('tooltip-inner', cssModule)}>
             {formatter ? formatter(current) : String(current)}
           </div>
-        </output>
+        </div>
       )}
       {points.length > 0 && (
         <>

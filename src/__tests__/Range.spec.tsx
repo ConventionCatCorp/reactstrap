@@ -1,5 +1,5 @@
 import { createRef, useState } from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { Range } from '..';
 
 const fill = (el: Element | null) =>
@@ -135,11 +135,46 @@ describe('Range', () => {
     expect(fill(container.firstElementChild)).toBe('1');
   });
 
+  it('should read back the value restored by a native form reset', async () => {
+    const onValueChange = vi.fn();
+    const { container } = render(
+      <form data-testid="form">
+        <Range defaultValue={20} onValueChange={onValueChange} />
+      </form>,
+    );
+    const wrapper = container.querySelector('.form-range');
+    fireEvent.change(screen.getByRole('slider'), { target: { value: '70' } });
+    expect(fill(wrapper)).toBe('0.7');
+    await act(async () => {
+      (screen.getByTestId('form') as HTMLFormElement).reset();
+      await new Promise((resolve) => setTimeout(resolve));
+    });
+    expect(screen.getByRole('slider')).toHaveValue('20');
+    expect(fill(wrapper)).toBe('0.2');
+    expect(onValueChange).toHaveBeenLastCalledWith(20);
+  });
+
+  it('should ignore a canceled form reset', async () => {
+    const { container } = render(
+      <form data-testid="form" onReset={(e) => e.preventDefault()}>
+        <Range defaultValue={20} />
+      </form>,
+    );
+    fireEvent.change(screen.getByRole('slider'), { target: { value: '70' } });
+    await act(async () => {
+      (screen.getByTestId('form') as HTMLFormElement).reset();
+      await new Promise((resolve) => setTimeout(resolve));
+    });
+    expect(screen.getByRole('slider')).toHaveValue('70');
+    expect(fill(container.querySelector('.form-range'))).toBe('0.7');
+  });
+
   it('should render the bubble with the formatted value', () => {
     const { container } = render(
       <Range bubble defaultValue={42} formatter={(n) => `${n}%`} />,
     );
-    const bubble = container.querySelector('output')!;
+    const bubble = container.querySelector<HTMLElement>('.form-range-bubble')!;
+    expect(bubble.tagName).toBe('DIV');
     expect(bubble).toHaveClass('form-range-bubble tooltip bs-tooltip-top show');
     expect(bubble).toHaveAttribute('aria-hidden', 'true');
     expect(bubble.querySelector('.tooltip-arrow')).toBeInTheDocument();
@@ -148,7 +183,7 @@ describe('Range', () => {
 
   it('should not render a bubble by default', () => {
     const { container } = render(<Range />);
-    expect(container.querySelector('output')).toBeNull();
+    expect(container.querySelector('.form-range-bubble')).toBeNull();
   });
 
   it('should render ticks as a datalist and a tick grid', () => {
