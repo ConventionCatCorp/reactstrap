@@ -1,7 +1,6 @@
 import {
   useEffect,
   useRef,
-  type CSSProperties,
   type ElementType,
   type HTMLAttributes,
   type Ref,
@@ -28,7 +27,7 @@ export interface PasswordStrengthWeights {
   uppercase: number;
   /** Contains a digit */
   numbers: number;
-  /** Contains one of `!@#$%^&*(),.?":{}|<>` */
+  /** Contains a punctuation mark, symbol or space */
   special: number;
   /** Contains two of those */
   multipleSpecial: number;
@@ -68,13 +67,6 @@ const LEVELS: readonly PasswordStrengthLevel[] = [
   'strong',
 ];
 
-const COLORS: Record<PasswordStrengthLevel, string> = {
-  weak: 'danger',
-  fair: 'warning',
-  good: 'info',
-  strong: 'success',
-};
-
 const DEFAULT_WEIGHTS: PasswordStrengthWeights = {
   minLength: 1,
   extraLength: 1,
@@ -95,8 +87,8 @@ const DEFAULT_MESSAGES: Record<PasswordStrengthLevel, string> = {
   strong: 'Strong',
 };
 
-const SPECIAL = /[!@#$%^&*(),.?":{}|<>]/;
-const MULTIPLE_SPECIAL = /[!@#$%^&*(),.?":{}|<>].*[!@#$%^&*(),.?":{}|<>]/;
+/** Punctuation, symbols and ordinary spaces count as special characters. */
+const SPECIAL = /[ \p{P}\p{S}]/gu;
 
 /** Bootstrap 6's password score (`strength.ts`): `0` for `''`, else the sum of met criteria. */
 export function scorePassword(
@@ -113,8 +105,9 @@ export function scorePassword(
   if (/[a-z]/.test(password)) score += w.lowercase;
   if (/[A-Z]/.test(password)) score += w.uppercase;
   if (/\d/.test(password)) score += w.numbers;
-  if (SPECIAL.test(password)) score += w.special;
-  if (MULTIPLE_SPECIAL.test(password)) score += w.multipleSpecial;
+  const specialCount = password.match(SPECIAL)?.length ?? 0;
+  if (specialCount >= 1) score += w.special;
+  if (specialCount >= 2) score += w.multipleSpecial;
   if (password.length >= 16) score += w.longPassword;
   return score;
 }
@@ -246,14 +239,6 @@ function PasswordStrength<T extends ElementType = 'div'>({
 
   if (!showText) return meter;
 
-  // Bootstrap's plugin sets an unprefixed `--strength-color` (alpha.1 bug); the CSS reads `--bs-`.
-  const textStyle = strength
-    ? ({
-        '--bs-strength-color': `var(--bs-${COLORS[strength]}-fg)`,
-        ...textProps?.style,
-      } as CSSProperties)
-    : textProps?.style;
-
   return (
     <>
       {meter}
@@ -264,8 +249,8 @@ function PasswordStrength<T extends ElementType = 'div'>({
           classNames(textProps?.className, 'strength-text'),
           cssModule,
         )}
+        // Bootstrap's CSS colors `.strength-text[data-bs-strength]` per level
         data-bs-strength={strength ?? undefined}
-        style={textStyle}
       >
         {strength ? (messages?.[strength] ?? DEFAULT_MESSAGES[strength]) : ''}
       </span>

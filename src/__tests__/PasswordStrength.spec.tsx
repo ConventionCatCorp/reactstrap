@@ -21,6 +21,15 @@ describe('scorePassword', () => {
     expect(scorePassword(password)).toBe(score);
   });
 
+  it.each([
+    ['abc d', 2], // space
+    ['abc-d_e', 3], // punctuation beyond the alpha 1 set
+    ['abc€', 2], // symbol
+    ['abc~+', 3], // two symbols
+  ])('should count any symbol or space in %j as special', (password, score) => {
+    expect(scorePassword(password)).toBe(score);
+  });
+
   it('should apply minLength and weights', () => {
     expect(scorePassword('abcd', { minLength: 4 })).toBe(2);
     expect(scorePassword('abc', { weights: { lowercase: 5 } })).toBe(5);
@@ -78,15 +87,13 @@ describe('PasswordStrength', () => {
     expect(segments()).toEqual([true, true, true, false]);
   });
 
-  it('should render the live text with the prefixed color variable', () => {
+  it('should render the live text, colored by its data-bs-strength', () => {
     render(<PasswordStrength value="abcdefgh" />);
     const text = document.querySelector<HTMLElement>('.strength-text')!;
     expect(text).toHaveTextContent('Weak');
     expect(text).toHaveAttribute('aria-live', 'polite');
     expect(text).toHaveAttribute('data-bs-strength', 'weak');
-    expect(text.style.getPropertyValue('--bs-strength-color')).toBe(
-      'var(--bs-danger-fg)',
-    );
+    expect(text.style.getPropertyValue('--bs-strength-color')).toBe('');
   });
 
   it('should use custom messages and hide the text with showText={false}', () => {
