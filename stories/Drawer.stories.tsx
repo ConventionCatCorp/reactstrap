@@ -18,7 +18,8 @@ export default {
 
   Hidden sidebars for navigation, shopping carts, and more, on a native \`<dialog>\` (was Offcanvas).
   \`responsive="md"\` makes it a drawer only below \`md\`; inside a \`Navbar\` it stays mounted so an
-  expanded navbar shows its content inline (see the Navbar stories).
+  expanded navbar shows its content inline (see the Navbar stories). On touch screens a swipe towards its
+  edge calls \`toggle\`: from the \`DrawerHeader\` when there is one, so the body keeps scrolling.
   `,
       },
     },

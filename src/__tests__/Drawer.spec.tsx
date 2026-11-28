@@ -1,6 +1,6 @@
-import { createRef } from 'react';
-import { act, fireEvent, render } from '@testing-library/react';
-import { Drawer, DrawerBody, Navbar, type DrawerProps } from '..';
+import { createRef, type CSSProperties } from 'react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { Drawer, DrawerBody, DrawerHeader, Navbar, type DrawerProps } from '..';
 import { pressEscape } from '../testUtils';
 
 const html = document.documentElement;
@@ -10,9 +10,23 @@ function getDrawer() {
   return document.querySelector('dialog')!;
 }
 
+/** Touch swipe by `dx`/`dy` starting on `el`. */
+function swipe(el: Element, dx: number, dy = 0, pointerType = 'touch') {
+  const init = { pointerId: 1, pointerType, clientX: 100, clientY: 100 };
+  fireEvent.pointerDown(el, init);
+  fireEvent.pointerUp(el, {
+    ...init,
+    clientX: 100 + dx,
+    clientY: 100 + dy,
+  });
+}
+
+/** Bootstrap's CSS sets this on a responsive drawer from its breakpoint up. */
+const inlineStyle = { '--bs-drawer-inline': '1' } as CSSProperties;
+
 function backdropClick(el: HTMLElement) {
   fireEvent.mouseDown(el);
-  fireEvent.click(el);
+  fireEvent.click(el, { detail: 1 });
 }
 
 describe('Drawer', () => {
@@ -59,12 +73,14 @@ describe('Drawer', () => {
     [{ sheet: true }, 'drawer drawer-start drawer-sheet'],
     [{ translucent: true }, 'drawer drawer-start drawer-translucent'],
     [{ animation: false }, 'drawer drawer-start drawer-instant'],
+    [{ backdrop: false }, 'drawer drawer-start dialog-no-backdrop'],
+    [{ backdrop: false, scrollable: true }, 'drawer drawer-start'],
   ])('%o renders "%s"', (props, classes) => {
     render(<Drawer isOpen {...props} />);
     expect(getDrawer().className).toBe(classes);
   });
 
-  it('renders .hiding, closes immediately and calls onClosed after the transition', () => {
+  it('renders .hiding and keeps [open] until the transition ends, so the backdrop fades out', () => {
     vi.useFakeTimers();
     const onClosed = vi.fn();
     const { rerender } = render(
@@ -73,13 +89,34 @@ describe('Drawer', () => {
     const drawer = getDrawer();
     rerender(<Drawer isOpen={false} onClosed={onClosed} style={slow} />);
     expect(drawer).toHaveClass('hiding');
-    expect(drawer).not.toHaveAttribute('open');
-    expect(html).not.toHaveClass('dialog-open');
+    expect(drawer).toHaveAttribute('open');
+    expect(html).toHaveClass('dialog-open');
     expect(onClosed).not.toHaveBeenCalled();
 
     act(() => vi.advanceTimersByTime(305));
+    expect(drawer).not.toHaveAttribute('open');
+    expect(html).not.toHaveClass('dialog-open');
     expect(onClosed).toHaveBeenCalledTimes(1);
     expect(document.querySelector('dialog')).toBeNull();
+  });
+
+  it('closes right away with animation={false}', () => {
+    const { rerender } = render(
+      <Drawer isOpen animation={false} style={slow} />,
+    );
+    const drawer = getDrawer();
+    rerender(<Drawer isOpen={false} animation={false} style={slow} />);
+    expect(drawer).not.toHaveAttribute('open');
+    expect(html).not.toHaveClass('dialog-open');
+  });
+
+  it.each<[Partial<DrawerProps>, string]>([
+    [{}, 'closerequest'],
+    [{ keyboard: false }, 'none'],
+    [{ scrollable: true, backdrop: false }, 'none'],
+  ])('%o renders closedby="%s"', (props, closedby) => {
+    render(<Drawer isOpen {...props} />);
+    expect(getDrawer()).toHaveAttribute('closedby', closedby);
   });
 
   it('calls onOpened after opening', () => {
@@ -157,6 +194,132 @@ describe('Drawer', () => {
       vi.advanceTimersByTime(20);
     });
     expect(toggle).toHaveBeenCalledTimes(1);
+  });
+
+  describe('swipe to dismiss', () => {
+    it.each<[DrawerProps['direction'], number, number]>([
+      ['start', -50, 0],
+      ['end', 50, 0],
+      ['top', 0, -50],
+      ['bottom', 0, 50],
+      ['fullscreen', 0, 50],
+    ])('%s: swipe (%d, %d) calls toggle', (direction, dx, dy) => {
+      const toggle = vi.fn();
+      render(<Drawer isOpen direction={direction} toggle={toggle} />);
+      swipe(getDrawer(), -dx, -dy);
+      expect(toggle).not.toHaveBeenCalled();
+      swipe(getDrawer(), dx, dy);
+      expect(toggle).toHaveBeenCalledTimes(1);
+    });
+
+    it('mirrors start and end in RTL', () => {
+      const toggle = vi.fn();
+      render(
+        <div dir="rtl">
+          <Drawer isOpen toggle={toggle} />
+        </div>,
+      );
+      swipe(getDrawer(), -50);
+      expect(toggle).not.toHaveBeenCalled();
+      swipe(getDrawer(), 50);
+      expect(toggle).toHaveBeenCalledTimes(1);
+    });
+
+    it('ignores short swipes, the cross axis, mouse and cancelled pointers', () => {
+      const toggle = vi.fn();
+      render(<Drawer isOpen toggle={toggle} />);
+      swipe(getDrawer(), -30);
+      swipe(getDrawer(), -50, 80);
+      swipe(getDrawer(), -50, 0, 'mouse');
+      fireEvent.pointerDown(getDrawer(), {
+        pointerId: 1,
+        pointerType: 'touch',
+        clientX: 100,
+      });
+      fireEvent.pointerCancel(getDrawer(), { pointerId: 1 });
+      fireEvent.pointerUp(getDrawer(), {
+        pointerId: 1,
+        pointerType: 'touch',
+        clientX: 0,
+      });
+      expect(toggle).not.toHaveBeenCalled();
+    });
+
+    it('only swipes from the header when there is one', () => {
+      const toggle = vi.fn();
+      const onPointerDown = vi.fn();
+      render(
+        <Drawer isOpen toggle={toggle} onPointerDown={onPointerDown}>
+          <DrawerHeader>Title</DrawerHeader>
+          <DrawerBody>body</DrawerBody>
+        </Drawer>,
+      );
+      swipe(screen.getByText('body'), -50);
+      expect(toggle).not.toHaveBeenCalled();
+      swipe(screen.getByText('Title'), -50);
+      expect(toggle).toHaveBeenCalledTimes(1);
+      expect(onPointerDown).toHaveBeenCalledTimes(2);
+    });
+
+    it('does nothing while closing', () => {
+      const toggle = vi.fn();
+      const { rerender } = render(
+        <Drawer isOpen toggle={toggle} style={slow} />,
+      );
+      rerender(<Drawer isOpen={false} toggle={toggle} style={slow} />);
+      swipe(getDrawer(), -50);
+      expect(toggle).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('responsive drawer shown inline', () => {
+    it('drops the dialog semantics while closed, re-checked on resize', () => {
+      vi.useFakeTimers();
+      render(
+        <Drawer
+          responsive="md"
+          unmountOnClose={false}
+          labelledBy="title"
+          aria-describedby="desc"
+          style={inlineStyle}
+        />,
+      );
+      const drawer = getDrawer();
+      expect(drawer).toHaveAttribute('role', 'presentation');
+      expect(drawer).not.toHaveAttribute('aria-labelledby');
+      expect(drawer).not.toHaveAttribute('aria-describedby');
+
+      // Viewport shrinks below the breakpoint.
+      drawer.style.removeProperty('--bs-drawer-inline');
+      act(() => {
+        window.dispatchEvent(new Event('resize'));
+        vi.advanceTimersByTime(20);
+      });
+      expect(drawer).not.toHaveAttribute('role');
+      expect(drawer).toHaveAttribute('aria-labelledby', 'title');
+      expect(drawer).toHaveAttribute('aria-describedby', 'desc');
+    });
+
+    it('keeps the dialog semantics below the breakpoint', () => {
+      render(
+        <Drawer responsive="md" unmountOnClose={false} labelledBy="title" />,
+      );
+      expect(getDrawer()).not.toHaveAttribute('role');
+      expect(getDrawer()).toHaveAttribute('aria-labelledby', 'title');
+    });
+
+    it('asks to close when opened while inline', () => {
+      const toggle = vi.fn();
+      render(
+        <Drawer
+          isOpen
+          responsive="md"
+          toggle={toggle}
+          style={{ ...inlineStyle, position: 'fixed' }}
+        />,
+      );
+      expect(toggle).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('closes and unlocks when unmounted while open', () => {

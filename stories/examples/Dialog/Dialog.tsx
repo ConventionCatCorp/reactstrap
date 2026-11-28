@@ -32,7 +32,7 @@ export default {
     },
     size: {
       control: { type: 'select' },
-      options: ['', 'sm', 'lg', 'xl'],
+      options: ['', 'sm', 'lg', 'xl', '2xl'],
     },
   },
 } satisfies StoryObj<typeof Example>;

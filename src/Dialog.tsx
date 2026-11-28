@@ -26,8 +26,8 @@ export interface DialogProps extends Omit<
    */
   animation?: 'fade' | 'slide-up' | 'slide-down' | false;
   /**
-   * Backdrop click: `true` calls `toggle`, `'static'` plays the bounce animation, `false` ignores it.
-   * The `::backdrop` itself is always shown for a modal dialog.
+   * Backdrop click: `true` calls `toggle`, `'static'` plays the bounce animation, `false` ignores it
+   * and makes the `::backdrop` transparent (`.dialog-no-backdrop`; the page behind stays inert).
    * @default true
    */
   backdrop?: boolean | 'static';
@@ -49,7 +49,8 @@ export interface DialogProps extends Omit<
   /** Whether the dialog is open */
   isOpen?: boolean;
   /**
-   * Escape calls `toggle`; otherwise it plays the bounce animation.
+   * Escape calls `toggle`; otherwise it plays the bounce animation and the browser sends no close
+   * request (`closedby="none"`).
    * @default true
    */
   keyboard?: boolean;
@@ -73,8 +74,8 @@ export interface DialogProps extends Omit<
   returnFocusAfterClose?: boolean;
   /** Scroll `.dialog-body` instead of the page when content is tall */
   scrollable?: boolean;
-  /** Width: `.dialog-sm`, `.dialog-lg` or `.dialog-xl` */
-  size?: 'sm' | 'lg' | 'xl';
+  /** Width: `.dialog-sm`, `.dialog-lg`, `.dialog-xl` or `.dialog-2xl` */
+  size?: 'sm' | 'lg' | 'xl' | '2xl';
   /** Called to request open/close (Escape, backdrop click, browser close) */
   toggle?: DialogToggle;
   /**
@@ -148,6 +149,7 @@ function Dialog({
         [`dialog-${animation}`]:
           animation === 'slide-up' || animation === 'slide-down',
         'dialog-nonmodal': !modal,
+        'dialog-no-backdrop': modal && backdrop === false,
         'dialog-static': base.bouncing,
         hiding: base.hiding,
       },
@@ -158,6 +160,7 @@ function Dialog({
   return renderDialog(
     <dialog
       aria-labelledby={labelledBy}
+      closedby={base.closedBy}
       {...attributes}
       {...composeDialogHandlers(
         { onCancel, onClose, onClick, onKeyDown, onMouseDown },

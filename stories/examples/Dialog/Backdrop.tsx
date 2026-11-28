@@ -8,7 +8,7 @@ export default {
     docs: {
       description: {
         story:
-          'With `backdrop="static"` a backdrop click plays a bounce instead of closing; `keyboard={false}` does the same for Escape. `backdrop={false}` ignores backdrop clicks.',
+          'With `backdrop="static"` a backdrop click plays a bounce instead of closing; `keyboard={false}` does the same for Escape. `backdrop={false}` ignores backdrop clicks and makes the backdrop transparent; the page behind stays inert.',
       },
       source: {
         code: BackdropExample,

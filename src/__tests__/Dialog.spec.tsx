@@ -14,7 +14,7 @@ function getDialog() {
 
 function backdropClick(dialog: HTMLElement, mouseDownOn: Element = dialog) {
   fireEvent.mouseDown(mouseDownOn);
-  fireEvent.click(dialog);
+  fireEvent.click(dialog, { detail: 1 });
 }
 
 describe('Dialog', () => {
@@ -61,6 +61,8 @@ describe('Dialog', () => {
   it.each<[Partial<DialogProps>, string]>([
     [{ size: 'sm' }, 'dialog-sm'],
     [{ size: 'xl' }, 'dialog-xl'],
+    [{ size: '2xl' }, 'dialog-2xl'],
+    [{ backdrop: false }, 'dialog-no-backdrop'],
     [{ fullscreen: true }, 'dialog-fullscreen'],
     [{ fullscreen: 'sm' }, 'sm-down:dialog-fullscreen'],
     [{ fullscreen: 'xxl' }, '2xl-down:dialog-fullscreen'],
@@ -76,6 +78,16 @@ describe('Dialog', () => {
   it('renders no animation class for the default fade', () => {
     render(<Dialog isOpen />);
     expect(getDialog().className).toBe('dialog');
+  });
+
+  it.each<[Partial<DialogProps>, string]>([
+    [{}, 'closerequest'],
+    [{ keyboard: false }, 'none'],
+    [{ modal: false }, 'none'],
+    [{ closedby: 'any' }, 'any'],
+  ])('%o renders closedby="%s"', (props, closedby) => {
+    render(<Dialog isOpen {...props} />);
+    expect(getDialog()).toHaveAttribute('closedby', closedby);
   });
 
   it('calls onOpened after opening', () => {
@@ -165,6 +177,42 @@ describe('Dialog', () => {
       act(() => vi.advanceTimersByTime(305));
       expect(getDialog()).not.toHaveClass('dialog-static');
     });
+
+    it('bounces on keydown with keyboard={false} and stops the close request', () => {
+      const toggle = vi.fn();
+      render(<Dialog isOpen toggle={toggle} keyboard={false} {...slow} />);
+      const allowed = fireEvent.keyDown(getDialog(), { key: 'Escape' });
+      expect(allowed).toBe(false);
+      expect(toggle).not.toHaveBeenCalled();
+      expect(getDialog()).toHaveClass('dialog-static');
+    });
+
+    it('leaves Escape keydown to cancel with keyboard', () => {
+      const toggle = vi.fn();
+      render(<Dialog isOpen toggle={toggle} />);
+      expect(fireEvent.keyDown(getDialog(), { key: 'Escape' })).toBe(true);
+      expect(toggle).not.toHaveBeenCalled();
+    });
+
+    it("ignores a nested dialog's cancel, close and Escape", () => {
+      const outer = vi.fn();
+      const inner = vi.fn();
+      render(
+        <Dialog isOpen toggle={outer} data-testid="outer">
+          <Dialog isOpen toggle={inner} data-testid="inner" />
+          <Dialog isOpen modal={false} toggle={inner} data-testid="nonmodal" />
+        </Dialog>,
+      );
+      const innerDialog = screen.getByTestId('inner') as HTMLDialogElement;
+      pressEscape(innerDialog);
+      expect(inner).toHaveBeenCalledTimes(1);
+      fireEvent.keyDown(screen.getByTestId('nonmodal'), { key: 'Escape' });
+      expect(inner).toHaveBeenCalledTimes(2);
+      act(() => innerDialog.close());
+      expect(inner).toHaveBeenCalledTimes(3);
+      expect(outer).not.toHaveBeenCalled();
+      expect(screen.getByTestId('outer')).toHaveAttribute('open');
+    });
   });
 
   describe('backdrop click', () => {
@@ -212,6 +260,28 @@ describe('Dialog', () => {
       expect(getDialog()).toHaveClass('dialog-static');
       act(() => vi.advanceTimersByTime(305));
       expect(getDialog()).not.toHaveClass('dialog-static');
+    });
+
+    it("ignores clicks on the dialog's own box (padding)", () => {
+      const toggle = vi.fn();
+      render(<Dialog isOpen toggle={toggle} />);
+      const dialog = getDialog();
+      dialog.getBoundingClientRect = () => new DOMRect(10, 10, 100, 100);
+      fireEvent.mouseDown(dialog, { clientX: 50, clientY: 50 });
+      fireEvent.click(dialog, { clientX: 50, clientY: 50, detail: 1 });
+      expect(toggle).not.toHaveBeenCalled();
+      backdropClick(dialog);
+      expect(toggle).toHaveBeenCalledTimes(1);
+    });
+
+    it('ignores keyboard-generated clicks and secondary buttons', () => {
+      const toggle = vi.fn();
+      render(<Dialog isOpen toggle={toggle} />);
+      fireEvent.mouseDown(getDialog());
+      fireEvent.click(getDialog(), { detail: 0 });
+      fireEvent.mouseDown(getDialog(), { button: 2 });
+      fireEvent.click(getDialog(), { detail: 1 });
+      expect(toggle).not.toHaveBeenCalled();
     });
 
     it('does nothing with backdrop={false}', () => {
@@ -337,6 +407,121 @@ describe('Dialog', () => {
       close.focus();
       await userEvent.click(close);
       expect(screen.getByText('Open')).not.toHaveFocus();
+    });
+
+    it('leaves focus that moved outside the dialog alone', () => {
+      const outside = document.createElement('input');
+      document.body.appendChild(outside);
+      const opener = document.createElement('button');
+      document.body.appendChild(opener);
+      opener.focus();
+      const { rerender } = render(<Dialog isOpen animation={false} />);
+      outside.focus();
+      rerender(<Dialog animation={false} />);
+      expect(outside).toHaveFocus();
+      outside.remove();
+      opener.remove();
+    });
+  });
+
+  describe('scroll lock', () => {
+    const scrollbar = 15;
+    let restore: () => void;
+
+    beforeEach(() => {
+      // jsdom has no layout: the root grows by the scrollbar once `dialog-open` hides it.
+      const offsetWidth = Object.getOwnPropertyDescriptor(
+        HTMLElement.prototype,
+        'offsetWidth',
+      )!;
+      const clientWidth = Object.getOwnPropertyDescriptor(
+        Element.prototype,
+        'clientWidth',
+      )!;
+      const width = (el: HTMLElement) =>
+        (el === html || el.classList.contains('fixed-top')) &&
+        !html.classList.contains('dialog-open')
+          ? 1000 - scrollbar
+          : 1000;
+      Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
+        configurable: true,
+        get(this: HTMLElement) {
+          return width(this);
+        },
+      });
+      Object.defineProperty(Element.prototype, 'clientWidth', {
+        configurable: true,
+        get(this: HTMLElement) {
+          return width(this);
+        },
+      });
+      restore = () => {
+        Object.defineProperty(
+          HTMLElement.prototype,
+          'offsetWidth',
+          offsetWidth,
+        );
+        Object.defineProperty(Element.prototype, 'clientWidth', clientWidth);
+      };
+    });
+
+    afterEach(() => {
+      restore();
+      html.removeAttribute('style');
+    });
+
+    it('pads the root and full-width fixed content by the scrollbar width', () => {
+      const navbar = document.createElement('nav');
+      navbar.className = 'fixed-top';
+      navbar.style.position = 'fixed';
+      navbar.style.marginRight = '2px';
+      document.body.appendChild(navbar);
+      const { rerender } = render(<Dialog isOpen animation={false} />);
+      expect(html.style.getPropertyValue('padding-right')).toBe('15px');
+      expect(html.style.getPropertyPriority('padding-right')).toBe('important');
+      expect(navbar.style.getPropertyValue('margin-right')).toBe('17px');
+
+      rerender(<Dialog animation={false} />);
+      expect(html.style.getPropertyValue('padding-right')).toBe('');
+      expect(navbar.style.getPropertyValue('margin-right')).toBe('2px');
+      expect(navbar.style.getPropertyPriority('margin-right')).toBe('');
+      navbar.remove();
+    });
+
+    it('keeps the compensation until the last stacked dialog closes', () => {
+      const { rerender } = render(
+        <>
+          <Dialog isOpen animation={false} />
+          <Dialog isOpen animation={false} />
+        </>,
+      );
+      expect(html.style.paddingRight).toBe('15px');
+      rerender(
+        <>
+          <Dialog isOpen animation={false} />
+          <Dialog animation={false} />
+        </>,
+      );
+      expect(html.style.paddingRight).toBe('15px');
+      rerender(
+        <>
+          <Dialog animation={false} />
+          <Dialog animation={false} />
+        </>,
+      );
+      expect(html.style.paddingRight).toBe('');
+      expect(html).not.toHaveClass('dialog-open');
+    });
+
+    it('releases the lock when the open dialog is removed from the DOM', async () => {
+      const target = document.createElement('div');
+      document.body.appendChild(target);
+      render(<Dialog isOpen container={target} />);
+      expect(html).toHaveClass('dialog-open');
+      target.remove();
+      await act(() => Promise.resolve());
+      expect(html).not.toHaveClass('dialog-open');
+      expect(html.style.paddingRight).toBe('');
     });
   });
 

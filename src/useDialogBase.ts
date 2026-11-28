@@ -18,24 +18,121 @@ import { afterTransition, canUseDOM, getTarget, type Target } from './utils';
 /** Toggle callback of `Dialog`/`Drawer`: called with the click, keydown, `cancel` or `close` event. */
 export type DialogToggle = KeyboardEventHandler<any> | MouseEventHandler<any>;
 
-// Open modal dialogs per `<html>` class (`dialog-open`, or its CSS-module name). The class stays while
-// any of them is open, like Bootstrap's `dialog[open]:modal` check.
-const scrollLocks = new Map<string, number>();
+// Page scroll lock, after Bootstrap 6's `util/scroll-lock`: shared by every open dialog that locks
+// scroll, released when the last one closes, is removed from the DOM or loses `open` natively.
+// Bootstrap 6 has no global `scrollbar-gutter: stable`, so the scrollbar space the root releases is
+// given back as root padding, and as margin on full-width fixed content (which uses the viewport).
+const FIXED_CONTENT = '.fixed-top, .fixed-bottom, .is-fixed';
 
-function lockScroll(cls: string) {
-  const count = scrollLocks.get(cls) ?? 0;
-  scrollLocks.set(cls, count + 1);
-  if (count === 0) document.documentElement.classList.add(cls);
+interface StyleChange {
+  element: HTMLElement;
+  property: string;
+  value: string;
+  priority: string;
 }
 
-function unlockScroll(cls: string) {
-  const count = (scrollLocks.get(cls) ?? 1) - 1;
-  if (count > 0) {
-    scrollLocks.set(cls, count);
+const scrollLockOwners = new Set<HTMLDialogElement>();
+let scrollLock: {
+  /** Lock classes added to `<html>` (not there before), removed on release. */
+  classes: string[];
+  changes: StyleChange[];
+  observer: MutationObserver | null;
+} | null = null;
+
+function releaseUnusedScrollLock() {
+  for (const owner of scrollLockOwners) {
+    if (!owner.isConnected || !owner.open) scrollLockOwners.delete(owner);
+  }
+  if (scrollLockOwners.size > 0 || !scrollLock) return;
+  const { classes, changes, observer } = scrollLock;
+  scrollLock = null;
+  observer?.disconnect();
+  for (const { element, property, value, priority } of changes) {
+    if (value) element.style.setProperty(property, value, priority);
+    else element.style.removeProperty(property);
+  }
+  document.documentElement.classList.remove(...classes);
+}
+
+function lockScroll(owner: HTMLDialogElement, cls: string) {
+  releaseUnusedScrollLock();
+  if (scrollLockOwners.has(owner)) return;
+  scrollLockOwners.add(owner);
+  const root = document.documentElement;
+  if (scrollLock) {
+    // Another dialog holds the lock; only a different (CSS-module) class is new.
+    if (!root.classList.contains(cls)) {
+      root.classList.add(cls);
+      scrollLock.classes.push(cls);
+    }
     return;
   }
-  scrollLocks.delete(cls);
-  document.documentElement.classList.remove(cls);
+
+  const alreadyLocked = root.classList.contains(cls);
+  const initialWidth = root.offsetWidth;
+  const viewportWidth = root.clientWidth;
+  const initialLeft =
+    root.getBoundingClientRect().left + root.clientLeft + window.scrollX;
+  const fixed = Array.from(
+    document.querySelectorAll<HTMLElement>(FIXED_CONTENT),
+    (element) => ({ element, width: element.offsetWidth }),
+  ).filter(
+    ({ element }) =>
+      !element.closest('dialog') &&
+      window.getComputedStyle(element).position === 'fixed' &&
+      element.clientWidth >= viewportWidth,
+  );
+
+  root.classList.add(cls);
+
+  // Layout boxes, not clientWidth: an app's own stable gutter keeps the root box the same size.
+  const width = Math.max(0, root.offsetWidth - initialWidth);
+  const lockedLeft =
+    root.getBoundingClientRect().left + root.clientLeft + window.scrollX;
+  // RTL scrollbars sit on either side, depending on browser and OS.
+  const side = initialLeft > lockedLeft ? 'left' : 'right';
+  const adjustments: [HTMLElement, string, number][] = [];
+  if (width > 0) adjustments.push([root, `padding-${side}`, width]);
+  for (const { element, width: before } of fixed) {
+    const grown = element.offsetWidth - before;
+    if (grown > 0) adjustments.push([element, `margin-${side}`, grown]);
+  }
+
+  // All geometry is read; now write.
+  const changes = adjustments.map(([element, property, offset]) => {
+    const current =
+      Number.parseFloat(
+        window.getComputedStyle(element).getPropertyValue(property),
+      ) || 0;
+    return {
+      element,
+      property,
+      value: element.style.getPropertyValue(property),
+      priority: element.style.getPropertyPriority(property),
+      adjusted: `${current + offset}px`,
+    };
+  });
+  for (const { element, property, adjusted } of changes) {
+    element.style.setProperty(property, adjusted, 'important');
+  }
+
+  // A dialog removed from the DOM, or closed natively, ends the modal without a `close` we see.
+  const observer =
+    typeof MutationObserver === 'undefined'
+      ? null
+      : new MutationObserver(releaseUnusedScrollLock);
+  observer?.observe(root, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['open'],
+  });
+  scrollLock = { classes: alreadyLocked ? [] : [cls], changes, observer };
+}
+
+function unlockScroll(owner: HTMLDialogElement) {
+  scrollLockOwners.delete(owner);
+  releaseUnusedScrollLock();
 }
 
 export interface DialogBaseOptions {
@@ -43,17 +140,17 @@ export interface DialogBaseOptions {
   toggle: DialogToggle | undefined;
   /** `showModal()` (top layer, backdrop, inert page) rather than `show()`. */
   modal: boolean;
-  /** Put `scrollLockClass` on `<html>` while open. */
+  /** Put `scrollLockClass` on `<html>` while open and compensate the released scrollbar space. */
   preventScroll: boolean;
   /** Class that locks page scroll (`dialog-open`, mapped through the CSS module). */
   scrollLockClass: string;
-  /** Escape closes; otherwise it bounces. */
+  /** Escape closes; otherwise a modal dialog bounces. */
   keyboard: boolean;
   /** `true`: backdrop click closes; `'static'`: it bounces; `false`: it does nothing. */
   backdrop: boolean | 'static';
   /**
-   * Keep the dialog open (top layer, `::backdrop`) until the `.hiding` transition ends. Dialog does
-   * when animated; Drawer never does (its CSS keeps it displayed while closing).
+   * Keep the dialog open (top layer, `::backdrop`) until the `.hiding` transition ends. Bootstrap's
+   * CSS renders a closed dialog or drawer `display: none`, so animated ones need this to animate out.
    */
   deferClose: boolean;
   unmountOnClose: boolean;
@@ -73,6 +170,11 @@ export interface DialogBase {
   bouncing: boolean;
   /** Start the static bounce. */
   bounce: () => void;
+  /**
+   * `closedby` for the `<dialog>`: `closerequest` for a modal one with `keyboard`, else `none`, so
+   * the browser sends no close request (Escape, back gesture) the component would have to refuse.
+   */
+  closedBy: 'closerequest' | 'none';
   /** Handlers for the `<dialog>`. */
   handlers: {
     onCancel: (event: SyntheticEvent<HTMLDialogElement>) => void;
@@ -115,9 +217,9 @@ export function useDialogBase(options: DialogBaseOptions): DialogBase {
   });
 
   const triggerRef = useRef<Element | null>(null);
-  const lockRef = useRef<string | null>(null);
+  const lockRef = useRef<HTMLDialogElement | null>(null);
   const openedAsModal = useRef(false);
-  const mouseDownTarget = useRef<EventTarget | null>(null);
+  const backdropPress = useRef(false);
 
   const release = useCallback(() => {
     if (lockRef.current) unlockScroll(lockRef.current);
@@ -149,9 +251,9 @@ export function useDialogBase(options: DialogBaseOptions): DialogBase {
       if (modal) el.showModal();
       else el.show();
     }
-    if (preventScroll && !lockRef.current) {
-      lockRef.current = scrollLockClass;
-      lockScroll(scrollLockClass);
+    if (preventScroll && !lockRef.current && el.open) {
+      lockRef.current = el;
+      lockScroll(el, scrollLockClass);
     }
     return afterTransition(el, () => latest.current.onOpened?.());
   }, [isOpen]);
@@ -167,8 +269,16 @@ export function useDialogBase(options: DialogBaseOptions): DialogBase {
       if (latest.current.unmountOnClose) setMounted(false);
       const trigger = triggerRef.current as HTMLElement | null;
       triggerRef.current = null;
-      if (latest.current.returnFocusAfterClose && trigger?.isConnected) {
-        trigger.focus?.();
+      // Don't take focus back from wherever the user moved it meanwhile.
+      const { activeElement, body } = document;
+      if (
+        latest.current.returnFocusAfterClose &&
+        trigger?.isConnected &&
+        (!activeElement ||
+          activeElement === body ||
+          el?.contains(activeElement))
+      ) {
+        trigger.focus?.({ preventScroll: true });
       }
       latest.current.onClosed?.();
     });
@@ -192,6 +302,8 @@ export function useDialogBase(options: DialogBaseOptions): DialogBase {
 
   const handlers: DialogBase['handlers'] = {
     onCancel(event) {
+      // React dispatches a nested dialog's `cancel` to its ancestors too.
+      if (event.target !== event.currentTarget) return;
       // Escape on a modal dialog: never let the browser close it, the `isOpen` prop decides.
       event.preventDefault();
       if (latest.current.keyboard) toggle(event);
@@ -199,28 +311,52 @@ export function useDialogBase(options: DialogBaseOptions): DialogBase {
     },
     onClose(event) {
       // Closed by something other than us (Chrome's close watcher force-closes after repeated Escape).
-      if (!latest.current.isOpen) return;
+      if (event.target !== event.currentTarget || !latest.current.isOpen) {
+        return;
+      }
       openedAsModal.current = false;
       release();
       toggle(event);
     },
     onKeyDown(event) {
-      // Non-modal dialogs get no `cancel` event.
-      if (event.key !== 'Escape' || openedAsModal.current) return;
-      event.preventDefault();
-      if (latest.current.keyboard) toggle(event);
-    },
-    onMouseDown(event) {
-      mouseDownTarget.current = event.target;
-    },
-    onClick(event) {
-      // A click on the `<dialog>` itself is a click on its `::backdrop`. Ignore drags that started
-      // inside (text selection, scrollbars).
       const el = event.currentTarget;
       if (
+        event.key !== 'Escape' ||
+        event.defaultPrevented ||
+        !el.open ||
+        (event.target as Element).closest('dialog') !== el
+      ) {
+        return;
+      }
+      const { keyboard } = latest.current;
+      // A modal dialog gets `cancel` for it.
+      if (openedAsModal.current && keyboard) return;
+      // Non-modal dialogs get no `cancel`. With `keyboard={false}` (`closedby="none"`, or a browser
+      // without it) the prevented keydown also stops the browser's close request.
+      event.preventDefault();
+      if (keyboard) toggle(event);
+      else if (openedAsModal.current) bounce();
+    },
+    onMouseDown(event) {
+      const el = event.currentTarget;
+      backdropPress.current =
+        event.button === 0 &&
+        event.target === el &&
+        isOutside(el, event.clientX, event.clientY);
+    },
+    onClick(event) {
+      // The browser targets a `::backdrop` click at the `<dialog>`; one within its box hit the
+      // dialog's own padding. Ignore drags that started inside (text selection, scrollbars) and
+      // keyboard-generated clicks (`detail` 0).
+      const el = event.currentTarget;
+      const pressed = backdropPress.current;
+      backdropPress.current = false;
+      if (
+        !pressed ||
+        !event.detail ||
         event.target !== el ||
-        mouseDownTarget.current !== el ||
-        !openedAsModal.current
+        !openedAsModal.current ||
+        !isOutside(el, event.clientX, event.clientY)
       ) {
         return;
       }
@@ -236,31 +372,87 @@ export function useDialogBase(options: DialogBaseOptions): DialogBase {
     hiding,
     bouncing,
     bounce,
+    closedBy: options.modal && options.keyboard ? 'closerequest' : 'none',
     handlers,
   };
 }
 
-/** Set `ref` to `node`; returns how to unset it. */
+function isOutside(el: Element, x: number, y: number) {
+  const { left, right, top, bottom } = el.getBoundingClientRect();
+  return x < left || x >= right || y < top || y >= bottom;
+}
 
-/** Close an open drawer that stops being `position: fixed` (an expanding navbar shows it inline). */
-export function useCloseWhenStatic(
+/** A responsive drawer from its breakpoint up: Bootstrap's CSS shows it inline. */
+function isDrawerInline(el: Element) {
+  return (
+    window
+      .getComputedStyle(el)
+      .getPropertyValue('--bs-drawer-inline')
+      .trim() === '1'
+  );
+}
+
+export interface DrawerLayoutOptions {
+  /** `responsive` drawer: track whether it shows inline. */
+  responsive: boolean;
+  /** The `<dialog>` is rendered. */
+  mounted: boolean;
+  /** Open and not closing: close it when it shows inline. */
+  active: boolean;
+  close: () => void;
+}
+
+/**
+ * Whether a responsive drawer shows inline right now, re-checked on window resize. Closes an open
+ * drawer that shows inline or stops being `position: fixed` (an expanding navbar shows it inline).
+ */
+export function useDrawerLayout(
   ref: RefObject<HTMLElement | null>,
-  active: boolean,
-  close: () => void,
-) {
+  { responsive, mounted, active, close }: DrawerLayoutOptions,
+): boolean {
+  const [inline, setInline] = useState(false);
   const closeRef = useRef(close);
   useLayoutEffect(() => {
     closeRef.current = close;
   });
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!responsive || !mounted || !el) {
+      setInline(false);
+      return undefined;
+    }
+    let frame: number | null = null;
+    const update = () => setInline(isDrawerInline(el));
+    const onResize = () => {
+      if (frame !== null) cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        frame = null;
+        update();
+      });
+    };
+    update();
+    window.addEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      if (frame !== null) cancelAnimationFrame(frame);
+    };
+  }, [ref, responsive, mounted]);
+
   useLayoutEffect(() => {
     const el = ref.current;
     if (!active || !el) return undefined;
+    // Bootstrap won't open an inline drawer; opened anyway, it closes again.
+    if (isDrawerInline(el)) closeRef.current();
     let frame: number | null = null;
     const check = () => {
       if (frame !== null) cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         frame = null;
-        if (window.getComputedStyle(el).position !== 'fixed') {
+        if (
+          isDrawerInline(el) ||
+          window.getComputedStyle(el).position !== 'fixed'
+        ) {
           closeRef.current();
         }
       });
@@ -278,6 +470,8 @@ export function useCloseWhenStatic(
       if (frame !== null) cancelAnimationFrame(frame);
     };
   }, [ref, active]);
+
+  return inline;
 }
 
 /**
