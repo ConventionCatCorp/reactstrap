@@ -97,6 +97,11 @@ function resolveCollapseBelow(value: number | string): number {
   return Number.parseFloat(css) || 0;
 }
 
+/** Indices whose `keep` flag equals `value`. */
+function candidatesOf(keep: boolean[], value: boolean) {
+  return keep.flatMap((k, i) => (k === value ? [i] : []));
+}
+
 function sameList(a: number[], b: number[]) {
   return a.length === b.length && a.every((v, i) => v === b[i]);
 }
@@ -178,7 +183,7 @@ function NavOverflow({
       wrapper.clientWidth -
       (Number.parseFloat(style.paddingInlineStart) || 0) -
       (Number.parseFloat(style.paddingInlineEnd) || 0);
-    const candidates = items.map((_, i) => i).filter((i) => !keep[i]);
+    const candidates = candidatesOf(keep, false);
     const collapse = resolveCollapseBelow(collapseBelow);
 
     let next: number[];
@@ -186,22 +191,30 @@ function NavOverflow({
       next = candidates;
     } else {
       const gap = Number.parseFloat(getComputedStyle(nav).columnGap) || 0;
+      // Each width counts the gap after its item; the last visible item has none, so the space
+      // gets that one gap back.
       const width = (i: number) => (lis[i]?.offsetWidth ?? 0) + gap;
-      const keepWidth = items.reduce(
-        (sum, _, i) => (keep[i] ? sum + width(i) : sum),
-        0,
-      );
-      const toggleWidth = toggleLi ? toggleLi.offsetWidth + gap : 0;
-      const limit = available - keepWidth - toggleWidth;
-      let used = 0;
+      const widthOf = (indices: number[]) =>
+        indices.reduce((sum, i) => sum + width(i), 0);
+      const keepWidth = widthOf(candidatesOf(keep, true));
+      const space = available - keepWidth + gap;
       next = [];
-      for (const i of candidates) {
-        used += width(i);
-        // A pixel of slack for sub-pixel rounding.
-        if (used > limit + 1) next.push(i);
-      }
-      if (items.length - next.length < threshold && items.length > threshold) {
-        next = candidates.filter((i) => i >= threshold);
+      // A pixel of slack for sub-pixel rounding. When every item fits, the toggle stays hidden
+      // and takes no room.
+      if (widthOf(candidates) > space + 1) {
+        const toggleWidth = toggleLi ? toggleLi.offsetWidth + gap : 0;
+        const limit = space - toggleWidth;
+        let used = 0;
+        for (const i of candidates) {
+          used += width(i);
+          if (used > limit + 1) next.push(i);
+        }
+        if (
+          items.length - next.length < threshold &&
+          items.length > threshold
+        ) {
+          next = candidates.filter((i) => i >= threshold);
+        }
       }
     }
 

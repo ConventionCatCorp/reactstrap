@@ -137,7 +137,8 @@ describe('NavOverflow', () => {
     const onOverflow = vi.fn();
     wrapperWidth = 400;
     renderNav({ onOverflow });
-    // limit = 400 − (50 + 10) = 340: 110, 220, 330 fit; 440 doesn't.
+    // 550 > 400 + 10, so the toggle shows: limit = 410 − (50 + 10) = 350: 110, 220, 330 fit;
+    // 440 doesn't.
     expect(overflowed()).toEqual(['Four', 'Five']);
     expect(moreItem()).not.toHaveClass('d-none');
     expect(onOverflow).toHaveBeenLastCalledWith({
@@ -152,6 +153,19 @@ describe('NavOverflow', () => {
     expect(items.map((i) => i.textContent)).toEqual(['Four', 'Five']);
     expect(items[0]).toHaveClass('menu-item');
     expect(items[0]).toHaveAttribute('href', '#4');
+  });
+
+  it('reserves no room for the toggle when every item fits', () => {
+    // 5 × (100 + 10) = 550 fits in 540 + the last item's unused gap; reserving the toggle's 60
+    // up front would have moved Five.
+    wrapperWidth = 540;
+    renderNav();
+    expect(overflowed()).toEqual([]);
+    expect(moreItem()).toHaveClass('d-none');
+    // 550 > 538 + 10 + 1: the toggle shows, limit = 548 − 60 = 488
+    resize(538);
+    expect(overflowed()).toEqual(['Five']);
+    expect(moreItem()).not.toHaveClass('d-none');
   });
 
   it('re-measures on wrapper resize and closes the menu when the set changes', async () => {
@@ -205,7 +219,7 @@ describe('NavOverflow', () => {
         </>
       ),
     });
-    // limit = 400 − 110 − 60 = 230: One, Two fit.
+    // limit = 400 − 110 + 10 − 60 = 240: One, Two fit.
     expect(overflowed()).toEqual(['Three', 'Four']);
     expect(navItem('Five')).toHaveClass('nav-overflow-keep');
   });
@@ -227,7 +241,7 @@ describe('NavOverflow', () => {
 
   it('items with a menu become a menu toggle in the nav and a Submenu in "More"', async () => {
     const user = userEvent.setup();
-    wrapperWidth = 100;
+    wrapperWidth = 50;
     renderNav({
       children: (
         <NavOverflowItem
@@ -286,7 +300,7 @@ describe('NavOverflow', () => {
   it('calls item onClick from the menu', async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
-    wrapperWidth = 100;
+    wrapperWidth = 50;
     renderNav({
       children: <NavOverflowItem onClick={onClick}>Act</NavOverflowItem>,
     });
