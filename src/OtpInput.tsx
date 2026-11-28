@@ -6,10 +6,12 @@ import {
   useState,
   type ChangeEvent,
   type ClipboardEvent,
+  type CompositionEvent,
   type CSSProperties,
   type FocusEvent,
   type InputHTMLAttributes,
   type KeyboardEvent,
+  type MouseEvent,
   type PointerEvent,
   type Ref,
   type SyntheticEvent,
@@ -48,7 +50,7 @@ export interface OtpInputOwnProps {
   /** Native `maxlength`, used as the length when `length` is unset */
   maxLength?: number;
   /**
-   * Accepted characters; sets `inputmode` and `pattern` and filters input
+   * Accepted characters; sets the default `inputmode` and `pattern` and filters input
    * @default 'numeric'
    */
   type?: OtpInputType;
@@ -63,6 +65,8 @@ export interface OtpInputOwnProps {
   separator?: string;
   /** Join the slots into one field (`.otp-connected`) */
   connected?: boolean;
+  /** Leave room at the inline end for a password manager badge (`.otp-badge-space`) */
+  badgeSpace?: boolean;
   /** Size (`.otp-sm` / `.otp-lg`) */
   bsSize?: Size;
   /** Adds `.is-valid` */
@@ -71,12 +75,14 @@ export interface OtpInputOwnProps {
   invalid?: boolean;
   /** Controlled value */
   value?: string;
-  /** Initial value when uncontrolled */
+  /** Initial value when uncontrolled; native form reset restores it */
   defaultValue?: string;
   /** Called with the sanitized value on every change */
   onChange?: (value: string) => void;
-  /** Called when an edit fills every slot */
+  /** Called when an edit fills every slot with a value that differs from the last complete one */
   onComplete?: (value: string) => void;
+  /** Rewrites pasted text before it is filtered, e.g. to map look-alike characters */
+  pasteTransformer?: (text: string) => string;
   /** Ref to the native input */
   innerRef?: Ref<HTMLInputElement>;
   cssModule?: CSSModule;
@@ -90,12 +96,16 @@ export type OtpInputProps = OtpInputOwnProps &
 /** Caret placement applied after the next commit: a slot (`_selectSlot`) or a raw collapsed caret. */
 type PendingSelection = { slot: number } | { caret: number };
 
+/** `:disabled` also matches an input inside `<fieldset disabled>`, which `disabled` doesn't. */
+const isEditable = (input: HTMLInputElement) =>
+  !input.readOnly && !input.matches(':disabled');
+
 /**
  * One-time code field (`.otp`): a single native `<input>` (so autofill, password managers and
  * screen readers see one field) drawn as `aria-hidden` slots, mirroring Bootstrap 6's `otp-input`
- * plugin. Typing overwrites the slot at the caret; Backspace clears it and steps back; pastes and
- * SMS autofill are sanitized. `className`/`style` go on the wrapper; other input attributes and the
- * ref go on the input.
+ * plugin. A filled slot at the caret is selected, so the browser's own editing overwrites it
+ * (keeping native undo); Backspace and Delete remove it; pastes and SMS autofill are sanitized.
+ * `className`/`style` go on the wrapper; other input attributes and the ref go on the input.
  */
 function OtpInput({
   className,
@@ -108,6 +118,7 @@ function OtpInput({
   groups,
   separator = '·',
   connected = false,
+  badgeSpace = false,
   bsSize,
   valid,
   invalid,
@@ -115,21 +126,30 @@ function OtpInput({
   defaultValue = '',
   onChange,
   onComplete,
+  pasteTransformer,
   innerRef,
   ref,
   cssModule,
+  inputMode: inputModeProp,
+  pattern: patternProp,
+  spellCheck = false,
   onFocus,
   onBlur,
+  onKeyDown,
   onKeyUp,
   onSelect,
   onPaste,
   onPointerDown,
+  onPointerCancel,
+  onClick,
+  onCompositionEnd,
   ...attributes
 }: OtpInputProps) {
   const length =
     lengthProp ?? (maxLength && maxLength >= 1 ? maxLength : undefined) ?? 6;
   const { inputMode, pattern, filter } = TYPES[type] ?? TYPES.numeric;
   const sanitize = (raw: string) => raw.replace(filter, '').slice(0, length);
+  const { minLength, placeholder = '' } = attributes;
 
   const [rawValue, setValue] = useControllableState(
     valueProp,
@@ -140,24 +160,35 @@ function OtpInput({
 
   const inputRef = useRef<HTMLInputElement>(null);
   const setRef = useMergedRef(inputRef, innerRef ?? ref);
+  const slotsRef = useRef<HTMLDivElement>(null);
   const slotRefs = useRef<(HTMLDivElement | null)[]>([]);
   const pointer = useRef<{ active: boolean; index: number }>({
     active: false,
     index: 0,
   });
+  // The last pointer was a touch: a tap on the focused input lets the browser place the caret
+  // (a long press opens its menu), then the click moves it to the tapped slot.
+  const touchPointer = useRef(false);
+  // `onComplete` fires once per distinct complete value.
+  const lastComplete = useRef<string | null>(null);
 
-  // What the slots draw: caret position and focus, re-read from the input (`_render`).
-  const [view, setView] = useState({ caret: 0, focused: false });
+  // What the slots draw: selection and focus, re-read from the input (`_render`).
+  const [view, setView] = useState({ start: 0, end: 0, focused: false });
+  // Last view handed to `setView`, so late `selectionchange` events that change nothing don't
+  // schedule renders.
+  const viewRef = useRef(view);
   const sync = () => {
     const input = inputRef.current;
     if (!input) return;
-    const caret = input.selectionStart ?? input.value.length;
+    const start = input.selectionStart ?? input.value.length;
+    const end = input.selectionEnd ?? start;
     const focused = input.ownerDocument.activeElement === input;
-    setView((prev) =>
-      prev.caret === caret && prev.focused === focused
-        ? prev
-        : { caret, focused },
-    );
+    const prev = viewRef.current;
+    if (prev.start === start && prev.end === end && prev.focused === focused) {
+      return;
+    }
+    viewRef.current = { start, end, focused };
+    setView(viewRef.current);
   };
   const syncRef = useRef(sync);
   useLayoutEffect(() => {
@@ -174,6 +205,28 @@ function OtpInput({
   };
   const firstEmptyIndex = (current: string) =>
     Math.min(current.length, length - 1);
+
+  const isRtl = () => {
+    const slots = slotsRef.current;
+    return (
+      !!slots &&
+      slots.ownerDocument.defaultView?.getComputedStyle(slots).direction ===
+        'rtl'
+    );
+  };
+
+  /** The slot under viewport x-coordinate `x`, clamped to the last slot. */
+  const slotIndexFromPoint = (x: number) => {
+    const rtl = isRtl();
+    const slots = slotRefs.current.slice(0, length);
+    for (const [i, slot] of slots.entries()) {
+      if (i === slots.length - 1) return i;
+      if (!slot) continue;
+      const { left, right } = slot.getBoundingClientRect();
+      if (rtl ? x >= left : x <= right) return i;
+    }
+    return null;
+  };
 
   // Caret placement for after the next commit, once React has written the new value to the input
   // (`forceRender` guarantees that commit even when the value didn't change).
@@ -197,69 +250,106 @@ function OtpInput({
       caret: inputRef.current?.selectionStart ?? 0,
     };
     forceRender();
-    if (next.length === length) onComplete?.(next);
+    const complete = next.length === length ? next : null;
+    if (complete !== lastComplete.current) {
+      lastComplete.current = complete;
+      if (complete !== null) onComplete?.(complete);
+    }
   };
 
-  // Latest handler for the native `beforeinput` listener (React's `onBeforeInput` has no `inputType`).
+  // Native `beforeinput` (React's `onBeforeInput` has no `inputType`). The browser does the edit
+  // itself, which keeps its undo history; this only rejects filtered characters and turns a
+  // collapsed caret on a filled slot into a selection, so the keystroke overwrites that slot.
   const handleBeforeInput = (event: InputEvent) => {
     const input = inputRef.current;
-    if (!input) return;
-    const { inputType, data } = event;
-
-    if (inputType === 'insertText' && data && data.length === 1) {
-      event.preventDefault();
-      const char = sanitize(data);
-      if (!char) return;
-      const index = Math.min(input.selectionStart ?? 0, length - 1);
-      const chars = [...value];
-      chars[index] = char;
-      commit(chars.join('').slice(0, length), { slot: index + 1 });
+    const { inputType, data, isComposing } = event;
+    if (
+      !input ||
+      inputType !== 'insertText' ||
+      isComposing ||
+      data?.length !== 1 ||
+      !isEditable(input)
+    ) {
       return;
     }
-
-    if (inputType === 'deleteContentBackward') {
+    if (!sanitize(data)) {
       event.preventDefault();
-      const start = input.selectionStart ?? 0;
-      const end = input.selectionEnd ?? start;
-      const chars = [...value];
-      if (end > start) {
-        // A filled slot is selected: clear it and keep the caret in place
-        chars.splice(start, end - start);
-        commit(chars.join(''), { slot: start });
-      } else if (start > 0) {
-        // Collapsed caret: remove the previous character and step back
-        chars.splice(start - 1, 1);
-        commit(chars.join(''), { slot: start - 1 });
-      }
+      return;
+    }
+    if (input.selectionStart === input.selectionEnd) {
+      selectSlot(input.selectionStart ?? 0);
     }
   };
-  const beforeInputRef = useRef(handleBeforeInput);
+
+  const reset = () => {
+    lastComplete.current = null;
+    pending.current = null;
+    const next = sanitize(defaultValue);
+    if (next !== value) setValue(next);
+    forceRender();
+  };
+
+  const listeners = useRef({ beforeInput: handleBeforeInput, reset });
   useLayoutEffect(() => {
-    beforeInputRef.current = handleBeforeInput;
+    listeners.current = { beforeInput: handleBeforeInput, reset };
   });
 
   useEffect(() => {
     const input = inputRef.current;
     if (!input) return undefined;
     const doc = input.ownerDocument;
+    let resetTimer: ReturnType<typeof setTimeout> | undefined;
     const onBeforeInput = (event: Event) =>
-      beforeInputRef.current(event as InputEvent);
+      listeners.current.beforeInput(event as InputEvent);
     const onSelectionChange = () => {
       if (doc.activeElement === input) syncRef.current();
     };
+    // Capture, so a handler that stops propagation doesn't hide the reset; wait a task to see
+    // whether it was canceled.
+    const onReset = (event: Event) => {
+      if (!input.form || event.target !== input.form) return;
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(() => {
+        if (!event.defaultPrevented && event.target === input.form) {
+          listeners.current.reset();
+        }
+      });
+    };
     input.addEventListener('beforeinput', onBeforeInput);
     doc.addEventListener('selectionchange', onSelectionChange);
+    doc.addEventListener('reset', onReset, true);
     return () => {
+      clearTimeout(resetTimer);
       input.removeEventListener('beforeinput', onBeforeInput);
       doc.removeEventListener('selectionchange', onSelectionChange);
+      doc.removeEventListener('reset', onReset, true);
     };
   }, []);
 
-  // Bulk path: autofill, IME, or anything `beforeinput` didn't take over.
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const next = sanitize(event.currentTarget.value);
-    const focused =
-      event.currentTarget.ownerDocument.activeElement === event.currentTarget;
+    const input = event.currentTarget;
+    const { inputType, isComposing } = event.nativeEvent as Partial<InputEvent>;
+    const raw = input.value;
+    const next = sanitize(raw);
+    let selection: PendingSelection | null = null;
+    if (input.ownerDocument.activeElement === input && !isComposing) {
+      if (inputType === 'insertText' || inputType?.startsWith('delete')) {
+        // Typing or deleting: the slot at the (sanitized) caret
+        const caret = input.selectionStart ?? raw.length;
+        selection = { slot: sanitize(raw.slice(0, caret)).length };
+      } else if (!inputType || inputType === 'insertReplacementText') {
+        // Autofill or a programmatic change: the first empty slot
+        selection = { slot: firstEmptyIndex(next) };
+      }
+    }
+    commit(next, selection);
+  };
+
+  const handleCompositionEnd = (event: CompositionEvent<HTMLInputElement>) => {
+    onCompositionEnd?.(event);
+    const input = event.currentTarget;
+    const next = sanitize(input.value);
+    const focused = input.ownerDocument.activeElement === input;
     commit(next, focused ? { slot: firstEmptyIndex(next) } : null);
   };
 
@@ -268,11 +358,11 @@ function OtpInput({
     if (event.defaultPrevented) return;
     const input = event.currentTarget;
     const pasted = event.clipboardData?.getData('text');
-    if (!pasted || input.readOnly) return;
+    if (!pasted || !isEditable(input)) return;
 
     // Sanitize before capping: the browser applies maxlength to the raw clipboard text, which
     // would drop valid characters after separators or whitespace.
-    const sanitized = sanitize(pasted);
+    const sanitized = sanitize(pasteTransformer?.(pasted) ?? pasted);
     let start = input.selectionStart ?? value.length;
     let end = input.selectionEnd ?? start;
     if (sanitized.length === length) {
@@ -282,40 +372,104 @@ function OtpInput({
     }
     const inserted = sanitized.slice(0, length - value.length + end - start);
 
+    // Nothing to rewrite: leave the paste to the browser
+    if (
+      start === input.selectionStart &&
+      end === input.selectionEnd &&
+      inserted === pasted
+    ) {
+      return;
+    }
+
     event.preventDefault();
     if (!inserted) return;
+    const doc = input.ownerDocument;
+    if (doc.activeElement === input && typeof doc.execCommand === 'function') {
+      input.setSelectionRange(start, end);
+      // The browser's editing command keeps the rewritten paste in its undo history
+      if (doc.execCommand('insertText', false, inserted)) return;
+    }
     const next = value.slice(0, start) + inserted + value.slice(end);
     commit(next, { caret: start + inserted.length });
   };
 
   const handlePointerDown = (event: PointerEvent<HTMLInputElement>) => {
     onPointerDown?.(event);
-    if (event.defaultPrevented) return;
-    const slots = slotRefs.current.slice(0, length);
-    let index: number | null = null;
-    for (const [i, slot] of slots.entries()) {
-      if (
-        i === slots.length - 1 ||
-        (slot && event.clientX <= slot.getBoundingClientRect().right)
-      ) {
-        index = i;
-        break;
-      }
+    const input = event.currentTarget;
+    // A disabled input still gets `pointerdown`, but never the focus that would consume the tap
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      input.matches(':disabled')
+    ) {
+      return;
     }
+    touchPointer.current = event.pointerType === 'touch';
+    const index = slotIndexFromPoint(event.clientX);
     if (index === null) return;
 
     // Don't let the caret land past the first empty slot
     const target = Math.min(index, firstEmptyIndex(value));
-    const input = event.currentTarget;
     if (input.ownerDocument.activeElement === input) {
-      event.preventDefault();
-      selectSlot(target);
-      sync();
+      if (!touchPointer.current) {
+        event.preventDefault();
+        selectSlot(target);
+        sync();
+      }
       return;
     }
     // Not focused yet: let the browser focus natively (raises mobile keyboards), place the caret
     // once focus settles.
     pointer.current = { active: true, index: target };
+  };
+
+  const handlePointerCancel = (event: PointerEvent<HTMLInputElement>) => {
+    onPointerCancel?.(event);
+    touchPointer.current = false;
+  };
+
+  const handleClick = (event: MouseEvent<HTMLInputElement>) => {
+    onClick?.(event);
+    if (!touchPointer.current) return;
+    touchPointer.current = false;
+    const index = slotIndexFromPoint(event.clientX);
+    const input = event.currentTarget;
+    const win = input.ownerDocument.defaultView;
+    if (index === null || !win) return;
+    // WebKit reports a click after a tap and moves the caret after it
+    win.requestAnimationFrame(() => {
+      if (input.ownerDocument.activeElement !== input) return;
+      selectSlot(Math.min(index, firstEmptyIndex(input.value)));
+      syncRef.current();
+    });
+  };
+
+  // In RTL the slots run right to left, even when the code reads left to right: map the arrow
+  // keys to the visual direction.
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    onKeyDown?.(event);
+    const { key, altKey, ctrlKey, metaKey, shiftKey } = event;
+    if (
+      event.defaultPrevented ||
+      event.nativeEvent.isComposing ||
+      altKey ||
+      ctrlKey ||
+      metaKey ||
+      shiftKey ||
+      (key !== 'ArrowLeft' && key !== 'ArrowRight') ||
+      !isRtl()
+    ) {
+      return;
+    }
+    const input = event.currentTarget;
+    const start = input.selectionStart ?? 0;
+    const end = input.selectionEnd ?? start;
+    const right = key === 'ArrowRight';
+    const index =
+      end - start > 1 ? (right ? start : end) : start + (right ? -1 : 1);
+    event.preventDefault();
+    selectSlot(Math.min(index, firstEmptyIndex(value)));
+    sync();
   };
 
   const handleFocus = (event: FocusEvent<HTMLInputElement>) => {
@@ -336,7 +490,8 @@ function OtpInput({
       sync();
     };
 
-  const activeSlot = Math.min(view.caret, length - 1);
+  const activeSlot = Math.min(view.start, length - 1);
+  const hasRange = view.focused && view.end - view.start > 1;
   // Slot indices, with `-1 - i` marking a group separator after slot `i`.
   const layout: number[] = [];
   let groupIndex = 0;
@@ -364,6 +519,7 @@ function OtpInput({
           valid && 'is-valid',
           invalid && 'is-invalid',
           'otp-rendered',
+          badgeSpace && 'otp-badge-space',
         ),
         cssModule,
       )}
@@ -380,18 +536,30 @@ function OtpInput({
           cssModule,
         )}
         maxLength={length}
-        inputMode={inputMode}
-        pattern={pattern}
+        inputMode={inputModeProp ?? inputMode}
+        // Chromium applies the pattern after a formatted paste even when it skips minlength
+        pattern={
+          patternProp ??
+          (minLength && minLength > 0
+            ? `${pattern.slice(0, -1)}{${minLength},}`
+            : pattern)
+        }
+        spellCheck={spellCheck}
         value={value}
         onChange={handleChange}
+        onCompositionEnd={handleCompositionEnd}
         onPaste={handlePaste}
         onPointerDown={handlePointerDown}
+        onPointerCancel={handlePointerCancel}
+        onClick={handleClick}
+        onKeyDown={handleKeyDown}
         onFocus={handleFocus}
         onBlur={withSync(onBlur)}
         onKeyUp={withSync<KeyboardEvent<HTMLInputElement>>(onKeyUp)}
         onSelect={withSync(onSelect)}
       />
       <div
+        ref={slotsRef}
         className={mapToCssModules('otp-slots', cssModule)}
         aria-hidden="true"
       >
@@ -418,11 +586,21 @@ function OtpInput({
                   'otp-slot',
                   char && 'otp-slot-filled',
                   view.focused && i === activeSlot && 'otp-slot-active',
+                  hasRange &&
+                    i >= view.start &&
+                    i < view.end &&
+                    'otp-slot-selected',
                 ),
                 cssModule,
               )}
             >
-              {char && mask ? MASK_CHARACTER : char}
+              {char
+                ? mask
+                  ? MASK_CHARACTER
+                  : char
+                : value
+                  ? ''
+                  : (placeholder[i] ?? '')}
             </div>
           );
         })}

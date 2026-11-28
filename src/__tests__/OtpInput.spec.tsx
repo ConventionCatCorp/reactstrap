@@ -112,16 +112,76 @@ describe('OtpInput', () => {
     expect(activeSlot()).toBe(3);
   });
 
-  it('should overwrite the slot at the caret on insertText', () => {
+  it('should let the browser overwrite the selected slot', async () => {
+    const user = userEvent.setup();
     render(<OtpInput defaultValue="1234" />);
     act(() => input().focus());
     act(() => input().setSelectionRange(1, 2));
     const event = beforeInput('insertText', '9');
-    expect(event.defaultPrevented).toBe(true);
+    // Native editing keeps the undo history
+    expect(event.defaultPrevented).toBe(false);
+    await user.keyboard('9');
     expect(input()).toHaveValue('1934');
     // The next (filled) slot is selected so it is overwritten next
     expect(input().selectionStart).toBe(2);
     expect(input().selectionEnd).toBe(3);
+  });
+
+  it('should turn a collapsed caret on a filled slot into a selection', () => {
+    render(<OtpInput defaultValue="1234" />);
+    act(() => input().focus());
+    act(() => input().setSelectionRange(1, 1));
+    beforeInput('insertText', '9');
+    expect(input().selectionStart).toBe(1);
+    expect(input().selectionEnd).toBe(2);
+  });
+
+  it('should mark and replace selected slots', async () => {
+    const user = userEvent.setup();
+    render(<OtpInput defaultValue="1234" />);
+    act(() => input().focus());
+    const selectionChange = () =>
+      act(() => {
+        document.dispatchEvent(new Event('selectionchange'));
+      });
+    const selected = () =>
+      [...document.querySelectorAll('.otp-slot')].map((s) =>
+        s.classList.contains('otp-slot-selected'),
+      );
+    act(() => input().setSelectionRange(1, 3));
+    selectionChange();
+    expect(selected()).toEqual([false, true, true, false, false, false]);
+    await user.keyboard('9');
+    expect(input()).toHaveValue('194');
+    expect(document.querySelector('.otp-slot-selected')).toBeNull();
+    act(() => input().setSelectionRange(0, 3));
+    selectionChange();
+    expect(selected()).toEqual([true, true, true, false, false, false]);
+    act(() => input().blur());
+    expect(document.querySelector('.otp-slot-selected')).toBeNull();
+  });
+
+  it('should not edit readonly or disabled inputs', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const { rerender } = render(
+      <OtpInput defaultValue="12" readOnly onChange={onChange} />,
+    );
+    await user.click(input());
+    act(() => input().setSelectionRange(0, 1));
+    beforeInput('insertText', '9');
+    await user.keyboard('9{Backspace}');
+    paste('3456');
+    expect(input()).toHaveValue('12');
+
+    rerender(
+      <fieldset disabled>
+        <OtpInput defaultValue="12" onChange={onChange} />
+      </fieldset>,
+    );
+    paste('3456');
+    expect(input()).toHaveValue('12');
+    expect(onChange).not.toHaveBeenCalled();
   });
 
   it('should ignore filtered characters', () => {
@@ -133,23 +193,75 @@ describe('OtpInput', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
-  it('should clear a selected slot on Backspace and keep the caret', () => {
+  it('should clear a selected slot on Backspace and keep the caret', async () => {
+    const user = userEvent.setup();
     render(<OtpInput defaultValue="1234" />);
     act(() => input().focus());
     act(() => input().setSelectionRange(1, 2));
-    beforeInput('deleteContentBackward');
+    await user.keyboard('{Backspace}');
     expect(input()).toHaveValue('134');
     expect(input().selectionStart).toBe(1);
   });
 
-  it('should step back on Backspace with a collapsed caret', () => {
+  it('should clear a selected slot on Delete like Backspace', async () => {
+    const user = userEvent.setup();
+    render(<OtpInput defaultValue="1234" />);
+    act(() => input().focus());
+    act(() => input().setSelectionRange(1, 2));
+    await user.keyboard('{Delete}');
+    expect(input()).toHaveValue('134');
+    expect(input().selectionStart).toBe(1);
+    expect(input().selectionEnd).toBe(2);
+  });
+
+  it('should step back on Backspace with a collapsed caret', async () => {
+    const user = userEvent.setup();
     render(<OtpInput defaultValue="12" />);
     act(() => input().focus());
     act(() => input().setSelectionRange(2, 2));
-    beforeInput('deleteContentBackward');
+    await user.keyboard('{Backspace}');
     expect(input()).toHaveValue('1');
     expect(input().selectionStart).toBe(1);
     expect(input().selectionEnd).toBe(1);
+  });
+
+  it('should not call onChange or onComplete when nothing is removed', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const onComplete = vi.fn();
+    render(
+      <OtpInput
+        length={4}
+        defaultValue="1234"
+        onChange={onChange}
+        onComplete={onComplete}
+      />,
+    );
+    act(() => input().focus());
+    act(() => input().setSelectionRange(0, 0));
+    await user.keyboard('{Backspace}');
+    act(() => input().setSelectionRange(4, 4));
+    await user.keyboard('{Delete}');
+    expect(input()).toHaveValue('1234');
+    expect(onChange).not.toHaveBeenCalled();
+    expect(onComplete).not.toHaveBeenCalled();
+  });
+
+  it('should call onComplete once per complete value', async () => {
+    const user = userEvent.setup();
+    const onComplete = vi.fn();
+    render(<OtpInput length={4} defaultValue="123" onComplete={onComplete} />);
+    act(() => input().focus());
+    await user.keyboard('4');
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    // Retyping the same last digit leaves the complete value unchanged
+    act(() => input().setSelectionRange(3, 4));
+    await user.keyboard('4');
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    act(() => input().setSelectionRange(3, 4));
+    await user.keyboard('5');
+    expect(onComplete).toHaveBeenLastCalledWith('1235');
+    expect(onComplete).toHaveBeenCalledTimes(2);
   });
 
   it('should support Backspace through user-event', async () => {
@@ -179,15 +291,36 @@ describe('OtpInput', () => {
     expect(input()).toHaveValue('2345');
   });
 
-  it('should cap a partial paste to the free slots', () => {
+  it('should leave a paste that needs no rewrite to the browser', async () => {
+    const user = userEvent.setup();
     render(<OtpInput length={4} defaultValue="1" />);
     act(() => input().focus());
     act(() => input().setSelectionRange(1, 1));
-    paste('23');
+    await user.paste('23');
     expect(input()).toHaveValue('123');
     act(() => input().setSelectionRange(3, 3));
-    paste('4');
+    await user.paste('4');
     expect(input()).toHaveValue('1234');
+  });
+
+  it('should cap a partial paste to the free slots', () => {
+    render(<OtpInput length={4} defaultValue="12" />);
+    act(() => input().focus());
+    act(() => input().setSelectionRange(2, 2));
+    paste('345');
+    expect(input()).toHaveValue('1234');
+  });
+
+  it('should rewrite pastes with pasteTransformer', () => {
+    render(
+      <OtpInput
+        length={4}
+        pasteTransformer={(text) => text.replace(/O/g, '0').replace(/l/g, '1')}
+      />,
+    );
+    act(() => input().focus());
+    paste('lO2O');
+    expect(input()).toHaveValue('1020');
   });
 
   it('should insert a short paste at the caret', () => {
@@ -233,6 +366,152 @@ describe('OtpInput', () => {
     fireEvent.pointerDown(input(), { clientX: 55 });
     expect(input().selectionStart).toBe(4);
     expect(activeSlot()).toBe(4);
+    // Secondary buttons are left to the browser
+    act(() => input().setSelectionRange(0, 1));
+    fireEvent.pointerDown(input(), { clientX: 25, button: 2 });
+    expect(input().selectionStart).toBe(0);
+  });
+
+  it('should leave a tap on the focused input to the browser, then select the tapped slot', () => {
+    const raf = vi
+      .spyOn(window, 'requestAnimationFrame')
+      .mockImplementation((cb) => {
+        cb(0);
+        return 0;
+      });
+    render(<OtpInput defaultValue="1234" />);
+    const all = document.querySelectorAll<HTMLElement>('.otp-slot');
+    all.forEach((slot, i) => {
+      slot.getBoundingClientRect = () => ({ right: (i + 1) * 10 }) as DOMRect;
+    });
+    act(() => input().focus());
+    const down = fireEvent.pointerDown(input(), {
+      clientX: 15,
+      pointerType: 'touch',
+    });
+    expect(down).toBe(true);
+    expect(input().selectionStart).toBe(4);
+    act(() => {
+      fireEvent.click(input(), { clientX: 15 });
+    });
+    expect(input().selectionStart).toBe(1);
+    expect(input().selectionEnd).toBe(2);
+    raf.mockRestore();
+  });
+
+  describe('in RTL', () => {
+    beforeEach(() => {
+      const getComputedStyle = window.getComputedStyle.bind(window);
+      vi.spyOn(window, 'getComputedStyle').mockImplementation((el, pseudo) =>
+        el.classList.contains('otp-slots')
+          ? ({ direction: 'rtl' } as CSSStyleDeclaration)
+          : getComputedStyle(el, pseudo),
+      );
+    });
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('should map pointer position from the right', () => {
+      render(<OtpInput defaultValue="1234" />);
+      const all = document.querySelectorAll<HTMLElement>('.otp-slot');
+      all.forEach((slot, i) => {
+        slot.getBoundingClientRect = () =>
+          ({ left: 50 - (i + 1) * 10, right: 60 - (i + 1) * 10 }) as DOMRect;
+      });
+      act(() => input().focus());
+      fireEvent.pointerDown(input(), { clientX: 35 });
+      expect(input().selectionStart).toBe(1);
+    });
+
+    it('should move by visual direction with the arrow keys', async () => {
+      const user = userEvent.setup();
+      render(<OtpInput defaultValue="1234" />);
+      act(() => input().focus());
+      act(() => input().setSelectionRange(1, 2));
+      await user.keyboard('{ArrowLeft}');
+      expect(input().selectionStart).toBe(2);
+      expect(input().selectionEnd).toBe(3);
+      await user.keyboard('{ArrowRight}{ArrowRight}');
+      expect(input().selectionStart).toBe(0);
+      // Never past the first empty slot
+      act(() => input().setSelectionRange(4, 4));
+      await user.keyboard('{ArrowLeft}');
+      expect(input().selectionStart).toBe(4);
+      // A range collapses to its visual edge
+      act(() => input().setSelectionRange(1, 3));
+      await user.keyboard('{ArrowLeft}');
+      expect(input().selectionStart).toBe(3);
+    });
+  });
+
+  it('should restore defaultValue on form reset', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const onComplete = vi.fn();
+    render(
+      <form data-testid="form">
+        <OtpInput
+          length={3}
+          defaultValue="12"
+          onChange={onChange}
+          onComplete={onComplete}
+        />
+      </form>,
+    );
+    act(() => input().focus());
+    await user.keyboard('3');
+    expect(input()).toHaveValue('123');
+    const form = screen.getByTestId('form') as HTMLFormElement;
+    await act(async () => {
+      form.reset();
+      await new Promise((resolve) => setTimeout(resolve));
+    });
+    expect(input()).toHaveValue('12');
+    expect(onChange).toHaveBeenLastCalledWith('12');
+    expect(slots()).toEqual(['1', '2', '']);
+    // The complete value is forgotten, so completing it again reports it
+    act(() => input().setSelectionRange(2, 2));
+    await user.keyboard('3');
+    expect(onComplete).toHaveBeenCalledTimes(2);
+  });
+
+  it('should ignore a canceled form reset', async () => {
+    render(
+      <form data-testid="form" onReset={(e) => e.preventDefault()}>
+        <OtpInput defaultValue="12" value="1234" />
+      </form>,
+    );
+    await act(async () => {
+      (screen.getByTestId('form') as HTMLFormElement).reset();
+      await new Promise((resolve) => setTimeout(resolve));
+    });
+    expect(input()).toHaveValue('1234');
+  });
+
+  it('should set input defaults that explicit attributes override', () => {
+    const { rerender } = render(<OtpInput minLength={4} />);
+    expect(input()).toHaveAttribute('pattern', '[0-9]{4,}');
+    expect(input()).toHaveAttribute('spellcheck', 'false');
+    rerender(
+      <OtpInput minLength={4} pattern="\d+" inputMode="text" spellCheck />,
+    );
+    expect(input()).toHaveAttribute('pattern', '\\d+');
+    expect(input()).toHaveAttribute('inputmode', 'text');
+    expect(input()).toHaveAttribute('spellcheck', 'true');
+  });
+
+  it('should show the placeholder in empty slots', () => {
+    const { rerender } = render(<OtpInput length={4} placeholder="0000" />);
+    expect(slots()).toEqual(['0', '0', '0', '0']);
+    expect(document.querySelector('.otp-slot-filled')).toBeNull();
+    rerender(<OtpInput length={4} placeholder="0000" value="1" />);
+    expect(slots()).toEqual(['1', '', '', '']);
+  });
+
+  it('should leave room for a password manager badge', () => {
+    render(<OtpInput badgeSpace />);
+    expect(input().parentElement).toHaveClass('otp-rendered otp-badge-space');
   });
 
   it('should work controlled', async () => {

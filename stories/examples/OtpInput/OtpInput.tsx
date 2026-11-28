@@ -30,7 +30,7 @@ Example.parameters = {
   docs: {
     description: {
       story:
-        '`value`/`onChange` receive the sanitized string; `onComplete` fires when an edit fills every slot.',
+        '`value`/`onChange` receive the sanitized string; `onComplete` fires when an edit fills every slot with a new code.',
     },
   },
 };

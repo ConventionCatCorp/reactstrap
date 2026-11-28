@@ -13,6 +13,8 @@ function Example() {
         groups={[4, 4]}
         separator="-"
       />
+      <OtpInput aria-label="Placeholder" placeholder="000000" minLength={4} />
+      <OtpInput aria-label="Password manager badge" badgeSpace />
       <OtpInput aria-label="Small" bsSize="sm" invalid />
       <OtpInput aria-label="Large" bsSize="lg" disabled />
     </div>
@@ -25,7 +27,7 @@ Example.parameters = {
   docs: {
     description: {
       story:
-        '`groups` draws a `separator` between slot groups, `connected` joins the slots, `mask` hides the characters. `type` (`numeric`, `alphanumeric`, `alpha`) sets `inputmode`/`pattern` and filters input. `bsSize`, `valid`/`invalid` and `disabled` as on other controls.',
+        '`groups` draws a `separator` between slot groups, `connected` joins the slots, `mask` hides the characters, `placeholder` is drawn in the empty slots and `badgeSpace` leaves room for a password manager badge. A `minLength` is added to the default `pattern`; an explicit `pattern`/`inputMode` wins. `type` (`numeric`, `alphanumeric`, `alpha`) sets `inputmode`/`pattern` and filters input. `bsSize`, `valid`/`invalid` and `disabled` as on other controls.',
     },
   },
 };
