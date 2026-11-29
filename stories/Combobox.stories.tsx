@@ -9,10 +9,13 @@ export default {
     docs: {
       description: {
         component: `
-Bootstrap 6 combobox: a select-like \`button.form-control.combobox-toggle\` and a \`listbox\` menu of
-\`ComboboxItem\`s, built on \`Menu\`. Single selection closes the menu and refocuses the toggle;
-\`multiple\` keeps it open and summarises "N selected". \`search\` adds a filter box (opening clears
-and focuses it; ↓ moves to the first match). \`name\` submits the value through a hidden input.
+Bootstrap 6 combobox: a \`listbox\` menu of \`ComboboxItem\`s, built on \`Menu\`, opened by a
+select-like \`button.form-control.combobox-toggle\` or, with \`editable\`, a text input that filters
+the options as you type. Single selection closes the menu and refocuses the control; \`multiple\`
+keeps it open and summarises "N selected" (toggle) or renders removable chips (editable).
+\`search\` adds a filter box to the toggle's menu; \`allowCustom\` accepts free-entry values.
+\`name\` submits hidden inputs (one per value with \`multiple\`); a form reset restores the
+initial selection.
         `,
       },
     },
@@ -22,3 +25,6 @@ and focuses it; ↓ moves to the first match). \`name\` submits the value throug
 export { default as Combobox } from './examples/Combobox/Combobox';
 export { default as Multiple } from './examples/Combobox/Multiple';
 export { default as Search } from './examples/Combobox/Search';
+export { default as Editable } from './examples/Combobox/Editable';
+export { default as Chips } from './examples/Combobox/Chips';
+export { default as FreeEntry } from './examples/Combobox/FreeEntry';

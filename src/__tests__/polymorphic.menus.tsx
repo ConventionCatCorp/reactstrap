@@ -54,6 +54,35 @@ export const ok = (
     <Combobox<number> value={1} onChange={(v: number | null) => v}>
       <ComboboxItem<number> value={1}>One</ComboboxItem>
     </Combobox>
+    <Combobox
+      editable
+      placeholder="Type"
+      value={null}
+      onChange={(v: string | null) => v}
+      allowCustom
+      inputClassName="x"
+      style={{ width: 1 }}
+      innerRef={(el: HTMLInputElement | null) => void el}
+      onAdd={(v: string) => v !== 'x'}
+      onRemove={(v: string) => {
+        void v;
+      }}
+    />
+    <Combobox
+      editable
+      multiple
+      defaultValue={['a']}
+      onChange={(v: string[]) => v}
+      allowCustom
+      separator=","
+      createOnBlur
+      maxItems={3}
+      onChipSelectionChange={(v: string[]) => v}
+      name="tags"
+      required
+      onPaste={(e) => void e.clipboardData}
+    />
+    <Combobox<number> editable multiple maxItems={2} value={[1]} />
     <NavOverflow
       navProps={{ pills: true, className: 'x' }}
       moreText={false}
@@ -89,6 +118,16 @@ export const bad = (
     <Combobox multiple value="a" />
     {/* @ts-expect-error value type follows the generic */}
     <Combobox<number> value="a" />
+    {/* @ts-expect-error free entry only for string values */}
+    <Combobox<number> editable allowCustom />
+    {/* @ts-expect-error editable placeholder is a string */}
+    <Combobox editable placeholder={<b>x</b>} />
+    {/* @ts-expect-error renderValue is for the toggle */}
+    <Combobox editable renderValue={() => null} />
+    {/* @ts-expect-error toggle ref is a button */}
+    <Combobox innerRef={(el: HTMLInputElement | null) => void el} />
+    {/* @ts-expect-error maxItems needs multiple */}
+    <Combobox maxItems={2} />
     {/* @ts-expect-error no xs control size */}
     <Combobox bsSize="xs" />
     {/* @ts-expect-error ComboboxItem needs a value */}

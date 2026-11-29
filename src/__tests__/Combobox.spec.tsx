@@ -1,5 +1,5 @@
 import { createRef, useState } from 'react';
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
   Combobox,
@@ -134,7 +134,7 @@ describe('Combobox', () => {
     expect(document.querySelector('.combobox-value')).toHaveTextContent('');
   });
 
-  it('multiple: toggles values, stays open, summarises and submits comma-joined', async () => {
+  it('multiple: toggles values, stays open, summarises and submits one field per value', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     const { container } = renderCombobox({
@@ -142,11 +142,18 @@ describe('Combobox', () => {
       onChange,
       name: 'fruit',
     });
-    const hidden = container.querySelector(
+    const fields = () =>
+      [
+        ...container.querySelectorAll<HTMLInputElement>(
+          'input[type=hidden][name=fruit]',
+        ),
+      ].map((f) => (f.disabled ? null : f.value));
+    // Empty: the first field stays, disabled, so nothing is submitted.
+    const first = container.querySelector(
       'input[type=hidden]',
     ) as HTMLInputElement;
-    expect(hidden).toHaveAttribute('name', 'fruit');
-    expect(hidden.nextElementSibling).toHaveClass('combobox-toggle');
+    expect(fields()).toEqual([null]);
+    expect(first.nextElementSibling).toHaveClass('combobox-toggle');
     expect(screen.getByRole('listbox', { hidden: true })).toHaveAttribute(
       'aria-multiselectable',
       'true',
@@ -165,14 +172,149 @@ describe('Combobox', () => {
     expect(document.querySelector('.combobox-value')).toHaveTextContent(
       '2 selected',
     );
-    expect(hidden.value).toBe('apple,cherry');
+    expect(fields()).toEqual(['apple', 'cherry']);
 
     await user.click(option('Apple'));
     expect(onChange).toHaveBeenLastCalledWith(['cherry']);
-    expect(hidden.value).toBe('cherry');
+    expect(fields()).toEqual(['cherry']);
+    // The first field is a stable node.
+    expect(container.querySelector('input[type=hidden]')).toBe(first);
 
     await user.click(screen.getByText('outside'));
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  });
+
+  it('single: submits one field, empty while nothing is selected', async () => {
+    const user = userEvent.setup();
+    const { container } = renderCombobox({ name: 'fruit' });
+    const field = container.querySelector(
+      'input[type=hidden]',
+    ) as HTMLInputElement;
+    expect(field).toBeEnabled();
+    expect(field.value).toBe('');
+    await user.click(toggle());
+    await user.click(option('Apple'));
+    expect(field.value).toBe('apple');
+  });
+
+  it('does not submit values of disabled options', () => {
+    const { container, unmount } = renderCombobox({
+      multiple: true,
+      name: 'f',
+      defaultValue: ['banana', 'apple'],
+    } as Partial<ComboboxProps>);
+    const values = () =>
+      [...container.querySelectorAll<HTMLInputElement>('input[type=hidden]')]
+        .filter((f) => !f.disabled)
+        .map((f) => f.value);
+    expect(values()).toEqual(['apple']);
+    unmount();
+    const single = renderCombobox({ name: 'f', defaultValue: 'banana' });
+    expect(single.container.querySelector('input[type=hidden]')).toBeDisabled();
+  });
+
+  it('follows the form attribute and dispatches bubbling input/change from the first field', async () => {
+    const user = userEvent.setup();
+    const events: string[] = [];
+    const listen = (e: Event) =>
+      events.push(`${e.type}:${(e.target as HTMLInputElement).value}`);
+    document.addEventListener('input', listen);
+    document.addEventListener('change', listen);
+    try {
+      render(
+        <>
+          <form id="f" />
+          <Combobox name="fruit" form="f" placeholder="Pick one">
+            {fruits}
+          </Combobox>
+        </>,
+      );
+      const field = document.querySelector(
+        'input[type=hidden]',
+      ) as HTMLInputElement;
+      expect(field).toHaveAttribute('form', 'f');
+      await user.click(toggle());
+      await user.click(option('Cherry'));
+      expect(events).toEqual(['input:cherry', 'change:cherry']);
+      expect(new FormData(field.form!).getAll('fruit')).toEqual(['cherry']);
+    } finally {
+      document.removeEventListener('input', listen);
+      document.removeEventListener('change', listen);
+    }
+  });
+
+  it('form reset restores the initial selection unless cancelled', async () => {
+    vi.useFakeTimers();
+    try {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      const onChange = vi.fn();
+      render(
+        <form data-testid="form">
+          <Combobox
+            multiple
+            name="fruit"
+            defaultValue={['apple']}
+            onChange={onChange}
+          >
+            {fruits}
+          </Combobox>
+        </form>,
+      );
+      const form = screen.getByTestId('form') as HTMLFormElement;
+      await user.click(toggle());
+      await user.click(option('Cherry'));
+      expect(new FormData(form).getAll('fruit')).toEqual(['apple', 'cherry']);
+
+      const cancel = (e: Event) => e.preventDefault();
+      form.addEventListener('reset', cancel);
+      act(() => {
+        form.reset();
+        vi.runAllTimers();
+      });
+      expect(new FormData(form).getAll('fruit')).toEqual(['apple', 'cherry']);
+      form.removeEventListener('reset', cancel);
+
+      act(() => {
+        form.reset();
+        vi.runAllTimers();
+      });
+      expect(new FormData(form).getAll('fruit')).toEqual(['apple']);
+      expect(onChange).toHaveBeenLastCalledWith(['apple']);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('maxItems, onAdd and onRemove limit changes', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const onAdd = vi.fn((v: string) => v !== 'creme');
+    const onRemove = vi.fn(() => false);
+    renderCombobox({
+      multiple: true,
+      maxItems: 2,
+      onChange,
+      onAdd,
+      onRemove,
+      defaultOpen: true,
+      children: (
+        <>
+          {fruits}
+          <ComboboxItem value="date">Date</ComboboxItem>
+        </>
+      ),
+    } as Partial<ComboboxProps>);
+    await user.click(option('Crème brûlée'));
+    expect(onAdd).toHaveBeenCalledWith('creme');
+    expect(onChange).not.toHaveBeenCalled();
+    await user.click(option('Apple'));
+    await user.click(option('Cherry'));
+    await user.click(option('Date'));
+    expect(onChange).toHaveBeenLastCalledWith(['apple', 'cherry']);
+    expect(option('Date')).not.toHaveClass('selected');
+    await user.click(option('Apple'));
+    expect(onRemove).toHaveBeenCalledWith('apple');
+    expect(onChange).toHaveBeenCalledTimes(2);
   });
 
   it('renderValue overrides the toggle content', () => {
@@ -239,6 +381,11 @@ describe('Combobox', () => {
     expect(option('Cherry')).toHaveFocus();
     await user.keyboard('{End}');
     expect(option('Crème brûlée')).toHaveFocus();
+    // Home/End keep their native caret behaviour in the search box.
+    screen.getByRole('textbox').focus();
+    await user.keyboard('{Home}');
+    expect(screen.getByRole('textbox')).toHaveFocus();
+    option('Crème brûlée').focus();
     await user.keyboard('{Enter}');
     expect(document.querySelector('.combobox-value')).toHaveTextContent(
       'Crème brûlée',

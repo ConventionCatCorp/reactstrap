@@ -50,6 +50,8 @@ export {
   type ComboboxProps,
   type ComboboxSingleProps,
   type ComboboxMultipleProps,
+  type ComboboxToggleProps,
+  type ComboboxEditableProps,
   type ComboboxSearchOptions,
   type ComboboxSelection,
 } from './Combobox';
@@ -267,11 +269,6 @@ export {
 } from './Avatar';
 export { default as AvatarStack, type AvatarStackProps } from './AvatarStack';
 export { default as Chip, type ChipProps } from './Chip';
-export {
-  default as ChipInput,
-  type ChipInputProps,
-  type ChipInputChipState,
-} from './ChipInput';
 export {
   default as OtpInput,
   type OtpInputProps,

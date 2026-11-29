@@ -9,7 +9,8 @@ export default {
       description: {
         component: `
 Bootstrap 6 chip (\`.chip\`): a compact tag or token with an optional icon/image and dismiss
-button. For an editable list of chips, see \`ChipInput\`.
+button. For an editable list of chips, see
+\`Combobox editable multiple\`.
         `,
       },
     },

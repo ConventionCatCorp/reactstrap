@@ -14,7 +14,7 @@ import type { CSSModule } from './utils';
 export interface ComboboxItemOwnProps<V = string> {
   /** The value this option selects (compared with `Object.is`). */
   value: V;
-  /** Label of the option; also shown in the toggle while selected. */
+  /** Label of the option; also shown in the toggle or chip while selected. */
   children?: ReactNode;
   /**
    * Text the search query is matched against.
@@ -25,7 +25,10 @@ export interface ComboboxItemOwnProps<V = string> {
   icon?: ReactNode;
   /** Secondary line (`.menu-item-description`). */
   description?: ReactNode;
-  /** Not selectable (`.disabled`, `aria-disabled`); skipped by keyboard navigation. */
+  /**
+   * Not selectable (`.disabled`, `aria-disabled`); skipped by keyboard navigation. A disabled
+   * selected option stays selected but isn't submitted, and its chip can't be removed.
+   */
   disabled?: boolean;
   /** Trailing check mark (`.menu-item-check`), visible while selected. @default true */
   check?: boolean;
@@ -43,7 +46,8 @@ export type ComboboxItemProps<V = string> = ComboboxItemOwnProps<V> &
 
 /**
  * An option of a `Combobox` (`button.menu-item[role=option]`, `.selected` + `aria-selected` while
- * chosen). Hidden while it doesn't match the search query.
+ * chosen). Hidden while it doesn't match the search query. In an editable combobox it isn't
+ * focusable (`tabindex="-1"`); the input's `aria-activedescendant` points at the `.active` one.
  */
 function ComboboxItem<V = string>({
   value,
@@ -54,20 +58,39 @@ function ComboboxItem<V = string>({
   disabled,
   check = true,
   style,
+  id,
   onClick,
+  onMouseDown,
   innerRef,
   ref,
   ...attributes
 }: ComboboxItemProps<V>) {
-  const id = useId();
-  const { isSelected, select, matches, update, remove } =
-    useContext(ComboboxContext);
+  const autoId = useId();
+  const optionId = id ?? autoId;
+  const {
+    isSelected,
+    select,
+    matches,
+    update,
+    remove,
+    editable,
+    activeId,
+    custom,
+  } = useContext(ComboboxContext);
+  const labelText = nodeText(children).trim() || textValue || String(value);
   const text = textValue ?? `${nodeText(children)} ${nodeText(description)}`;
 
   useLayoutEffect(() => {
-    update(id, { value, label: children, text });
+    update(optionId, {
+      value,
+      label: children,
+      labelText,
+      text,
+      disabled: !!disabled,
+      custom,
+    });
   });
-  useLayoutEffect(() => () => remove(id), [id, remove]);
+  useLayoutEffect(() => () => remove(optionId), [optionId, remove]);
 
   const selected = isSelected(value);
   const hidden = !matches(text);
@@ -75,14 +98,22 @@ function ComboboxItem<V = string>({
   return (
     <MenuItem
       {...attributes}
+      {...(editable && { tabIndex: -1 })}
+      id={optionId}
       innerRef={innerRef ?? ref}
       toggle={false}
+      active={editable && activeId === optionId}
       selected={selected}
       disabled={disabled}
       icon={icon}
       description={description}
       check={check}
       style={hidden ? { ...style, display: 'none' } : style}
+      onMouseDown={(e: MouseEvent<HTMLButtonElement>) => {
+        onMouseDown?.(e);
+        // Keep focus in the editable input.
+        if (editable) e.preventDefault();
+      }}
       onClick={(e: MouseEvent<HTMLButtonElement>) => {
         onClick?.(e);
         if (!e.defaultPrevented) select(value, e);

@@ -1,11 +1,10 @@
 // Compile-only: typing of the Bootstrap 6 additions (Avatar, Chip, Stepper, Prose, PasswordStrength,
-// OtpInput, ChipInput).
+// OtpInput).
 import type { ReactNode } from 'react';
 import {
   Avatar,
   AvatarStack,
   Chip,
-  ChipInput,
   OtpInput,
   PasswordStrength,
   Prose,
@@ -76,30 +75,6 @@ export const ok = (
       ref={(el: HTMLInputElement | null) => void el}
     />
     <OtpInput defaultValue="1" maxLength={6} disabled />
-    <ChipInput
-      value={['a']}
-      onChange={(v: string[]) => v}
-      onAdd={(v) => v !== 'x'}
-      onRemove={(v, i) => {
-        void [v, i];
-      }}
-      selected={[0]}
-      onSelectionChange={(s: number[]) => s}
-      separator={null}
-      allowDuplicates
-      maxChips={3}
-      createOnBlur={false}
-      dismissible={false}
-      dismissIcon="×"
-      dismissLabel={(v) => v}
-      announce={(action, vs) => `${action} ${vs.length}`}
-      color="primary"
-      invalid
-      name="tags"
-      placeholder="Add"
-      renderChip={(props, { value }) => <Chip {...props}>{value}</Chip>}
-      innerRef={(el: HTMLInputElement | null) => void el}
-    />
   </>
 );
 
@@ -125,7 +100,5 @@ export const bad = (
     <OtpInput type="hex" />
     {/* @ts-expect-error onChange receives the string value */}
     <OtpInput onChange={(e: { target: unknown }) => e} />
-    {/* @ts-expect-error value is a string array */}
-    <ChipInput value="a" />
   </>
 );

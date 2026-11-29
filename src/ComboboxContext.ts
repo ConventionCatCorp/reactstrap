@@ -8,10 +8,15 @@ import {
 /** What a `ComboboxItem` reports to its `Combobox`. Internal. */
 export interface ComboboxEntry {
   value: unknown;
-  /** Rendered in the toggle while selected. */
+  /** Rendered in the toggle or chip while selected. */
   label: ReactNode;
+  /** Plain-text label: the editable input's text, the chip's accessible name. */
+  labelText: string;
   /** Matched against the search query. */
   text: string;
+  disabled: boolean;
+  /** Rendered by the `Combobox` for a free-entry value. */
+  custom: boolean;
 }
 
 /** Internal: `Combobox` state for its `ComboboxItem`s. */
@@ -23,6 +28,12 @@ export interface ComboboxContextValue {
   /** Adds or updates an item (called after every render of the item). */
   update: (id: string, entry: ComboboxEntry) => void;
   remove: (id: string) => void;
+  /** Editable combobox: options aren't focusable, the input points at the active one. */
+  editable: boolean;
+  /** `id` of the option highlighted from the editable input. */
+  activeId: string | null;
+  /** Set around the items the `Combobox` renders for free-entry values. */
+  custom: boolean;
 }
 
 export const ComboboxContext = createContext<ComboboxContextValue>({
@@ -31,6 +42,9 @@ export const ComboboxContext = createContext<ComboboxContextValue>({
   matches: () => true,
   update: () => {},
   remove: () => {},
+  editable: false,
+  activeId: null,
+  custom: false,
 });
 
 /** Text content of a React node tree (strings and numbers, through element children). */
