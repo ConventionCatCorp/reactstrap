@@ -39,6 +39,16 @@ function Example() {
           </Submenu>
         </MenuList>
       </UncontrolledMenu>
+      <UncontrolledMenu backLabel="Zurück">
+        <MenuToggle>Scrollable (stacked)</MenuToggle>
+        <MenuList scrollable>
+          <MenuItem>Neue Datei</MenuItem>
+          <Submenu label="Teilen">
+            <MenuItem>E-Mail</MenuItem>
+            <MenuItem>Link kopieren</MenuItem>
+          </Submenu>
+        </MenuList>
+      </UncontrolledMenu>
     </div>
   );
 }
@@ -49,7 +59,7 @@ Example.parameters = {
   docs: {
     description: {
       story:
-        '`Submenu` renders `div.submenu` with a trigger item and a nested menu at the logical end. Hover, click, Enter/Space and → open it; ← and Escape close it; opening one closes its siblings.',
+        '`Submenu` renders `div.submenu` with a trigger item and a nested menu at the logical end. Hover, click, Enter/Space and → open it; ← and Escape close it; opening one closes its siblings. Below `576px`, or when the root list scrolls (`scrollable`, or too tall for the viewport), submenus open in place of their parent with a Back item (`.menu-back`, label via `backLabel` on `Menu` or `Submenu`); in that layout clicks/taps open them even with `trigger="hover"`.',
     },
   },
 };

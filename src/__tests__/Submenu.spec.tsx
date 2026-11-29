@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
   Menu,
@@ -198,5 +198,180 @@ describe('Submenu', () => {
     expect(screen.getByText('More')).toHaveFocus();
     await user.keyboard('{End}');
     expect(screen.getByText('Other')).toHaveFocus();
+  });
+});
+
+/** Stub `matchMedia` (jsdom has none); `set` flips every query and notifies listeners. */
+function stubMatchMedia(initial: boolean) {
+  let matches = initial;
+  const listeners = new Set<() => void>();
+  window.matchMedia = vi.fn(
+    (media: string) =>
+      ({
+        media,
+        get matches() {
+          return matches;
+        },
+        addEventListener: (_: string, l: () => void) => listeners.add(l),
+        removeEventListener: (_: string, l: () => void) => listeners.delete(l),
+      }) as unknown as MediaQueryList,
+  );
+  onTestFinished(() => {
+    delete (window as Partial<Window>).matchMedia;
+  });
+  return {
+    set(next: boolean) {
+      matches = next;
+      act(() => listeners.forEach((l) => l()));
+    },
+  };
+}
+
+const backItem = (testId: string) =>
+  nestedMenu(testId)?.querySelector<HTMLElement>(
+    ':scope > .menu-back > .menu-item',
+  ) ?? null;
+
+describe('Submenu stacked (below 576px or in a scrolling menu)', () => {
+  it('renders no Back item in the flyout layout', async () => {
+    stubMatchMedia(false);
+    render(<Example />);
+    await user.click(screen.getByText('More'));
+    expect(window.matchMedia).toHaveBeenCalledWith('(max-width: 575.98px)');
+    expect(backItem('more')).toBeNull();
+  });
+
+  it('taps open with trigger="hover" and focus the Back item; hover does nothing', async () => {
+    stubMatchMedia(true);
+    render(<Example trigger="hover" />);
+    await user.hover(screen.getByText('More'));
+    expect(screen.getByTestId('more')).not.toHaveClass('show');
+
+    await user.click(screen.getByText('More'));
+    expect(screen.getByTestId('more')).toHaveClass('show');
+    const back = backItem('more')!;
+    expect(back).toHaveFocus();
+    expect(back).toHaveTextContent('Back');
+    expect(back).toHaveAttribute('role', 'menuitem');
+    expect(back.tagName).toBe('BUTTON');
+    expect(back.parentElement).toHaveClass('menu-back');
+    expect(back.parentElement).toHaveAttribute('role', 'none');
+    expect(back.parentElement).toBe(nestedMenu('more')!.firstElementChild);
+
+    // Leaving does not close a stacked panel.
+    await user.unhover(screen.getByTestId('more'));
+    act(() => vi.advanceTimersByTime(200));
+    expect(screen.getByTestId('more')).toHaveClass('show');
+
+    await user.click(back);
+    expect(screen.getByTestId('more')).not.toHaveClass('show');
+    expect(screen.getByText('More')).toHaveFocus();
+    // The menu stays open.
+    expect(screen.getByText('Top').parentElement).toHaveClass('show');
+  });
+
+  it('keyboard: opening focuses Back, which arrow navigation includes; Escape returns to the trigger', async () => {
+    stubMatchMedia(true);
+    render(<Example />);
+    screen.getByText('More').focus();
+    await user.keyboard('{ArrowRight}');
+    expect(backItem('more')).toHaveFocus();
+    await user.keyboard('{ArrowDown}');
+    expect(screen.getByText('Nested A')).toHaveFocus();
+    await user.keyboard('{Home}');
+    expect(backItem('more')).toHaveFocus();
+    await user.keyboard('{End}{ArrowUp}{Enter}');
+    expect(backItem('deeper')).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(screen.getByTestId('deeper')).not.toHaveClass('show');
+    expect(screen.getByText('Deeper')).toHaveFocus();
+    await user.keyboard('{Escape}');
+    expect(screen.getByTestId('more')).not.toHaveClass('show');
+    expect(screen.getByText('More')).toHaveFocus();
+  });
+
+  it('follows the viewport while open', async () => {
+    const media = stubMatchMedia(false);
+    render(<Example />);
+    await user.click(screen.getByText('More'));
+    expect(backItem('more')).toBeNull();
+    media.set(true);
+    expect(backItem('more')).not.toBeNull();
+    media.set(false);
+    expect(backItem('more')).toBeNull();
+  });
+
+  it('stacks inside a scrolling menu', async () => {
+    render(
+      <Menu isOpen toggle={() => {}}>
+        <MenuToggle>Toggle</MenuToggle>
+        {/* jsdom has no Bootstrap CSS: `.menu-scrollable` would set overflow-y. */}
+        <MenuList scrollable style={{ overflowY: 'auto' }}>
+          <Submenu label="More" trigger="hover" data-testid="more">
+            <MenuItem>Nested A</MenuItem>
+          </Submenu>
+        </MenuList>
+      </Menu>,
+    );
+    expect(screen.getAllByRole('menu')[0]).toHaveAttribute(
+      'data-bs-menu-stacked',
+    );
+    await user.click(screen.getByText('More'));
+    expect(backItem('more')).toHaveFocus();
+  });
+
+  it('Back label: Menu backLabel, overridden per Submenu', async () => {
+    stubMatchMedia(true);
+    render(
+      <Menu isOpen toggle={() => {}} backLabel="Zurück">
+        <MenuToggle>Toggle</MenuToggle>
+        <MenuList>
+          <Submenu label="More" data-testid="more">
+            <MenuItem>Nested A</MenuItem>
+            <Submenu label="Deeper" backLabel="Hoch" data-testid="deeper">
+              <MenuItem>Deep item</MenuItem>
+            </Submenu>
+          </Submenu>
+        </MenuList>
+      </Menu>,
+    );
+    await user.click(screen.getByText('More'));
+    expect(backItem('more')).toHaveTextContent('Zurück');
+    await user.click(screen.getByText('Deeper'));
+    expect(backItem('deeper')).toHaveTextContent('Hoch');
+  });
+});
+
+describe('Submenu pointer and keys', () => {
+  it("trigger='both': a touch tap toggles instead of opening on the synthetic hover", () => {
+    render(<Example />);
+    const trigger = screen.getByText('More');
+    const tap = () => {
+      fireEvent.pointerOver(trigger, { pointerType: 'touch' });
+      fireEvent.mouseOver(trigger);
+      fireEvent.click(trigger);
+    };
+    tap();
+    expect(screen.getByTestId('more')).toHaveClass('show');
+    tap();
+    expect(screen.getByTestId('more')).not.toHaveClass('show');
+  });
+
+  it('ArrowLeft in a native control inside a submenu keeps its behaviour', async () => {
+    render(
+      <Menu isOpen toggle={() => {}}>
+        <MenuToggle>Toggle</MenuToggle>
+        <MenuList>
+          <Submenu label="More" data-testid="more">
+            <input aria-label="name" defaultValue="ab" />
+          </Submenu>
+        </MenuList>
+      </Menu>,
+    );
+    await user.click(screen.getByText('More'));
+    screen.getByLabelText('name').focus();
+    await user.keyboard('{ArrowLeft}');
+    expect(screen.getByTestId('more')).toHaveClass('show');
+    expect(screen.getByLabelText('name')).toHaveFocus();
   });
 });

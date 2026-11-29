@@ -23,6 +23,7 @@ function ButtonMenu<T extends ElementType = 'div'>({
   autoClose,
   inNavbar,
   menuRole,
+  backLabel,
   ...groupProps
 }: ButtonMenuProps<T>) {
   return (
@@ -36,6 +37,7 @@ function ButtonMenu<T extends ElementType = 'div'>({
         autoClose={autoClose}
         inNavbar={inNavbar}
         menuRole={menuRole}
+        backLabel={backLabel}
       >
         {children}
       </Menu>

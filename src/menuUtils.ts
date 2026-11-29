@@ -1,4 +1,9 @@
-import type { Ref, SyntheticEvent } from 'react';
+import {
+  useCallback,
+  useSyncExternalStore,
+  type Ref,
+  type SyntheticEvent,
+} from 'react';
 import type { Placement } from '@floating-ui/react-dom';
 import type { MenuPlacement } from './MenuContext';
 
@@ -94,20 +99,22 @@ function isVisible(el: Element, menu: Element): boolean {
 }
 
 /**
- * Navigable items of one menu level: `.menu > .menu-item` and `.menu > .submenu > .menu-item`,
- * enabled and visible.
+ * Navigable items of one menu level: `.menu > .menu-item`, `.menu > .submenu > .menu-item` and a
+ * stacked submenu's `.menu > .menu-back > .menu-item`, enabled and visible.
  */
 export function menuItems(menu: Element | null | undefined): HTMLElement[] {
   if (!menu) return [];
   const items: HTMLElement[] = [];
   for (const child of Array.from(menu.children)) {
-    const item = child.classList.contains('submenu')
-      ? Array.from(child.children).find((c) =>
-          c.classList.contains('menu-item'),
-        )
-      : child.classList.contains('menu-item')
-        ? child
-        : undefined;
+    const { classList } = child;
+    const item =
+      classList.contains('submenu') || classList.contains('menu-back')
+        ? Array.from(child.children).find((c) =>
+            c.classList.contains('menu-item'),
+          )
+        : classList.contains('menu-item')
+          ? child
+          : undefined;
     if (
       item instanceof HTMLElement &&
       !isDisabled(item) &&
@@ -117,6 +124,47 @@ export function menuItems(menu: Element | null | undefined): HTMLElement[] {
     }
   }
   return items;
+}
+
+const tabStopSelector =
+  ':is(a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]):not(:disabled, .disabled)';
+
+/** Elements of `menu` (nested lists included) that Tab stops on, in document order. */
+export function tabStops(menu: Element): HTMLElement[] {
+  return Array.from(menu.querySelectorAll<HTMLElement>(tabStopSelector)).filter(
+    (el) =>
+      (el.tabIndex >= 0 ||
+        (el.isContentEditable && !el.hasAttribute('tabindex'))) &&
+      !el.closest('[inert]') &&
+      isVisible(el, menu),
+  );
+}
+
+/** Viewports below Bootstrap's `sm` breakpoint stack submenus in place of their parent. */
+export const STACKED_SUBMENU_QUERY = '(max-width: 575.98px)';
+
+function getMedia(query: string): MediaQueryList | undefined {
+  return typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function'
+    ? window.matchMedia(query)
+    : undefined;
+}
+
+/** Whether `query` matches, kept in sync; `false` on the server and without `matchMedia`. */
+export function useMediaQuery(query: string): boolean {
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      const media = getMedia(query);
+      media?.addEventListener?.('change', onChange);
+      return () => media?.removeEventListener?.('change', onChange);
+    },
+    [query],
+  );
+  return useSyncExternalStore(
+    subscribe,
+    () => !!getMedia(query)?.matches,
+    () => false,
+  );
 }
 
 /** The nested `.menu` of a `.submenu` wrapper. */

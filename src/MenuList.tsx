@@ -1,6 +1,7 @@
 import {
   useCallback,
   useContext,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -19,7 +20,10 @@ import {
   limitShift,
   offset,
   shift,
+  size,
   useFloating,
+  type Middleware,
+  type SizeOptions,
   type Strategy,
 } from '@floating-ui/react-dom';
 import { mergeMiddleware, type FloatingMiddleware } from './FloatingContent';
@@ -35,6 +39,8 @@ import {
   fallbackPlacements,
   isRTL,
   resolvePlacement,
+  STACKED_SUBMENU_QUERY,
+  useMediaQuery,
 } from './menuUtils';
 import {
   getTarget,
@@ -56,8 +62,8 @@ export interface MenuListOwnProps {
   /** Flip to the opposite side when there isn't enough space. @default true */
   flip?: boolean;
   /**
-   * Extra Floating UI middleware, run after the defaults (`offset`, `flip`, `shift`); a same-named
-   * one replaces that default in place.
+   * Extra Floating UI middleware, run after the defaults (`offset`, `flip`, `shift`, and `size` on
+   * the root list); a same-named one replaces that default in place.
    */
   middleware?: FloatingMiddleware[];
   /**
@@ -82,6 +88,8 @@ export type MenuListProps<T extends ElementType = 'div'> = MenuListOwnProps &
   PolymorphicExtras<MenuListOwnProps, T>;
 
 const noInputGroup = {};
+
+type SizeState = Parameters<NonNullable<SizeOptions['apply']>>[0];
 
 /** The `div.menu` of a `Menu`, floating against the `MenuToggle` (`data-bs-placement`). */
 function MenuList<T extends ElementType = 'div'>({
@@ -137,6 +145,94 @@ function MenuList<T extends ElementType = 'div'>({
     [openSubmenu, registerSubmenu],
   );
 
+  // Stacked submenus (Bootstrap 6 `_usesStackedSubmenus`): below `sm`, or when the root list
+  // scrolls (`data-bs-menu-stacked`). Nested lists inherit the root's value through the context.
+  const narrow = useMediaQuery(STACKED_SUBMENU_QUERY);
+  const [scrolls, setScrolls] = useState(false);
+  const stacked = submenu ? !!context.stacked : narrow || scrolls;
+  const layout = useRef({ isOpen, openSubmenu, stacked, scrolls });
+  useLayoutEffect(() => {
+    layout.current = { isOpen, openSubmenu, stacked, scrolls };
+  });
+
+  // Root list only: flag a list that overflows its available height (`data-bs-menu-constrained`,
+  // CSS lets it scroll) and a list that scrolls (`data-bs-menu-stacked`, CSS stacks submenus).
+  const syncLayout = useCallback(
+    (open: string | null) => {
+      const el = nodeRef.current;
+      if (!el || submenu) return;
+      const overflows = el.scrollHeight > el.clientHeight;
+      if (open === null) {
+        el.toggleAttribute('data-bs-menu-constrained', overflows);
+      } else if (layout.current.stacked && overflows) {
+        // An open stacked panel can need more room than its parent.
+        el.setAttribute('data-bs-menu-constrained', '');
+      }
+      const { overflowX, overflowY } = getComputedStyle(el);
+      const scrolling = [overflowX, overflowY].some(
+        (v) => !!v && v !== 'visible',
+      );
+      el.toggleAttribute('data-bs-menu-stacked', scrolling);
+      // Also runs from Floating UI's `size`: only re-render on a change.
+      if (scrolling !== layout.current.scrolls) {
+        layout.current.scrolls = scrolling;
+        setScrolls(scrolling);
+      }
+    },
+    [submenu],
+  );
+
+  // Measure on open and when a submenu opens or closes; clean up once closed (`persist`). A stale
+  // `scrolls` while closed is harmless (no submenu is open) and re-measured on the next open.
+  useLayoutEffect(() => {
+    const el = nodeRef.current;
+    if (submenu || !el) return;
+    if (isOpen) {
+      syncLayout(openSubmenu);
+    } else if (!closing) {
+      el.style.removeProperty('--bs-menu-available-width');
+      el.style.removeProperty('--bs-menu-available-height');
+      el.removeAttribute('data-bs-menu-constrained');
+      el.removeAttribute('data-bs-menu-stacked');
+    }
+  }, [submenu, isOpen, closing, openSubmenu, syncLayout]);
+
+  // Floating UI `size`: long menus wrap and scroll within the available space (CSS reads the
+  // custom properties).
+  const applySize = useCallback(
+    ({ availableWidth, availableHeight, elements }: SizeState) => {
+      const el = nodeRef.current;
+      if (
+        !el ||
+        el !== elements.floating ||
+        !layout.current.isOpen ||
+        getComputedStyle(el).position === 'static'
+      ) {
+        return;
+      }
+      el.style.setProperty(
+        '--bs-menu-available-width',
+        `${Math.max(0, Math.floor(availableWidth))}px`,
+      );
+      el.style.setProperty(
+        '--bs-menu-available-height',
+        `${Math.max(0, Math.floor(availableHeight))}px`,
+      );
+      syncLayout(layout.current.openSubmenu);
+    },
+    [syncLayout],
+  );
+  // `apply` only runs while positioning, never during render.
+  const sizeMiddleware = useMemo<Middleware>(
+    () => ({
+      name: 'size',
+      // Same shape as `@floating-ui/react-dom` middleware (`[options, deps]`).
+      options: [{ apply: applySize }],
+      fn: (state) => size({ apply: applySize }).fn(state),
+    }),
+    [applySize],
+  );
+
   const floats = !inNavbar && (isOpen || closing);
   const placement = resolvePlacement(
     submenu ? 'end-start' : context.placement,
@@ -163,10 +259,10 @@ function MenuList<T extends ElementType = 'div'>({
           flip &&
             flipMiddleware({
               fallbackPlacements: fallbackPlacements(placement),
-              fallbackStrategy: 'initialPlacement',
             }),
         ],
         ['shift', shift({ limiter: limitShift() })],
+        ['size', sizeMiddleware],
       ];
   const floating = useFloating({
     // No reference while closed: nothing to position, and autoUpdate stops.
@@ -175,18 +271,22 @@ function MenuList<T extends ElementType = 'div'>({
     strategy,
     // `left`/`top` only: the CSS enter/exit animation owns `transform`.
     transform: false,
+    // oxlint-disable-next-line react/refs -- `size` reads refs while positioning, not in render
     middleware: mergeMiddleware(slots, middleware),
     whileElementsMounted: autoUpdate,
   });
   const { setFloating } = floating.refs;
 
+  const portaled = !!container && !submenu;
   const userRef = (innerRef ?? ref) as Ref<HTMLElement> | undefined;
   const setRef = useCallback(
     (el: HTMLElement | null) => {
       nodeRef.current = el;
       setFloating(el);
       assignRef(userRef, el);
-      const unregister = el ? registerMenu?.(el, !submenu) : undefined;
+      const unregister = el
+        ? registerMenu?.(el, !submenu, portaled)
+        : undefined;
       return () => {
         nodeRef.current = null;
         setFloating(null);
@@ -194,7 +294,12 @@ function MenuList<T extends ElementType = 'div'>({
         unregister?.();
       };
     },
-    [setFloating, userRef, registerMenu, submenu],
+    [setFloating, userRef, registerMenu, submenu, portaled],
+  );
+
+  const listContext = useMemo(
+    () => (!!context.stacked === stacked ? context : { ...context, stacked }),
+    [context, stacked],
   );
 
   if (!mounted && !persist) return null;
@@ -252,17 +357,18 @@ function MenuList<T extends ElementType = 'div'>({
           onFocus={handleFocus}
           onKeyDown={handleKeyDown}
         >
-          {children}
+          <MenuContext.Provider value={listContext}>
+            {children}
+          </MenuContext.Provider>
         </Tag>
       </SubmenuListContext.Provider>
     </InputGroupContext.Provider>
   );
 
-  if (container && !submenu) {
-    const target = getTarget(container);
-    if (target) return createPortal(menu, resolveContainer(target, reference));
-  }
-  return menu;
+  const portalTarget = portaled && container ? getTarget(container) : null;
+  return portalTarget
+    ? createPortal(menu, resolveContainer(portalTarget, reference))
+    : menu;
 }
 
 export default MenuList;

@@ -2,6 +2,7 @@ import {
   createContext,
   type Dispatch,
   type KeyboardEventHandler,
+  type ReactNode,
   type SetStateAction,
   type SyntheticEvent,
 } from 'react';
@@ -34,8 +35,15 @@ export interface MenuContextValue {
   placement: MenuPlacement;
   inNavbar?: boolean;
   menuRole?: 'listbox' | 'menu' | boolean;
-  /** `MenuList` registers its node (outside clicks, keyboard navigation); returns the cleanup. */
-  registerMenu?: (el: HTMLElement, root: boolean) => () => void;
+  /**
+   * `MenuList` registers its node (outside clicks, keyboard navigation); returns the cleanup.
+   * `portaled`: rendered into a `container`, so Tab order is bridged from and back to the toggle.
+   */
+  registerMenu?: (
+    el: HTMLElement,
+    root: boolean,
+    portaled?: boolean,
+  ) => () => void;
   /** `MenuToggle` reports its node; the list floats against it. */
   onToggleRef?: (el: HTMLElement | null) => void;
   /** Element the list floats against: the toggle, or the `.submenu` wrapper. */
@@ -44,6 +52,13 @@ export interface MenuContextValue {
   onKeyDown?: KeyboardEventHandler<HTMLElement>;
   /** Set inside a `Submenu`: the list floats at logical `end-start` of its wrapper. */
   submenu?: boolean;
+  /**
+   * Set by the root `MenuList`: submenus open in place of their parent with a Back item (viewport
+   * below `576px`, or the root list scrolls: `data-bs-menu-stacked`).
+   */
+  stacked?: boolean;
+  /** Label of a stacked submenu's Back item (the `Menu`'s `backLabel`). */
+  backLabel?: ReactNode;
 }
 
 export const MenuContext = createContext<MenuContextValue>({

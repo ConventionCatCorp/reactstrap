@@ -10,6 +10,7 @@ import {
   type HTMLAttributes,
   type KeyboardEvent,
   type MouseEvent,
+  type PointerEvent,
   type ReactNode,
   type Ref,
 } from 'react';
@@ -42,9 +43,15 @@ export interface SubmenuProps extends Omit<
   cssModule?: CSSModule;
   /**
    * Open on hover, click, or both (Enter/Space/→ always open it). With `click` a second click
-   * closes it; with `both` clicks only open. @default 'both'
+   * closes it; with `both` mouse clicks only open (touch taps toggle). Stacked submenus (below
+   * `576px`, or in a scrolling list) open on click with every option. @default 'both'
    */
   trigger?: 'hover' | 'click' | 'both';
+  /**
+   * Label of the Back item a stacked submenu shows to return to its parent. Defaults to the
+   * `Menu`'s `backLabel` ('Back').
+   */
+  backLabel?: ReactNode;
   /** Delay before closing after the pointer left, in ms. @default 100 */
   delay?: number;
   /** Disable the trigger item. */
@@ -68,6 +75,7 @@ function Submenu({
   className,
   cssModule,
   trigger = 'both',
+  backLabel,
   delay = 100,
   disabled,
   itemProps,
@@ -83,11 +91,17 @@ function Submenu({
   const list = useContext(SubmenuListContext);
   const { setOpenSubmenu, registerSubmenu } = list;
   const open = list.openSubmenu === id;
+  const stacked = !!parent.stacked;
   const [wrapper, setWrapper] = useState<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const focusFirst = useRef(false);
-  const hover = trigger !== 'click';
+  const focusTrigger = useRef(false);
+  // A touch tap sends mouseenter before click: with `both`, only a mouse opens on hover.
+  const pointerType = useRef('mouse');
+  const byHover = () =>
+    trigger === 'hover' ||
+    (trigger === 'both' && pointerType.current === 'mouse');
 
   const setTrigger = useCallback((el: HTMLElement | null) => {
     triggerRef.current = el;
@@ -105,6 +119,12 @@ function Submenu({
     [id, setOpenSubmenu],
   );
 
+  /** Closes and refocuses the trigger once it's shown again (stacked panels hide it). */
+  const closeToTrigger = () => {
+    focusTrigger.current = true;
+    setOpen(false);
+  };
+
   const setRef = useCallback(
     (el: HTMLDivElement | null) => {
       setWrapper(el);
@@ -119,11 +139,17 @@ function Submenu({
     [innerRef, registerSubmenu, id],
   );
 
-  // Opened from the keyboard: focus the first item once the nested list mounted.
+  // Opened from the keyboard (or a stacked panel opened): focus the first item (a stacked panel's
+  // Back item) once the nested list mounted.
   useLayoutEffect(() => {
-    if (!open || !focusFirst.current) return;
-    focusFirst.current = false;
-    menuItems(childMenu(wrapper))[0]?.focus();
+    if (open) {
+      if (!focusFirst.current) return;
+      focusFirst.current = false;
+      menuItems(childMenu(wrapper))[0]?.focus();
+    } else if (focusTrigger.current) {
+      focusTrigger.current = false;
+      triggerRef.current?.focus();
+    }
   }, [open, wrapper]);
 
   const context = useMemo<MenuContextValue>(
@@ -140,9 +166,12 @@ function Submenu({
 
   const handleTriggerClick = (e: MouseEvent<HTMLElement>) => {
     keepMenuOpen(e);
-    // With hover, the pointer already opened it: a click must not close it again.
-    if (trigger === 'click') setOpen(!open);
-    else if (trigger === 'both') setOpen(true);
+    // A hovering mouse already opened it: its click must not close it again.
+    const next = trigger === 'click' || !byHover() ? !open : true;
+    if (trigger === 'hover' && !stacked) return;
+    // Stacked: the panel replaces the trigger, so move focus into it.
+    if (next && !open && stacked) focusFirst.current = true;
+    setOpen(next);
   };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -168,14 +197,15 @@ function Submenu({
 
     const nested = childMenu(wrapper);
     if (!open || !nested?.contains(target)) return;
-    const typing =
-      /^(input|textarea|select)$/i.test(target.tagName) ||
-      target.isContentEditable;
-    if (key === 'Escape' || (key === exitKey && !typing)) {
+    // Native form controls keep their arrow keys.
+    const item =
+      target.classList.contains('menu-item') &&
+      !/^(input|textarea|select)$/i.test(target.tagName) &&
+      !target.isContentEditable;
+    if (key === 'Escape' || (key === exitKey && item)) {
       e.preventDefault();
       e.stopPropagation();
-      setOpen(false);
-      triggerRef.current?.focus();
+      closeToTrigger();
     }
   };
 
@@ -193,11 +223,11 @@ function Submenu({
       className={classes}
       onMouseEnter={(e) => {
         onMouseEnter?.(e);
-        if (hover) cancelClose();
+        if (byHover()) cancelClose();
       }}
       onMouseLeave={(e) => {
         onMouseLeave?.(e);
-        if (!hover || !open) return;
+        if (!byHover() || stacked || !open) return;
         cancelClose();
         timer.current = setTimeout(() => setOpen(false), delay);
       }}
@@ -210,16 +240,36 @@ function Submenu({
         toggle={false}
         aria-haspopup="true"
         aria-expanded={open}
+        onPointerOver={(e: PointerEvent<HTMLElement>) => {
+          itemProps?.onPointerOver?.(e);
+          pointerType.current = e.pointerType || 'mouse';
+        }}
         onMouseEnter={(e: MouseEvent<HTMLElement>) => {
           itemProps?.onMouseEnter?.(e);
-          if (hover && !disabled) setOpen(true);
+          if (byHover() && !stacked && !disabled) setOpen(true);
         }}
         onClick={handleTriggerClick}
       >
         {label}
       </MenuItem>
       <MenuContext.Provider value={context}>
-        <MenuList {...menuProps}>{children}</MenuList>
+        <MenuList {...menuProps}>
+          {stacked && (
+            <div
+              className={mapToCssModules('menu-back', cssModule)}
+              role="none"
+            >
+              <MenuItem
+                cssModule={cssModule}
+                toggle={false}
+                onClick={closeToTrigger}
+              >
+                {backLabel ?? parent.backLabel ?? 'Back'}
+              </MenuItem>
+            </div>
+          )}
+          {children}
+        </MenuList>
       </MenuContext.Provider>
     </div>
   );

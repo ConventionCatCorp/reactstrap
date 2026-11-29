@@ -1,5 +1,5 @@
 import { createRef } from 'react';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { offset, useFloating } from '@floating-ui/react-dom';
 import { Dialog, Menu, MenuItem, MenuList, MenuToggle } from '..';
 import { customMenuRender, lastFloating, middleware } from '../testUtils';
@@ -54,11 +54,11 @@ describe('MenuList', () => {
     expect(opts.placement).toBe('bottom-start');
     expect(opts.transform).toBe(false);
     expect(middleware('offset')?.options).toBe(2);
-    expect(middleware('flip')?.options).toMatchObject({
+    expect(middleware('flip')?.options).toEqual({
       fallbackPlacements: ['top-start', 'bottom-end', 'top-end'],
-      fallbackStrategy: 'initialPlacement',
     });
     expect(middleware('shift')).toBeDefined();
+    expect(middleware('size')).toBeDefined();
     const menu = screen.getByText('Yo');
     expect(menu).toHaveAttribute('data-bs-placement', 'bottom-start');
     expect(menu).not.toHaveAttribute('data-popper-placement');
@@ -97,8 +97,108 @@ describe('MenuList', () => {
       </Menu>,
     );
     const names = lastFloating().middleware?.map((m) => m && m.name);
-    expect(names).toEqual(['offset', 'shift', 'custom']);
+    expect(names).toEqual(['offset', 'shift', 'size', 'custom']);
     expect(middleware('offset')?.options).toBe(10);
+  });
+
+  it('sets data-bs-placement to the final placement (CSS transform-origin)', () => {
+    render(
+      <Menu isOpen toggle={() => {}} placement="top">
+        <MenuToggle>Toggle</MenuToggle>
+        <MenuList>Yo</MenuList>
+      </Menu>,
+    );
+    expect(screen.getByText('Yo')).toHaveAttribute('data-bs-placement', 'top');
+  });
+
+  describe('available space', () => {
+    type SizeApply = (state: {
+      availableWidth: number;
+      availableHeight: number;
+      elements: { floating: Element };
+    }) => void;
+    const applySize = (state: Parameters<SizeApply>[0]) =>
+      act(() =>
+        (middleware('size')!.options as { apply: SizeApply }).apply(state),
+      );
+
+    function Example({ isOpen = true, scrollable = false }) {
+      return (
+        <Menu isOpen={isOpen} toggle={() => {}}>
+          <MenuToggle>Toggle</MenuToggle>
+          <MenuList persist scrollable={scrollable}>
+            <MenuItem>Item</MenuItem>
+          </MenuList>
+        </Menu>
+      );
+    }
+
+    it('size exposes the available width and height to the CSS', async () => {
+      render(<Example />);
+      await act(async () => {});
+      const menu = screen.getByRole('menu');
+      applySize({
+        availableWidth: 300.7,
+        availableHeight: -5,
+        elements: { floating: menu },
+      });
+      expect(menu.style.getPropertyValue('--bs-menu-available-width')).toBe(
+        '300px',
+      );
+      expect(menu.style.getPropertyValue('--bs-menu-available-height')).toBe(
+        '0px',
+      );
+    });
+
+    it('size skips a statically positioned list', async () => {
+      render(
+        <Menu isOpen toggle={() => {}}>
+          <MenuToggle>Toggle</MenuToggle>
+          <MenuList style={{ position: 'static' }}>Yo</MenuList>
+        </Menu>,
+      );
+      await act(async () => {});
+      const menu = screen.getByRole('menu');
+      applySize({
+        availableWidth: 300,
+        availableHeight: 200,
+        elements: { floating: menu },
+      });
+      expect(menu.style.getPropertyValue('--bs-menu-available-width')).toBe('');
+    });
+
+    it('flags an overflowing list as constrained, a scrolling one as stacked, and clears on close', async () => {
+      const scrollHeight = vi
+        .spyOn(HTMLElement.prototype, 'scrollHeight', 'get')
+        .mockReturnValue(500);
+      const clientHeight = vi
+        .spyOn(HTMLElement.prototype, 'clientHeight', 'get')
+        .mockReturnValue(200);
+      onTestFinished(() => {
+        scrollHeight.mockRestore();
+        clientHeight.mockRestore();
+      });
+      const { rerender } = render(<Example />);
+      await act(async () => {});
+      const menu = screen.getByRole('menu');
+      expect(menu).toHaveAttribute('data-bs-menu-constrained');
+      // No Bootstrap CSS in jsdom: `[data-bs-menu-constrained]` would set overflow-y: auto.
+      expect(menu).not.toHaveAttribute('data-bs-menu-stacked');
+      menu.style.overflowY = 'auto';
+      applySize({
+        availableWidth: 300,
+        availableHeight: 200,
+        elements: { floating: menu },
+      });
+      expect(menu).toHaveAttribute('data-bs-menu-stacked');
+
+      rerender(<Example isOpen={false} />);
+      expect(menu).not.toHaveAttribute('data-bs-menu-constrained');
+      expect(menu).not.toHaveAttribute('data-bs-menu-stacked');
+      expect(menu.style.getPropertyValue('--bs-menu-available-height')).toBe(
+        '',
+      );
+    });
   });
 
   it('passes strategy', () => {

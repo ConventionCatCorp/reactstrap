@@ -15,7 +15,7 @@ import {
   type MenuContextValue,
   type MenuPlacement,
 } from './MenuContext';
-import { isKeptOpen, menuItems } from './menuUtils';
+import { isKeptOpen, menuItems, tabStops } from './menuUtils';
 
 export interface MenuProps {
   /** `MenuToggle` and `MenuList` (and anything else); `Menu` renders no element of its own. */
@@ -43,6 +43,11 @@ export interface MenuProps {
   inNavbar?: boolean;
   /** ARIA role of the list (`menu` or `listbox`; items become `menuitem` or `option`). */
   menuRole?: MenuContextValue['menuRole'];
+  /**
+   * Label of the Back item that stacked submenus (below `576px`, or in a scrolling list) show to
+   * return to their parent. A `Submenu`'s own `backLabel` wins. @default 'Back'
+   */
+  backLabel?: ReactNode;
 }
 
 /**
@@ -59,10 +64,12 @@ function Menu({
   autoClose = true,
   inNavbar,
   menuRole,
+  backLabel = 'Back',
 }: MenuProps) {
   const [reference, setReference] = useState<HTMLElement | null>(null);
   const toggleRef = useRef<HTMLElement | null>(null);
   const rootMenu = useRef<HTMLElement | null>(null);
+  const rootPortaled = useRef(false);
   const menus = useRef(new Set<HTMLElement>());
   const lastEvent = useRef<Event | null>(null);
   const pendingFocus = useRef<'first' | 'last' | null>(null);
@@ -105,14 +112,23 @@ function Menu({
     setReference(el);
   }, []);
 
-  const registerMenu = useCallback((el: HTMLElement, root: boolean) => {
-    menus.current.add(el);
-    if (root) rootMenu.current = el;
-    return () => {
-      menus.current.delete(el);
-      if (rootMenu.current === el) rootMenu.current = null;
-    };
-  }, []);
+  const registerMenu = useCallback(
+    (el: HTMLElement, root: boolean, portaled = false) => {
+      menus.current.add(el);
+      if (root) {
+        rootMenu.current = el;
+        rootPortaled.current = portaled;
+      }
+      return () => {
+        menus.current.delete(el);
+        if (rootMenu.current === el) {
+          rootMenu.current = null;
+          rootPortaled.current = false;
+        }
+      };
+    },
+    [],
+  );
 
   // Outside/inside clicks and Tab focus leaving the menu (Bootstrap 6 `clearMenus`).
   useEffect(() => {
@@ -163,29 +179,58 @@ function Menu({
     (e: ReactKeyboardEvent<HTMLElement>) => {
       const { isOpen: open, disabled: off, a11y: nav } = latest.current;
       if (off || e.defaultPrevented) return;
+      if (e.nativeEvent.isComposing || e.keyCode === 229) return;
       const target = e.target as HTMLElement;
       const { key } = e;
+      const toggleEl = toggleRef.current;
 
       if (key === 'Escape') {
         if (!open) return;
         e.preventDefault();
         e.stopPropagation();
-        toggleRef.current?.focus();
+        toggleEl?.focus();
         requestToggle(e);
         return;
       }
 
-      // Don't hijack typing or caret movement in form controls inside the menu.
-      if (
-        !nav ||
-        /^(input|textarea|select)$/i.test(target.tagName) ||
-        target.isContentEditable
-      ) {
+      // A list portaled into a `container` sits elsewhere in the tab order: bridge Tab from the
+      // toggle into it and from its ends back to the toggle (the browser then continues from there).
+      if (key === 'Tab') {
+        const root = rootMenu.current;
+        if (!open || !root || !toggleEl || !rootPortaled.current) return;
+        const stops = tabStops(root);
+        const first = stops[0];
+        if (target === toggleEl) {
+          if (!e.shiftKey && first) {
+            e.preventDefault();
+            first.focus();
+          }
+        } else if (e.shiftKey && target === first) {
+          e.preventDefault();
+          toggleEl.focus();
+        } else if (!e.shiftKey && target === stops.at(-1)) {
+          toggleEl.focus();
+        }
         return;
       }
 
       const menu = target.closest('.menu') as HTMLElement | null;
       const inMenu = !!menu && menus.current.has(menu);
+
+      // Only items, the list itself and the toggle navigate: native form controls (and anything
+      // else inside the list) keep their own arrow, Home/End and typing behaviour.
+      if (
+        !nav ||
+        /^(input|textarea|select)$/i.test(target.tagName) ||
+        target.isContentEditable ||
+        !(
+          target.classList.contains('menu-item') ||
+          menus.current.has(target) ||
+          (!inMenu && !!toggleEl?.contains(target))
+        )
+      ) {
+        return;
+      }
 
       if (key === 'ArrowDown' || key === 'ArrowUp') {
         e.preventDefault();
@@ -261,6 +306,7 @@ function Menu({
       onToggleRef,
       reference,
       onKeyDown,
+      backLabel,
     }),
     [
       requestToggle,
@@ -270,6 +316,7 @@ function Menu({
       placement,
       inNavbar,
       menuRole,
+      backLabel,
       registerMenu,
       onToggleRef,
       reference,

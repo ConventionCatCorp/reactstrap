@@ -309,6 +309,118 @@ describe('Menu', () => {
       expect(screen.queryByRole('menu')).not.toBeInTheDocument();
     });
 
+    it('native form controls and other non-items keep their arrow keys', async () => {
+      const user = userEvent.setup();
+      const prevented: boolean[] = [];
+      // Runs after React's root listener.
+      const onKeyDown = (e: KeyboardEvent) =>
+        prevented.push(e.defaultPrevented);
+      document.addEventListener('keydown', onKeyDown);
+      onTestFinished(() => document.removeEventListener('keydown', onKeyDown));
+      render(
+        <Controlled defaultOpen>
+          <MenuToggle>Toggle</MenuToggle>
+          <MenuList>
+            <select className="menu-item" aria-label="choice">
+              <option>A</option>
+            </select>
+            <button type="button">plain</button>
+            <MenuItem>Apple</MenuItem>
+          </MenuList>
+        </Controlled>,
+      );
+      const select = screen.getByLabelText('choice');
+      select.focus();
+      await user.keyboard('{ArrowDown}{ArrowUp}{Home}{End}');
+      expect(select).toHaveFocus();
+      expect(prevented).toEqual([false, false, false, false]);
+      screen.getByText('plain').focus();
+      await user.keyboard('{ArrowDown}{End}a');
+      expect(screen.getByText('plain')).toHaveFocus();
+    });
+
+    it('ignores keys while composing', () => {
+      renderMenu();
+      const toggle = screen.getByText('Toggle');
+      toggle.focus();
+      act(() => {
+        toggle.dispatchEvent(
+          new KeyboardEvent('keydown', {
+            key: 'ArrowDown',
+            isComposing: true,
+            bubbles: true,
+          }),
+        );
+      });
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    });
+
+    it('Home/End on the toggle do nothing', async () => {
+      const user = userEvent.setup();
+      renderMenu({ defaultOpen: true });
+      screen.getByText('Toggle').focus();
+      await user.keyboard('{End}{Home}');
+      expect(screen.getByText('Toggle')).toHaveFocus();
+      expect(screen.getByRole('menu')).toBeInTheDocument();
+    });
+
+    describe('Tab with a portaled list', () => {
+      function Portaled() {
+        return (
+          <>
+            <input aria-label="before" />
+            <Controlled defaultOpen>
+              <MenuToggle>Toggle</MenuToggle>
+              <MenuList container="body">
+                <input aria-label="first" />
+                <input aria-label="last" />
+              </MenuList>
+            </Controlled>
+            <input aria-label="after" />
+          </>
+        );
+      }
+
+      it('follows the toggle in the tab order', async () => {
+        const user = userEvent.setup();
+        render(<Portaled />);
+        const toggle = screen.getByText('Toggle');
+        expect(screen.getByRole('menu').parentElement).toBe(document.body);
+        toggle.focus();
+        await user.tab();
+        expect(screen.getByLabelText('first')).toHaveFocus();
+        await user.tab({ shift: true });
+        expect(toggle).toHaveFocus();
+        await user.tab();
+        await user.tab();
+        expect(screen.getByLabelText('last')).toHaveFocus();
+        expect(screen.getByRole('menu')).toBeInTheDocument();
+        await user.tab();
+        expect(screen.getByLabelText('after')).toHaveFocus();
+        // Focus left the menu: the default autoClose closes it.
+        expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+        expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      });
+
+      it('leaves an inline list to the natural tab order', async () => {
+        const user = userEvent.setup();
+        render(
+          <Controlled defaultOpen>
+            <MenuToggle>Toggle</MenuToggle>
+            <MenuList>
+              <MenuItem>Apple</MenuItem>
+              <MenuItem>Cherry</MenuItem>
+            </MenuList>
+          </Controlled>,
+        );
+        screen.getByText('Cherry').focus();
+        await user.tab({ shift: true });
+        expect(screen.getByText('Apple')).toHaveFocus();
+        await user.tab({ shift: true });
+        expect(screen.getByText('Toggle')).toHaveFocus();
+      });
+    });
+
     it('a11y={false} disables arrow navigation but keeps Escape', async () => {
       const user = userEvent.setup();
       renderMenu({ a11y: false });

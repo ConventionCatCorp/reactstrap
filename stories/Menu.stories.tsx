@@ -31,7 +31,9 @@ export default {
   Toggleable, contextual overlays for lists of actions. \`Menu\` holds the state and renders no
   element: the \`MenuToggle\` and its \`MenuList\` (\`.menu\`) are siblings, and the list floats against
   the toggle with Floating UI (\`data-bs-placement\`). Arrow keys, Home/End and typeahead move between
-  items; Escape closes and refocuses the toggle.
+  items (native form controls keep their own keys); Escape closes the current submenu or menu and
+  refocuses its trigger. Long menus wrap and scroll within the available space (Floating UI \`size\`).
+  A list portaled with \`container\` keeps its place in the Tab order right after the toggle.
   `,
       },
     },
