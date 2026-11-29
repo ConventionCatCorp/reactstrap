@@ -18,6 +18,11 @@ export interface CollapseOwnProps {
   /** Collapse horizontally (`collapse-horizontal`). */
   horizontal?: boolean;
   /**
+   * Open and close without a transition (`.collapse-instant`); `onEntered`/`onExited` then
+   * fire right away. The `transition-none` utility class has the same effect.
+   */
+  instant?: boolean;
+  /**
    * Set if Collapse is open or closed (toggles `.show`).
    * @default false
    */
@@ -42,6 +47,7 @@ export type CollapseProps<T extends ElementType = 'div'> = CollapseOwnProps &
 function Collapse<T extends ElementType = 'div'>({
   tag,
   horizontal = false,
+  instant = false,
   isOpen = false,
   className,
   cssModule,
@@ -84,6 +90,7 @@ function Collapse<T extends ElementType = 'div'>({
       className={mapToCssModules(
         classNames(className, 'collapse', {
           'collapse-horizontal': horizontal,
+          'collapse-instant': instant,
           show: isOpen,
         }),
         cssModule,

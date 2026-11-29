@@ -14,5 +14,6 @@ export default {
   },
   args: {
     horizontal: false,
+    instant: false,
   },
 } satisfies StoryObj<typeof Example>;

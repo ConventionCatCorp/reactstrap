@@ -33,6 +33,14 @@ describe('Collapse', () => {
     expect(screen.getByText(/hello/i)).toHaveClass('collapse-horizontal');
   });
 
+  it('should render with class "collapse-instant" if it has prop instant', () => {
+    render(<Collapse instant>Hello</Collapse>);
+    expect(screen.getByText(/hello/i)).toHaveClass(
+      'collapse',
+      'collapse-instant',
+    );
+  });
+
   it('should render with class "show" when isOpen is true', () => {
     render(<Collapse isOpen>Hello</Collapse>);
     expect(screen.getByText(/hello/i)).toHaveClass('collapse', 'show');
