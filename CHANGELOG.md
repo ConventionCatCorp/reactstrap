@@ -20,6 +20,9 @@ Bootstrap 6 CSS. Full list and code changes in [v12-migration.md](v12-migration.
   scrolling menus (`backLabel`); Dialog/Drawer compensate the scrollbar width while scroll-locked, Dialog
   `size="2xl"`, `backdrop={false}` → transparent backdrop, Drawer swipe-to-dismiss; `Collapse instant`;
   OtpInput, Range, PasswordStrength, Carousel (RTL keys) and NavOverflow follow Bootstrap's alpha 2 fixes.
+  Datepicker renders its popup as a top-layer `popover` (no wrapper, `strategy: 'fixed'`), accepts typed dates in
+  `single` mode (`readOnly` to opt out), submits ISO, fires range `onChange` only when complete, and adds
+  `showOnFocus`, `toggleButton`, `icon`, `invalidDateMessage`, `rangeEndMessage`, `rangeEndPlaceholder`.
 
 # 11.1.0 (2026-11-17)
 

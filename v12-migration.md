@@ -266,6 +266,15 @@ symbol, punctuation or space as special; the label color comes from `.strength-t
 follows native form reset; its bubble is a `<div>`. **NavOverflow** reserves room for "More" only when items
 overflow.
 
+**Datepicker** follows Bootstrap 6 alpha 2: the popup is the calendar itself (`role="dialog"`, `popover`, top
+layer, no wrapper; `popupClassName` lands on it), positioned with `strategy: 'fixed'` and capped to the viewport.
+The input shows the locale date while the hidden `name` field submits ISO. In `single` mode the input accepts typed
+dates (ISO or the numeric locale format; pass `readOnly` to prevent typing); invalid or unavailable dates clear the
+selection and block submission (`invalidDateMessage`). Ranges call `onChange` only once complete
+(`rangeEndMessage`, `rangeEndPlaceholder`). Native form reset restores the initial selection. New `showOnFocus`,
+`toggleButton` / `toggleButtonProps` (separate calendar button), `icon`; the popup is named after the field label
+unless `calendarLabel` is set, and `vcpOptions.locale` overrides `locale` for month/weekday names.
+
 Bootstrap's **Toggler** plugin has no React counterpart: it toggles classes on elements imperatively, which React
 would overwrite. Keep the state in React instead:
 
