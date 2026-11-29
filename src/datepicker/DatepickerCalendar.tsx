@@ -1,7 +1,9 @@
-import { useRef, type HTMLAttributes, type Ref } from 'react';
+import { useRef, useState, type HTMLAttributes, type Ref } from 'react';
 import { useControllableState, useMergedRef } from '../hooks';
 import { mapToCssModules, type CSSModule } from '../utils';
 import {
+  sameDates,
+  useFormReset,
   useInheritedTheme,
   useVanillaCalendar,
   type DatepickerCalendarOptions,
@@ -25,7 +27,8 @@ const noDates: string[] = [];
 
 /**
  * Always-visible calendar (Vanilla Calendar Pro, styled by Bootstrap's `[data-vc]` CSS), for
- * forms that don't need an input. Import from `@conventioncatcorp/reactstrap/datepicker`.
+ * forms that don't need an input. Escape cancels an unfinished range. Import from
+ * `@conventioncatcorp/reactstrap/datepicker`.
  */
 function DatepickerCalendar({
   value: valueProp,
@@ -39,6 +42,7 @@ function DatepickerCalendar({
   displayMonthsCount = 1,
   theme,
   name,
+  rangeEndMessage = 'Choose an end date.',
   vcpOptions,
   className,
   cssModule,
@@ -51,12 +55,14 @@ function DatepickerCalendar({
     defaultValue,
     onChange,
   );
+  const [initialValue] = useState(value);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const calendarRef = useRef<HTMLDivElement | null>(null);
+  const hiddenRef = useRef<HTMLInputElement | null>(null);
   const mergedRef = useMergedRef(wrapperRef, innerRef ?? ref);
   const effectiveTheme = useInheritedTheme(wrapperRef, theme);
 
-  useVanillaCalendar(calendarRef, {
+  const { pending } = useVanillaCalendar(calendarRef, {
     value,
     onSelect: setValue,
     selectionMode,
@@ -67,7 +73,16 @@ function DatepickerCalendar({
     displayMonthsCount,
     theme: effectiveTheme,
     vcpOptions,
+    inline: true,
   });
+
+  useFormReset(
+    () => hiddenRef.current?.form,
+    () => {
+      if (!sameDates(value, initialValue)) setValue(initialValue);
+    },
+    [name],
+  );
 
   return (
     <div
@@ -75,9 +90,21 @@ function DatepickerCalendar({
       ref={mergedRef}
       className={mapToCssModules(className, cssModule) || undefined}
     >
-      {name && <input type="hidden" name={name} value={value.join(',')} />}
+      {name && (
+        <input
+          ref={hiddenRef}
+          type="hidden"
+          name={name}
+          value={value.join(',')}
+        />
+      )}
       {/* Empty on purpose: Vanilla Calendar Pro renders into it. */}
       <div ref={calendarRef} data-bs-theme={effectiveTheme} />
+      {selectionMode === 'multiple-ranged' && (
+        <output className={mapToCssModules('visually-hidden', cssModule)}>
+          {pending ? rangeEndMessage : ''}
+        </output>
+      )}
     </div>
   );
 }

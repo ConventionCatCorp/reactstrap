@@ -29,7 +29,23 @@ export const ok = (
       required
     />
     <Datepicker
+      showOnFocus={false}
+      toggleButton={<svg />}
+      toggleButtonProps={{
+        'aria-label': 'Choose departure',
+        ref: createRef<HTMLButtonElement>(),
+      }}
+      invalidDateMessage="Invalid"
+      readOnly
+      form="f"
+    />
+    <Datepicker
       trigger="button"
+      icon={<svg />}
+      selectionMode="multiple-ranged"
+      rangeEndPlaceholder="MM/DD/YYYY"
+      rangeEndMessage="Pick the end"
+      vcpOptions={{ locale: 'de-DE' }}
       dateFormat={(d, locale) => d.toString() + locale}
     >
       Pick
@@ -55,6 +71,10 @@ export const errors = (
     <Datepicker type="date" />
     {/* @ts-expect-error no such trigger */}
     <Datepicker trigger="link" />
+    {/* @ts-expect-error boolean */}
+    <Datepicker showOnFocus="no" />
+    {/* @ts-expect-error button props only */}
+    <Datepicker toggleButtonProps={{ href: '#' }} />
     {/* @ts-expect-error DatepickerCalendar has no children */}
     <DatepickerCalendar>x</DatepickerCalendar>
   </>
