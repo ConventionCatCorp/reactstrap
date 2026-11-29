@@ -1,8 +1,9 @@
-import { act, render, screen } from '@testing-library/react';
-import { PopoverBody, PopoverHeader } from '..';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { PopoverBody, PopoverHeader, UncontrolledPopover } from '..';
 import { lastFloating, middleware } from '../testUtils';
 import FloatingContent from '../FloatingContent';
 import Popover from '../Popover';
+import type { Trigger } from '../utils';
 
 describe('Popover', () => {
   let element: HTMLDivElement;
@@ -29,6 +30,24 @@ describe('Popover', () => {
     expect(popover).not.toHaveClass('popover-instant');
     expect(screen.getByText('Bo-Katan Kryze')).toBe(popover);
   });
+
+  it.each<Trigger>(['hover', 'focus', 'hover focus'])(
+    'should keep the native click action of a %s popover target',
+    (trigger) => {
+      render(
+        <>
+          <a href="#next" id="popover-link">
+            Link
+          </a>
+          <UncontrolledPopover target="popover-link" trigger={trigger}>
+            Body
+          </UncontrolledPopover>
+        </>,
+      );
+      // `fireEvent` returns false when a listener called preventDefault
+      expect(fireEvent.click(screen.getByText('Link'))).toBe(true);
+    },
+  );
 
   it('should apply arrowClassName to the arrow', () => {
     render(
