@@ -41,8 +41,10 @@ npm i vanilla-calendar-pro@^3.4.0
   `xxl` _prop_ and emit `2xl:` classes. String values accept `'2xl'` (and `'xxl'` as an alias).
 - **Container queries.** Horizontal `ListGroup`, `CardGroup`, `Table stacked`, `Stepper horizontal` and navbar
   expansion respond to a query container, not the viewport: add `className="contains-inline"` to a parent.
-- **Utilities in your own markup** follow Bootstrap's renames (`text-*` → `fg-*`, spacing scale, `fs-*`, …). The
-  components only emit v6 classes.
+- **Utilities in your own markup** follow Bootstrap's renames (`text-*` → `fg-*`, spacing scale, `fs-*`, …;
+  color opacity is `bg-opacity-20` / `fg-opacity-*` / `border-opacity-*` / `underline-opacity-*`). The components
+  only emit v6 classes.
+- **Browsers.** Bootstrap 6 alpha 2 needs Chrome/Edge 138, Firefox 147, Safari 26.
 - **`data-popper-placement` / `data-bs-popper` → `data-bs-placement`** on menus, tooltips and popovers. Update
   any CSS or tests that select on the old attributes.
 - **`Util` exports removed:** `getScrollbarWidth`, `setScrollbarWidth`, `isBodyOverflowing`,
@@ -88,6 +90,8 @@ npm i vanilla-calendar-pro@^3.4.0
 ### Layout
 
 - **Col / Row / Container:** prefix classes (`md:col-6`, `md:offset-2`, `md:row-cols-3`, `md:container`).
+  Rows use CSS `gap` instead of column padding and negative margins; keep `g-*` / `gx-*` / `gy-*` on the `Row`
+  (not `gap-*`), move content padding to an inner wrapper and drop wrappers that only clipped gutter overflow.
 - **Table:** `responsive` → `md:table-responsive`; `dark` sets `data-bs-theme="dark"`; new `color`,
   `stripedColumns`, `stacked`, `card`.
 - **Nav:** `vertical` → `md:flex-column`; new `underline`, `color`; vertical pills add `nav-pills-vertical`;
@@ -128,15 +132,25 @@ npm i vanilla-calendar-pro@^3.4.0
 - Render a native `<dialog>` **in place**; the browser provides the backdrop (`::backdrop`), focus trap and
   top-layer stacking. Pass `container` to portal (e.g. to escape a `<form>` or a `display: none` ancestor).
 - Kept: `isOpen`, `toggle`, `onOpened`, `onClosed`, `unmountOnClose`, `returnFocusAfterClose` (best effort: the
-  browser also restores focus), `labelledBy`, `keyboard`, `backdrop` (`true | false | 'static'`; `false` only
-  disables click-to-dismiss), Dialog `size`/`scrollable`/`fullscreen` (`true` or a breakpoint →
+  browser also restores focus; skipped if the user moved focus elsewhere), `labelledBy`, `keyboard`, `backdrop`
+  (`true | false | 'static'`; `false` renders `.dialog-no-backdrop`: transparent backdrop, no click-to-dismiss,
+  page still inert), Dialog `size` (+ `'2xl'`)/`scrollable`/`fullscreen` (`true` or a breakpoint →
   `md-down:dialog-fullscreen`), Drawer `direction` (+ `'fullscreen'`)/`scrollable`.
 - New: Dialog `modal` (default true), `animation: 'fade' | 'slide-up' | 'slide-down' | false`; Drawer
-  `animation: boolean`, `responsive`, `sheet`, `translucent`, `DrawerFooter`.
+  `animation: boolean`, `responsive`, `sheet`, `translucent`, `DrawerFooter`. Drawers close on a touch/pen swipe
+  towards their edge (from the `DrawerHeader` if there is one). `closedby` is rendered (`closerequest` for a modal
+  with `keyboard`, else `none`).
+- Backdrop clicks only count when the primary button is pressed and released outside the dialog box (not on its
+  padding, not keyboard clicks).
 - Removed: `modalTransition`, `backdropTransition`, `offcanvasTransition`, `fade`, `backdropClassName`,
   `wrapClassName`, `modalClassName`, `contentClassName`, `external`, `centered` (always centered), `zIndex`,
   `trapFocus`, `role`, `autoFocus` (`showModal()` focuses natively), `onEnter`, `onExit`.
-- `innerRef` / `ref` point at the `<dialog>`. Scroll lock is `.dialog-open` on `<html>`.
+- `innerRef` / `ref` point at the `<dialog>`. Scroll lock is `.dialog-open` on `<html>`, plus padding for the
+  scrollbar width on `<html>` and a matching margin on `.fixed-top` / `.fixed-bottom` / `.is-fixed` (Bootstrap no
+  longer sets `scrollbar-gutter: stable`); remove your own scrollbar compensation.
+- Animated drawers keep `[open]` until the exit transition ends (the backdrop fades out); `onClosed` fires after.
+- A `responsive` drawer outside a `Navbar` still unmounts while closed by default; pass `unmountOnClose={false}` to
+  keep its inline content.
 
 ### Menu (was Dropdown)
 
@@ -147,6 +161,13 @@ npm i vanilla-calendar-pro@^3.4.0
 - New: `autoClose: true | 'inside' | 'outside' | false`, `MenuItem selected`/`icon`/`description`/`check`,
   `MenuList translucent`/`scrollable`, `Submenu` (`trigger: 'hover' | 'click' | 'both'`, `delay`).
 - `MenuList` stays mounted until its exit transition ends; `persist` keeps it mounted while closed.
+- Below 576px, and in menus that scroll (including `scrollable`), submenus open in place with a **Back** item;
+  translate it with `backLabel` on `Menu` / `ButtonMenu` / `Submenu`. Taps open submenus there even with
+  `trigger="hover"`.
+- The root list caps its size to the available space (`--bs-menu-available-width` / `-height`, a `size`
+  middleware you can replace by name); `flip` uses Floating UI's default fallback.
+- Form controls inside a menu keep their own arrow/Home/End keys. A menu with `container` stays in the Tab order
+  right after its toggle.
 
 ### Tooltip, Popover
 
@@ -162,7 +183,9 @@ npm i vanilla-calendar-pro@^3.4.0
 - **Toast:** `transition` removed; new `unmountOnExit` (default true), `translucent`, `onEntered`, `onExited`;
   `fade={false}` → `toast-instant`.
 - **Collapse:** only toggles `.show` (CSS animates the size); `Transition` props and `navbar` removed;
-  `onEntered`/`onExited` remain.
+  `onEntered`/`onExited` remain. New `instant` (`.collapse-instant`, no transition).
+- **CloseButton:** the icon uses the body text color (`--bs-btn-close-color`), not `currentcolor`, except inside an
+  `Alert`. On dark surfaces set `data-bs-theme="dark"` on the button or an ancestor.
 - **TabPane:** default `role="tabpanel"`, new `instant`.
 
 ### Accordion
@@ -178,7 +201,8 @@ npm i vanilla-calendar-pro@^3.4.0
 - Built on CSS scroll-snap. `ride` → `autoplay` (default **false**; any interaction stops it, WCAG 2.2.2).
 - New `onSlide(index)` (user scrolled/swiped), `overlay`, `center`, `auto`, `itemsPerView`, `CarouselPlayPause`.
 - Removed `slide`, `enableTouch` (native scrolling), `dark` (use `data-bs-theme`), `CarouselCaption`.
-- `CarouselItem` takes `active` (was `in`). `CarouselControl` is a `<button>`.
+- `CarouselItem` takes `active` (was `in`). `CarouselControl` is a `<button>` (forwards `ref`). In RTL, ArrowLeft
+  goes to the next slide.
 - `UncontrolledCarousel`: `autoPlay` → `autoplay` (now default false), `ends: 'wrap' | 'stop'`, `playPause`;
   item `caption` only labels the indicator.
 
@@ -203,25 +227,44 @@ npm i vanilla-calendar-pro@^3.4.0
 
 ## New components
 
-| Component                                       | Notes                                                                                  |
-| ----------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `Range`                                         | filled track, value bubble, `<datalist>` ticks                                         |
-| `ButtonCheck`                                   | toggle button: `<label class="btn-check">` wrapping the input                          |
-| `FormField`, `FormFieldContent`, `FormFloating` | v6 field layout                                                                        |
-| `FormAdorn`, `FormAdornIcon`, `FormAdornText`   | icon/text inside an input (`<Input ghost>`)                                            |
-| `Avatar`, `AvatarStack`                         | sizes, status dot, image fallback                                                      |
-| `Chip`, `ChipInput`                             | tags; ChipInput adds/removes with keyboard, paste and selection                        |
-| `Stepper`, `StepperItem`                        | `horizontal` at a breakpoint, `current` step                                           |
-| `Prose`                                         | `.prose` / `.not-prose`                                                                |
-| `PasswordStrength`                              | + `scorePassword()`, `usePasswordStrength()`                                           |
-| `OtpInput`                                      | one input drawn as slots; `mask`, `groups`, `onComplete`                               |
-| `Submenu`                                       | nested `Menu`                                                                          |
-| `Combobox`, `ComboboxItem`                      | searchable single/multi select built on `Menu` (listbox ARIA, hidden input for `name`) |
-| `NavOverflow`, `NavOverflowItem`                | collapses nav items that don't fit into a "More" menu                                  |
-| `Datepicker`, `DatepickerCalendar`              | `@conventioncatcorp/reactstrap/datepicker`; needs `vanilla-calendar-pro`               |
+| Component                                       | Notes                                                                          |
+| ----------------------------------------------- | ------------------------------------------------------------------------------ |
+| `Range`                                         | filled track, value bubble, `<datalist>` ticks                                 |
+| `ButtonCheck`                                   | toggle button: `<label class="btn-check">` wrapping the input                  |
+| `FormField`, `FormFieldContent`, `FormFloating` | v6 field layout                                                                |
+| `FormAdorn`, `FormAdornIcon`, `FormAdornText`   | icon/text inside an input (`<Input ghost>`)                                    |
+| `Avatar`, `AvatarStack`                         | sizes, status dot, image fallback                                              |
+| `Chip`                                          | standalone tag; for tag input use `Combobox multiple editable allowCustom`     |
+| `Stepper`, `StepperItem`                        | `horizontal` at a breakpoint, `current` step                                   |
+| `Prose`                                         | `.prose` / `.not-prose`                                                        |
+| `PasswordStrength`                              | + `scorePassword()`, `usePasswordStrength()`                                   |
+| `OtpInput`                                      | one input drawn as slots; `mask`, `groups`, `onComplete`                       |
+| `Submenu`                                       | nested `Menu`                                                                  |
+| `Combobox`, `ComboboxItem`                      | single/multi select on `Menu`; `editable` input, chips, free entry (see below) |
+| `NavOverflow`, `NavOverflowItem`                | collapses nav items that don't fit into a "More" menu                          |
+| `Datepicker`, `DatepickerCalendar`              | `@conventioncatcorp/reactstrap/datepicker`; needs `vanilla-calendar-pro`       |
 
-Value components (`OtpInput`, `ChipInput`, `Combobox`, `Datepicker`) take `value` / `defaultValue` / `onChange` in one
+Value components (`OtpInput`, `Combobox`, `Datepicker`) take `value` / `defaultValue` / `onChange` in one
 component instead of an `Uncontrolled*` pair.
+
+**Combobox** follows Bootstrap 6 alpha 2, where chip input became the editable combobox:
+
+- `multiple` → `value: V[]` (single: `V | null`); `editable` renders an input (`.combobox` /
+  `.combobox-control` with chips) instead of the toggle button; `allowCustom` (string values only) accepts free
+  entry; `maxItems`, `separator`, `createOnBlur`, `onAdd` / `onRemove` (return `false` to cancel),
+  `onChipSelectionChange`.
+- With `name`, multiple selection submits one hidden field per value (read with `FormData.getAll`), nothing when
+  empty. Selection changes fire bubbling native `input`/`change` events; form reset restores the initial selection.
+- There was a `ChipInput` during the v12 prereleases; it is removed. `maxChips` → `maxItems`; `separator` and
+  `createOnBlur` now default to off; `color` → `className="theme-*"`; `allowDuplicates`, `renderChip`,
+  `dismissible`, `dismissIcon`, `dismissLabel`, `announce` are gone.
+
+**OtpInput** edits natively (undo works, typing over selected slots replaces them), ignores edits when `readOnly` /
+disabled, adds `minLength` to the default `pattern`, lets explicit `pattern` / `inputMode` win, restores
+`defaultValue` on form reset, and has new `badgeSpace` and `pasteTransformer`. **PasswordStrength** counts any
+symbol, punctuation or space as special; the label color comes from `.strength-text[data-bs-strength]`. **Range**
+follows native form reset; its bubble is a `<div>`. **NavOverflow** reserves room for "More" only when items
+overflow.
 
 Bootstrap's **Toggler** plugin has no React counterpart: it toggles classes on elements imperatively, which React
 would overwrite. Keep the state in React instead:
@@ -235,5 +278,7 @@ const [on, setOn] = useState(false);
 ## Not covered
 
 - Visual regression tests; behaviour is verified in jsdom, which has no layout or CSS transitions.
-- Carousel `ends: 'loop'`, per-slide intervals, Drawer swipe-to-dismiss, responsive menu placement strings.
+- Carousel `ends: 'loop'`, per-slide intervals, responsive menu placement strings.
+- Bootstrap's `data-bs-hash` (open a tab or collapse from the URL fragment): control `activeTab` / `isOpen` from
+  your router instead.
 - Firefox has no `interpolate-size`, so Collapse and Accordion open/close without animation there (as in Bootstrap).
