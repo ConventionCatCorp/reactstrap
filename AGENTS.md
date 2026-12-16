@@ -72,3 +72,8 @@ PolymorphicExtras<XOwnProps, T>` (spell `XOwnProps` out, or Storybook docgen los
 - `npm run typecheck` covers tests and stories too — they must compile.
 - `.npmrc` sets `min-release-age=3`: `npm install`/`npm update` won't resolve versions published <3 days ago (Dependabot
   `cooldown` mirrors it). Don't bypass it to grab a fresh release.
+- `devEngines.runtime.onFail` is `warn`, not `error`: Dependabot runs npm on an older Node and fails on `EBADDEVENGINES`.
+  `engines` + `.nvmrc` still pin Node 26.
+- `overrides` forces glob 14 / minimatch 11 under `@joshwooding/vite-plugin-react-docgen-typescript` (Storybook pins
+  vulnerable glob 13). The plugin only loads with `reactDocgen: 'react-docgen-typescript'`, unused here. Drop the
+  override once Storybook's range allows a fixed glob.
