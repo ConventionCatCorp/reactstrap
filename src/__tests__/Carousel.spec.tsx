@@ -1,5 +1,5 @@
 import { StrictMode, type ReactNode } from 'react';
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Carousel from '../Carousel';
 import CarouselItem from '../CarouselItem';
@@ -732,6 +732,43 @@ describe('Carousel', () => {
         vi.advanceTimersByTime(DEFAULT_TIMER_TIME);
       });
       expect(screen.getByText(/the mandalorian/i)).toHaveClass('active');
+    });
+  });
+
+  describe('keyboard', () => {
+    const setup = (keyboard?: boolean) => {
+      const next = vi.fn();
+      const previous = vi.fn();
+      render(
+        <Carousel
+          activeIndex={0}
+          interval={false}
+          keyboard={keyboard}
+          next={next}
+          previous={previous}
+        >
+          <CarouselItem>the mandalorian</CarouselItem>
+          <CarouselItem>the child</CarouselItem>
+        </Carousel>,
+      );
+      return { next, previous };
+    };
+
+    it('should navigate with the arrow keys', () => {
+      const { next, previous } = setup();
+      fireEvent.keyUp(document, { key: 'ArrowRight' });
+      expect(next).toHaveBeenCalledTimes(1);
+      expect(previous).not.toHaveBeenCalled();
+      fireEvent.keyUp(document, { key: 'ArrowLeft' });
+      expect(previous).toHaveBeenCalledTimes(1);
+    });
+
+    it('should ignore the arrow keys when keyboard is false', () => {
+      const { next, previous } = setup(false);
+      fireEvent.keyUp(document, { key: 'ArrowRight' });
+      fireEvent.keyUp(document, { key: 'ArrowLeft' });
+      expect(next).not.toHaveBeenCalled();
+      expect(previous).not.toHaveBeenCalled();
     });
   });
 

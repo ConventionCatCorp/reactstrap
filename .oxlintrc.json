@@ -71,6 +71,13 @@
       { "disallowTypeAnnotations": false }
     ],
     "typescript/no-import-type-side-effects": "error",
+    "typescript/no-deprecated": "error",
+    "typescript/no-unnecessary-condition": "error",
+    // `||` is deliberate for flags, and where '' or false means "not provided".
+    "typescript/prefer-nullish-coalescing": [
+      "error",
+      { "ignorePrimitives": { "boolean": true, "string": true } }
+    ],
     "typescript/prefer-readonly": "error",
 
     "eslint/array-callback-return": "error",

@@ -142,9 +142,9 @@ class Carousel extends Component<CarouselProps, CarouselState> {
   handleKeyPress = (evt: KeyboardEvent) => {
     const { keyboard = true } = this.props;
     if (!keyboard) return;
-    if (evt.keyCode === 37) {
+    if (evt.key === 'ArrowLeft') {
       this.props.previous();
-    } else if (evt.keyCode === 39) {
+    } else if (evt.key === 'ArrowRight') {
       this.props.next();
     }
   };

@@ -243,7 +243,10 @@ class FloatingContent<T extends ElementType = 'div'> extends Component<
   }
 
   override componentDidUpdate() {
-    const child = this.element?.childNodes[0] as HTMLElement | undefined;
+    // May be a text node, which has no `focus`.
+    const child = this.element?.childNodes[0] as
+      | Partial<HTMLElement>
+      | undefined;
     child?.focus?.();
   }
 

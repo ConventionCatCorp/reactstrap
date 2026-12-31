@@ -113,7 +113,7 @@ export function isBodyOverflowing(): boolean {
 
 export function getOriginalBodyPadding(): number {
   const style = window.getComputedStyle(document.body, null);
-  return parseInt(style?.getPropertyValue('padding-right') || '0', 10);
+  return parseInt(style.getPropertyValue('padding-right') || '0', 10);
 }
 
 export function conditionallyUpdateScrollbar(): void {
@@ -229,7 +229,7 @@ export const keyCodes = {
 } as const;
 
 export const canUseDOM =
-  typeof window !== 'undefined' && !!window.document?.createElement;
+  typeof window !== 'undefined' && typeof document !== 'undefined';
 
 export function isReactRefObj(target: unknown): target is RefObject<unknown> {
   return !!target && typeof target === 'object' && 'current' in target;
@@ -281,7 +281,7 @@ export function getTarget(
     if (isArrayOrNodeList(els)) return els;
     return els === null ? [] : [els];
   }
-  return isArrayOrNodeList(els) ? (els[0] ?? null) : els;
+  return isArrayOrNodeList(els) ? (els.length > 0 ? els[0] : null) : els;
 }
 
 export const defaultToggleEvents = ['touchstart', 'click'];
