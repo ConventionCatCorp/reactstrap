@@ -38,7 +38,9 @@ describe('UncontrolledCollapse', () => {
     );
 
     await user.click(screen.getByText(/click me/i));
-    act(() => vi.advanceTimersByTime(1000));
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
 
     expect(screen.getByTestId('collapse')).toHaveClass('show');
   });
@@ -54,11 +56,15 @@ describe('UncontrolledCollapse', () => {
     expect(screen.getByTestId('collapse')).not.toHaveClass('show');
 
     await user.click(screen.getByText(/toggler 1/i));
-    act(() => vi.advanceTimersByTime(1000));
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
     expect(screen.getByTestId('collapse')).toHaveClass('show');
 
     await user.click(screen.getByText(/toggler 2/i));
-    act(() => vi.advanceTimersByTime(1000));
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
     expect(screen.getByTestId('collapse')).not.toHaveClass('show');
   });
 });

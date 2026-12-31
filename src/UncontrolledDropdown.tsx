@@ -13,9 +13,12 @@ import { omit, type PolymorphicClassExtras } from './utils';
 
 export interface UncontrolledDropdownOwnProps extends DropdownOwnProps {
   /** Initial open state. */
-  defaultOpen?: boolean;
+  readonly defaultOpen?: boolean;
   /** Called after the open state changed. */
-  onToggle?: (event: KeyboardEvent | MouseEvent, isOpen: boolean) => void;
+  readonly onToggle?: (
+    event: KeyboardEvent | MouseEvent,
+    isOpen: boolean,
+  ) => void;
 }
 
 /** Extra props are typed by `tag` (default `div`); `onToggle` replaces the DOM `toggle` event. */

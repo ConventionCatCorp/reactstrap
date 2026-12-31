@@ -6,9 +6,9 @@ import {
 } from './utils';
 
 export interface FormOwnProps {
-  className?: string;
-  cssModule?: CSSModule;
-  innerRef?: Ref<any>;
+  readonly className?: string;
+  readonly cssModule?: CSSModule;
+  readonly innerRef?: Ref<any>;
 }
 
 export type FormProps<T extends ElementType = 'form'> = FormOwnProps &

@@ -9,16 +9,16 @@ import {
 
 export interface BadgeOwnProps {
   /** Add custom class */
-  className?: string;
+  readonly className?: string;
   /** Change background color of Badge */
-  color?: ThemeColor;
+  readonly color?: ThemeColor;
   /** Change existing className with a new className */
-  cssModule?: CSSModule;
+  readonly cssModule?: CSSModule;
   /** Renders an `<a>` when `tag` is left as `span` */
-  href?: string;
-  innerRef?: Ref<any>;
+  readonly href?: string;
+  readonly innerRef?: Ref<any>;
   /** Add rounded corners to the Badge */
-  pill?: boolean;
+  readonly pill?: boolean;
 }
 
 export type BadgeProps<T extends ElementType = 'span'> = BadgeOwnProps &

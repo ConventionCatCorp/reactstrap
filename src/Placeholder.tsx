@@ -10,14 +10,14 @@ import { getColumnClasses, type ColumnSizeProps } from './Col';
 
 export interface PlaceholderOwnProps extends ColumnSizeProps {
   /** Add custom color to the placeholder */
-  color?: ThemeColor;
+  readonly color?: ThemeColor;
   /** Apply either `glow` or `wave` animation. */
-  animation?: 'glow' | 'wave';
-  className?: string;
-  cssModule?: CSSModule;
+  readonly animation?: 'glow' | 'wave';
+  readonly className?: string;
+  readonly cssModule?: CSSModule;
   /** Make the size larger or smaller: `lg`, `sm` or `xs` */
-  size?: 'xs' | 'sm' | 'lg';
-  innerRef?: Ref<any>;
+  readonly size?: 'xs' | 'sm' | 'lg';
+  readonly innerRef?: Ref<any>;
 }
 
 export type PlaceholderProps<T extends ElementType = 'span'> =

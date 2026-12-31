@@ -9,25 +9,26 @@ import {
 
 export interface NavOwnProps {
   /** Adding card prop adds `.card-header-tabs` or `.card-header-pills` class */
-  card?: boolean;
+  readonly card?: boolean;
   /** Add custom class */
-  className?: string;
+  readonly className?: string;
   /** Change underlying component's CSS base class name */
-  cssModule?: CSSModule;
+  readonly cssModule?: CSSModule;
   /** fills the nav to extend to full available width */
-  fill?: boolean;
+  readonly fill?: boolean;
   /** Change the horizontal alignment of your nav (`justify-content-${horizontal}`), e.g. `center`, `end` */
-  horizontal?: 'start' | 'end' | 'center' | 'between' | 'around' | 'evenly';
+  readonly horizontal?:
+    'start' | 'end' | 'center' | 'between' | 'around' | 'evenly';
   /** All horizontal space will be occupied by nav links, but unlike the `fill` above, every nav item will be the same width. */
-  justified?: boolean;
+  readonly justified?: boolean;
   /** Add navbar for a full-height and lightweight navigation */
-  navbar?: boolean;
+  readonly navbar?: boolean;
   /** Make NavItems look like pills */
-  pills?: boolean;
+  readonly pills?: boolean;
   /** Make NavItems look like tabs */
-  tabs?: boolean;
+  readonly tabs?: boolean;
   /** Stack your navigation by changing the flex item direction; a breakpoint string makes it responsive */
-  vertical?: boolean | Breakpoint;
+  readonly vertical?: boolean | Breakpoint;
 }
 
 export type NavProps<T extends ElementType = 'ul'> = NavOwnProps &

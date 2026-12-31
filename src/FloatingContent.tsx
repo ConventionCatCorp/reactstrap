@@ -70,38 +70,38 @@ export interface FloatingContentDefaultProps {
 }
 
 export interface FloatingContentOwnProps {
-  children: ReactNode | ((args: { update: () => void }) => ReactNode);
+  readonly children: ReactNode | ((args: { update: () => void }) => ReactNode);
   /** Element the floating element is positioned against. */
-  target: Target;
+  readonly target: Target;
   /** Where to portal the floating element; `'inline'` renders in place. */
-  container?: Target;
-  floatingClassName?: string;
-  placement?: FloatingPlacement;
+  readonly container?: Target;
+  readonly floatingClassName?: string;
+  readonly placement?: FloatingPlacement;
   /** Adds `${placementPrefix}-auto` to the floating element. */
-  placementPrefix?: string;
-  arrowClassName?: string;
-  hideArrow?: boolean;
-  isOpen?: boolean;
-  cssModule?: CSSModule;
+  readonly placementPrefix?: string;
+  readonly arrowClassName?: string;
+  readonly hideArrow?: boolean;
+  readonly isOpen?: boolean;
+  readonly cssModule?: CSSModule;
   /** Distance from the target (`offset` middleware). */
-  offset?: OffsetOptions;
+  readonly offset?: OffsetOptions;
   /** Placements to try when `flip`ping (ignored for `auto*` placements). */
-  fallbackPlacements?: Placement[];
+  readonly fallbackPlacements?: Placement[];
   /** Flip to the opposite side when it would overflow. */
-  flip?: boolean;
+  readonly flip?: boolean;
   /**
    * Extra Floating UI middleware, run after the defaults (`offset`, `flip` or `autoPlacement`,
    * `shift`, `arrow`); a same-named one replaces that default in place.
    */
-  middleware?: FloatingMiddleware[];
-  strategy?: Strategy;
+  readonly middleware?: FloatingMiddleware[];
+  readonly strategy?: Strategy;
   /** Clipping boundary for `shift` (which keeps the element tethered to the target). */
-  boundary?: Boundary;
-  onClosed?: () => void;
+  readonly boundary?: Boundary;
+  readonly onClosed?: () => void;
   /** Animate with Fade. */
-  fade?: boolean;
+  readonly fade?: boolean;
   /** Props for the Fade transition. */
-  transition?: FadeProps;
+  readonly transition?: FadeProps;
 }
 
 /** Props of `FloatingContent`; extra props (typed by `tag`, default `div`) go to the Fade wrapper. */
@@ -114,7 +114,9 @@ interface FloatingContentState {
 
 type ResolvedProps = FloatingContentOwnProps &
   FloatingContentDefaultProps &
-  Omit<HTMLAttributes<HTMLElement>, 'children'> & { tag?: ElementType };
+  Omit<HTMLAttributes<HTMLElement>, 'children'> & {
+    readonly tag?: ElementType;
+  };
 
 type FloatingProps = Pick<
   ResolvedProps,
@@ -128,7 +130,7 @@ type FloatingProps = Pick<
   | 'strategy'
   | 'hideArrow'
   | 'arrowClassName'
-> & { reference: Element | null; className: string };
+> & { readonly reference: Element | null; readonly className: string };
 
 function Floating({
   reference,

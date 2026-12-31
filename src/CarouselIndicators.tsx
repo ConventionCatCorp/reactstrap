@@ -12,16 +12,16 @@ export interface CarouselIndicatorItem extends Record<string, unknown> {
 
 export interface CarouselIndicatorsProps extends HTMLAttributes<HTMLDivElement> {
   /** Array of items to show */
-  items: CarouselIndicatorItem[];
+  readonly items: CarouselIndicatorItem[];
   /** The current active index */
-  activeIndex: number;
+  readonly activeIndex: number;
   /** Change underlying component's CSS base class name */
-  cssModule?: CSSModule;
+  readonly cssModule?: CSSModule;
   /** Function to be triggered on click */
-  onClickHandler: (idx: number) => void;
+  readonly onClickHandler: (idx: number) => void;
   /** Add custom class */
-  className?: string;
-  ref?: Ref<HTMLDivElement>;
+  readonly className?: string;
+  readonly ref?: Ref<HTMLDivElement>;
 }
 
 function CarouselIndicators({

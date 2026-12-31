@@ -4,11 +4,11 @@ import { mapToCssModules, type CSSModule } from './utils';
 
 export interface CloseButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** Change the variant to white */
-  variant?: 'white';
-  className?: string;
-  cssModule?: CSSModule;
-  innerRef?: Ref<HTMLButtonElement>;
-  ref?: Ref<HTMLButtonElement>;
+  readonly variant?: 'white';
+  readonly className?: string;
+  readonly cssModule?: CSSModule;
+  readonly innerRef?: Ref<HTMLButtonElement>;
+  readonly ref?: Ref<HTMLButtonElement>;
 }
 
 function CloseButton({

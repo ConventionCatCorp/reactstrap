@@ -8,9 +8,9 @@ import {
 
 export interface ModalFooterOwnProps {
   /** Add custom class */
-  className?: string;
+  readonly className?: string;
   /** Change underlying component's CSS base class name */
-  cssModule?: CSSModule;
+  readonly cssModule?: CSSModule;
 }
 
 export type ModalFooterProps<T extends ElementType = 'div'> =

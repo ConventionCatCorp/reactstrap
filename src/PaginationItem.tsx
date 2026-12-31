@@ -8,13 +8,13 @@ import {
 
 export interface PaginationItemOwnProps {
   /** Set item as active */
-  active?: boolean;
+  readonly active?: boolean;
   /** Add custom class */
-  className?: string;
+  readonly className?: string;
   /** Change underlying component's CSS base class name */
-  cssModule?: CSSModule;
+  readonly cssModule?: CSSModule;
   /** Set item as disabled */
-  disabled?: boolean;
+  readonly disabled?: boolean;
 }
 
 export type PaginationItemProps<T extends ElementType = 'li'> =

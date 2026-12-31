@@ -7,8 +7,8 @@ import {
 } from './utils';
 
 export interface PopoverBodyOwnProps {
-  className?: string;
-  cssModule?: CSSModule;
+  readonly className?: string;
+  readonly cssModule?: CSSModule;
 }
 
 export type PopoverBodyProps<T extends ElementType = 'div'> =

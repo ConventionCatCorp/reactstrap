@@ -4,14 +4,14 @@ import { mapToCssModules, type CSSModule } from './utils';
 
 export interface CarouselCaptionProps extends HTMLAttributes<HTMLElement> {
   /** Heading for the caption */
-  captionHeader?: ReactNode;
+  readonly captionHeader?: ReactNode;
   /** Text for caption */
-  captionText: ReactNode;
+  readonly captionText: ReactNode;
   /** Add custom class */
-  className?: string;
+  readonly className?: string;
   /** Change underlying component's CSS base class name */
-  cssModule?: CSSModule;
-  ref?: Ref<HTMLDivElement>;
+  readonly cssModule?: CSSModule;
+  readonly ref?: Ref<HTMLDivElement>;
 }
 
 function CarouselCaption({

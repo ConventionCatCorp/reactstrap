@@ -23,19 +23,19 @@ export type ColumnProps =
 
 /** Breakpoint column props shared by `Col`, `Placeholder` and `PlaceholderButton`. */
 export interface ColumnSizeProps {
-  xs?: ColumnProps;
-  sm?: ColumnProps;
-  md?: ColumnProps;
-  lg?: ColumnProps;
-  xl?: ColumnProps;
-  xxl?: ColumnProps;
+  readonly xs?: ColumnProps;
+  readonly sm?: ColumnProps;
+  readonly md?: ColumnProps;
+  readonly lg?: ColumnProps;
+  readonly xl?: ColumnProps;
+  readonly xxl?: ColumnProps;
   /** Custom breakpoint names; the first one is treated as the base breakpoint */
-  widths?: string[];
+  readonly widths?: string[];
 }
 
 export interface ColOwnProps extends ColumnSizeProps {
-  className?: string;
-  cssModule?: CSSModule;
+  readonly className?: string;
+  readonly cssModule?: CSSModule;
 }
 
 export type ColProps<T extends ElementType = 'div'> = ColOwnProps &
@@ -52,7 +52,7 @@ const getColumnSizeClass = (
   if (colSize === 'auto') {
     return isXs ? 'col-auto' : `col-${colWidth}-auto`;
   }
-  return isXs ? `col-${colSize}` : `col-${colWidth}-${colSize}`;
+  return isXs ? `col-${String(colSize)}` : `col-${colWidth}-${String(colSize)}`;
 };
 
 /** Strips breakpoint props from `attributes` (mutates it) and returns their classes. */

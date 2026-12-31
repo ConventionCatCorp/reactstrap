@@ -11,18 +11,18 @@ import { InputGroupContext } from './InputGroupContext';
 
 export interface InputGroupOwnProps {
   /** Add custom class */
-  className?: string;
+  readonly className?: string;
   /** Change underlying component's CSS base class name */
-  cssModule?: CSSModule;
+  readonly cssModule?: CSSModule;
   /** Sets size of InputGroup */
-  size?: Size;
+  readonly size?: Size;
   /** Only `'dropdown'` is meaningful (see `InputGroupDropdownProps`) */
-  type?: undefined;
+  readonly type?: undefined;
 }
 
 /** `type="dropdown"`: renders a `Dropdown`, which receives the remaining props. */
 export type InputGroupDropdownProps = Omit<DropdownProps, 'type'> & {
-  type: 'dropdown';
+  readonly type: 'dropdown';
 };
 
 export type InputGroupProps<T extends ElementType = 'div'> =
@@ -45,7 +45,7 @@ function InputGroup<T extends ElementType = 'div'>({
   );
 
   if (type === 'dropdown') {
-    return <Dropdown {...(attributes as DropdownProps)} className={classes} />;
+    return <Dropdown {...attributes} className={classes} />;
   }
 
   const Tag: ElementType = tag ?? 'div';

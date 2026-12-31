@@ -8,10 +8,10 @@ import {
 } from './utils';
 
 export interface TabPaneOwnProps {
-  className?: string;
-  cssModule?: CSSModule;
+  readonly className?: string;
+  readonly cssModule?: CSSModule;
   /** Id matched against `TabContent`'s `activeTab` */
-  tabId?: number | string;
+  readonly tabId?: number | string;
 }
 
 export type TabPaneProps<T extends ElementType = 'div'> = TabPaneOwnProps &

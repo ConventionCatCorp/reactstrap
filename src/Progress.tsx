@@ -9,31 +9,31 @@ import {
 
 export interface ProgressOwnProps {
   /** Enable animation to bar */
-  animated?: boolean;
+  readonly animated?: boolean;
   /** Render only the bar (use inside a `multi` Progress) */
-  bar?: boolean;
-  barAriaLabelledBy?: string;
-  barAriaValueText?: string;
-  barClassName?: string;
-  barStyle?: CSSProperties;
-  children?: ReactNode;
+  readonly bar?: boolean;
+  readonly barAriaLabelledBy?: string;
+  readonly barAriaValueText?: string;
+  readonly barClassName?: string;
+  readonly barStyle?: CSSProperties;
+  readonly children?: ReactNode;
   /** Add custom class */
-  className?: string;
+  readonly className?: string;
   /** Change underlying component's CSS base class name */
-  cssModule?: CSSModule;
+  readonly cssModule?: CSSModule;
   /** Add custom color to the progress bar */
-  color?: ThemeColor;
+  readonly color?: ThemeColor;
   /** Maximum value of progress */
-  max?: string | number;
+  readonly max?: string | number;
   /** Minimum value of progress, defaults to zero */
-  min?: string | number;
+  readonly min?: string | number;
   /** Render children (bars) instead of a single bar */
-  multi?: boolean;
+  readonly multi?: boolean;
   /** Add stripes to progress bar */
-  striped?: boolean;
-  style?: CSSProperties;
+  readonly striped?: boolean;
+  readonly style?: CSSProperties;
   /** Current value of progress */
-  value?: string | number;
+  readonly value?: string | number;
 }
 
 export type ProgressProps<T extends ElementType = 'div'> = ProgressOwnProps &
@@ -53,8 +53,8 @@ function Progress<T extends ElementType = 'div'>({
   bar,
   multi,
   tag,
-  style = {},
-  barStyle = {},
+  style,
+  barStyle,
   barAriaValueText,
   barAriaLabelledBy,
   ...attributes

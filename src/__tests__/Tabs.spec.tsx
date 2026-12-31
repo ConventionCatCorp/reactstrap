@@ -1,7 +1,7 @@
 import { screen, render } from '@testing-library/react';
 import { TabContent, TabPane } from '..';
 
-let activeTab = '1';
+const activeTab = '1';
 describe('Tabs', () => {
   it('should render', () => {
     render(

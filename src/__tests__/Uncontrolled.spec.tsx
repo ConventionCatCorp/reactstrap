@@ -40,7 +40,9 @@ describe('UncontrolledAlert', () => {
   it('should toggle when close is clicked', async () => {
     render(<UncontrolledAlert>Yo!</UncontrolledAlert>);
     await user.click(screen.getByLabelText('Close'));
-    act(() => vi.advanceTimersByTime(1000));
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
     expect(screen.queryByText('Yo!')).not.toBeInTheDocument();
   });
 });
@@ -66,7 +68,9 @@ describe('UncontrolledButtonDropdown', () => {
     );
 
     await user.click(screen.getByText('Dropdown'));
-    act(() => vi.advanceTimersByTime(1000));
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
     expect(screen.getByRole('menu')).toHaveClass('show');
   });
 });
@@ -101,7 +105,9 @@ describe('UncontrolledDropdown', () => {
 
     expect(screen.getByTestId('sandman')).not.toHaveClass('show');
     await user.click(screen.getByText('Dropdown'));
-    act(() => vi.advanceTimersByTime(1000));
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
     expect(screen.getByTestId('sandman')).toHaveClass('show');
   });
 
@@ -119,7 +125,9 @@ describe('UncontrolledDropdown', () => {
 
       expect(screen.getByTestId('sandman')).toHaveClass('show');
       await user.click(document.body);
-      act(() => vi.advanceTimersByTime(1000));
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
       expect(screen.getByTestId('sandman')).not.toHaveClass('show');
     });
 
@@ -136,7 +144,9 @@ describe('UncontrolledDropdown', () => {
 
       expect(screen.getByTestId('dream')).toHaveClass('show');
       await user.click(container);
-      act(() => vi.advanceTimersByTime(1000));
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
       expect(screen.getByTestId('dream')).not.toHaveClass('show');
     });
 
@@ -154,7 +164,9 @@ describe('UncontrolledDropdown', () => {
       expect(screen.getByTestId('lucien')).not.toHaveClass('show');
       await user.click(screen.getByText('Toggle'));
 
-      act(() => vi.advanceTimersByTime(1000));
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
       expect(screen.getByTestId('lucien')).toHaveClass('show');
     });
 
@@ -172,7 +184,9 @@ describe('UncontrolledDropdown', () => {
       expect(screen.getByTestId('lucien')).toHaveClass('show');
       await user.click(screen.getByText('Toggle'));
 
-      act(() => vi.advanceTimersByTime(1000));
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
       expect(screen.getByTestId('lucien')).not.toHaveClass('show');
     });
 
@@ -244,7 +258,9 @@ describe('UncontrolledTooltip', () => {
     );
 
     fireEvent.mouseOver(screen.getByText('sandman'));
-    act(() => vi.advanceTimersByTime(1000));
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
     expect(screen.getByText('king of dream world')).toBeInTheDocument();
   });
 
@@ -260,7 +276,9 @@ describe('UncontrolledTooltip', () => {
     );
 
     fireEvent.mouseOver(screen.getByText('sandman'));
-    act(() => vi.advanceTimersByTime(1000));
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
 
     expect(screen.queryByText('king of dream world')).toBeInTheDocument();
   });
@@ -288,7 +306,9 @@ describe('UncontrolledPopover', () => {
 
     expect(screen.queryByText('king of dream world')).not.toBeInTheDocument();
     fireEvent.click(target);
-    act(() => vi.advanceTimersByTime(1000));
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
     expect(screen.getByText('king of dream world')).toBeInTheDocument();
   });
 

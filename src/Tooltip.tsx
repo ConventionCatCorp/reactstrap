@@ -6,15 +6,15 @@ import TooltipPopoverWrapper, {
 
 export interface TooltipProps extends TooltipPopoverWrapperProps {
   /** @default 'top' */
-  placement?: TooltipPopoverWrapperProps['placement'];
+  readonly placement?: TooltipPopoverWrapperProps['placement'];
   /** @default true */
-  autohide?: boolean;
+  readonly autohide?: boolean;
   /** @default 'bs-tooltip' */
-  placementPrefix?: string;
+  readonly placementPrefix?: string;
   /** @default 'hover focus' */
-  trigger?: TooltipPopoverWrapperProps['trigger'];
+  readonly trigger?: TooltipPopoverWrapperProps['trigger'];
   /** The underlying `TooltipPopoverWrapper` instance. */
-  ref?: Ref<TooltipPopoverWrapper>;
+  readonly ref?: Ref<TooltipPopoverWrapper>;
 }
 
 function Tooltip({

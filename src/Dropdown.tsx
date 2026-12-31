@@ -32,32 +32,32 @@ import {
 
 export interface DropdownOwnProps {
   /** Keyboard navigation (tab through items). @default true */
-  a11y?: boolean;
-  disabled?: boolean;
+  readonly a11y?: boolean;
+  readonly disabled?: boolean;
   /** @default 'down' */
-  direction?: DropdownDirection;
+  readonly direction?: DropdownDirection;
   /** Render as `.btn-group` instead of `.dropdown`. */
-  group?: boolean;
-  isOpen?: boolean;
+  readonly group?: boolean;
+  readonly isOpen?: boolean;
   /** Render as a nav item (`li.nav-item`). */
-  nav?: boolean;
+  readonly nav?: boolean;
   /** Add `.active` when `nav`. */
-  active?: boolean;
+  readonly active?: boolean;
   /** Adds `.btn-group-${size}`. */
-  size?: Size;
+  readonly size?: Size;
   /** Called to open or close the menu. */
-  toggle?: KeyboardEventHandler<any> | MouseEventHandler<any>;
-  children?: ReactNode;
-  className?: string;
-  cssModule?: CSSModule;
+  readonly toggle?: KeyboardEventHandler<any> | MouseEventHandler<any>;
+  readonly children?: ReactNode;
+  readonly className?: string;
+  readonly cssModule?: CSSModule;
   /** Shorthand for `direction="up"` (only when direction is `down`). */
-  dropup?: boolean;
+  readonly dropup?: boolean;
   /** Render the menu statically (no floating positioning). */
-  inNavbar?: boolean;
+  readonly inNavbar?: boolean;
   /** Add `.active` when an item of the second child (the menu) is active. */
-  setActiveFromChild?: boolean;
+  readonly setActiveFromChild?: boolean;
   /** ARIA role of the menu and its items. */
-  menuRole?: DropdownContextValue['menuRole'];
+  readonly menuRole?: DropdownContextValue['menuRole'];
 }
 
 /** Extra props are typed by `tag` (default `div`, `li` when `nav`). */
@@ -65,7 +65,7 @@ export type DropdownProps<T extends ElementType = 'div'> = DropdownOwnProps &
   PolymorphicClassExtras<DropdownOwnProps, T>;
 
 type DropdownImplProps = DropdownOwnProps & {
-  tag?: ElementType;
+  readonly tag?: ElementType;
 } & HTMLAttributes<HTMLElement>;
 
 type AnyEvent = SyntheticEvent | Event;

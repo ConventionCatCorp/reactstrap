@@ -7,9 +7,9 @@ import {
 } from './utils';
 
 export interface CardLinkOwnProps {
-  innerRef?: Ref<any>;
-  className?: string;
-  cssModule?: CSSModule;
+  readonly innerRef?: Ref<any>;
+  readonly className?: string;
+  readonly cssModule?: CSSModule;
 }
 
 export type CardLinkProps<T extends ElementType = 'a'> = CardLinkOwnProps &

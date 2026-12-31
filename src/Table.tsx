@@ -9,25 +9,25 @@ import {
 
 export interface TableOwnProps {
   /** Adds border to all sides of table */
-  bordered?: boolean;
+  readonly bordered?: boolean;
   /** Removes all borders */
-  borderless?: boolean;
+  readonly borderless?: boolean;
   /** Adds custom class name to component */
-  className?: string;
-  cssModule?: CSSModule;
+  readonly className?: string;
+  readonly cssModule?: CSSModule;
   /** Makes the table dark */
-  dark?: boolean;
+  readonly dark?: boolean;
   /** Enables a hover state on the rows within `<tbody>` */
-  hover?: boolean;
-  innerRef?: Ref<any>;
+  readonly hover?: boolean;
+  readonly innerRef?: Ref<any>;
   /** Responsive tables allow tables to be scrolled horizontally with ease; pass a breakpoint (e.g. `md`) to limit it */
-  responsive?: boolean | Breakpoint;
+  readonly responsive?: boolean | Breakpoint;
   /** Element wrapping the table when `responsive` is set */
-  responsiveTag?: ElementType;
+  readonly responsiveTag?: ElementType;
   /** Make tables more compact by cutting cell padding in half when setting size as sm. */
-  size?: 'sm';
+  readonly size?: 'sm';
   /** Adds zebra-striping to any table row within the `<tbody>` */
-  striped?: boolean;
+  readonly striped?: boolean;
 }
 
 export type TableProps<T extends ElementType = 'table'> = TableOwnProps &

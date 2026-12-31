@@ -7,9 +7,9 @@ import {
 } from './utils';
 
 export interface ToastBodyOwnProps {
-  className?: string;
-  cssModule?: CSSModule;
-  innerRef?: Ref<any>;
+  readonly className?: string;
+  readonly cssModule?: CSSModule;
+  readonly innerRef?: Ref<any>;
 }
 
 export type ToastBodyProps<T extends ElementType = 'div'> = ToastBodyOwnProps &

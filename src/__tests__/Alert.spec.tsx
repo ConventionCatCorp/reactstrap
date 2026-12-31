@@ -112,7 +112,9 @@ describe('Alert', () => {
 
     expect(screen.getByText(/hello/i)).not.toHaveClass('show');
 
-    act(() => vi.advanceTimersByTime(150));
+    act(() => {
+      vi.advanceTimersByTime(150);
+    });
     expect(screen.getByText(/hello/i)).toHaveClass('show');
   });
 

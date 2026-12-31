@@ -6,7 +6,6 @@ import {
   type MouseEventHandler,
   type ReactNode,
   type Ref,
-  type RefObject,
   type SyntheticEvent,
 } from 'react';
 import type { Boundary, OffsetOptions, Strategy } from '@floating-ui/react-dom';
@@ -30,41 +29,41 @@ export interface TooltipPopoverWrapperProps extends Omit<
   HTMLAttributes<HTMLDivElement>,
   'children'
 > {
-  children?: ReactNode | ((args: { update: () => void }) => ReactNode);
+  readonly children?: ReactNode | ((args: { update: () => void }) => ReactNode);
   /** Element(s) that trigger the popup: selector, element, ref or getter. */
-  target: Target;
+  readonly target: Target;
   /** Where to portal the popup; `'inline'` renders in place. */
-  container?: Target;
-  isOpen?: boolean;
+  readonly container?: Target;
+  readonly isOpen?: boolean;
   /** Ignore triggers and `toggle` calls. */
-  disabled?: boolean;
-  hideArrow?: boolean;
+  readonly disabled?: boolean;
+  readonly hideArrow?: boolean;
   /** Clipping boundary for `shift`. */
-  boundary?: Boundary;
-  placement?: FloatingPlacement;
-  className?: string;
-  innerClassName?: string;
-  arrowClassName?: string;
-  floatingClassName?: string;
-  cssModule?: CSSModule;
+  readonly boundary?: Boundary;
+  readonly placement?: FloatingPlacement;
+  readonly className?: string;
+  readonly innerClassName?: string;
+  readonly arrowClassName?: string;
+  readonly floatingClassName?: string;
+  readonly cssModule?: CSSModule;
   /** Called to open or close the popup. */
-  toggle?: MouseEventHandler<any> | (() => void);
+  readonly toggle?: MouseEventHandler<any> | (() => void);
   /** Hide when the pointer leaves the target even if it moves onto the popup. */
-  autohide?: boolean;
+  readonly autohide?: boolean;
   /** Adds `${placementPrefix}-auto` to the floating element. */
-  placementPrefix?: string;
+  readonly placementPrefix?: string;
   /** Show/hide delay in ms (default `{ show: 0, hide: 50 }`). */
-  delay?: TooltipPopoverDelay;
+  readonly delay?: TooltipPopoverDelay;
   /** Extra Floating UI middleware; see `FloatingContent`. */
-  middleware?: FloatingMiddleware[];
-  strategy?: Strategy;
+  readonly middleware?: FloatingMiddleware[];
+  readonly strategy?: Strategy;
   /** Distance from the target; falls back to `FloatingContent.defaultProps.offset`. */
-  offset?: OffsetOptions;
-  innerRef?: Ref<HTMLElement>;
+  readonly offset?: OffsetOptions;
+  readonly innerRef?: Ref<HTMLElement>;
   /** Space separated: `click`, `hover`, `focus`, `legacy` or `manual`. */
-  trigger?: Trigger;
-  fade?: boolean;
-  flip?: boolean;
+  readonly trigger?: Trigger;
+  readonly fade?: boolean;
+  readonly flip?: boolean;
 }
 
 interface TooltipPopoverWrapperState {
@@ -193,7 +192,7 @@ class TooltipPopoverWrapper extends Component<
   getRef = (el: HTMLDivElement | null) => {
     const { innerRef } = this.props;
     if (typeof innerRef === 'function') innerRef(el);
-    else if (innerRef) (innerRef as RefObject<HTMLElement | null>).current = el;
+    else if (innerRef) innerRef.current = el;
     this.popover = el;
   };
 

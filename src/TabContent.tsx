@@ -9,9 +9,9 @@ import {
 
 export interface TabContentOwnProps {
   /** `tabId` of the active `TabPane` */
-  activeTab?: number | string;
-  className?: string;
-  cssModule?: CSSModule;
+  readonly activeTab?: number | string;
+  readonly className?: string;
+  readonly cssModule?: CSSModule;
 }
 
 export type TabContentProps<T extends ElementType = 'div'> =

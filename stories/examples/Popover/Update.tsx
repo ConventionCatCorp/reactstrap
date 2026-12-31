@@ -7,7 +7,7 @@ import {
   Collapse,
 } from '@conventioncatcorp/reactstrap';
 
-function PopoverContent({ update }: { update: () => void }) {
+function PopoverContent({ update }: { readonly update: () => void }) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (

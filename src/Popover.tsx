@@ -6,15 +6,15 @@ import TooltipPopoverWrapper, {
 
 export interface PopoverProps extends TooltipPopoverWrapperProps {
   /** @default 'right' */
-  placement?: TooltipPopoverWrapperProps['placement'];
+  readonly placement?: TooltipPopoverWrapperProps['placement'];
   /** @default 'bs-popover' */
-  placementPrefix?: string;
+  readonly placementPrefix?: string;
   /** @default 'click' */
-  trigger?: TooltipPopoverWrapperProps['trigger'];
+  readonly trigger?: TooltipPopoverWrapperProps['trigger'];
   /** @default 8 */
-  offset?: TooltipPopoverWrapperProps['offset'];
+  readonly offset?: TooltipPopoverWrapperProps['offset'];
   /** The underlying `TooltipPopoverWrapper` instance. */
-  ref?: Ref<TooltipPopoverWrapper>;
+  readonly ref?: Ref<TooltipPopoverWrapper>;
 }
 
 function Popover({

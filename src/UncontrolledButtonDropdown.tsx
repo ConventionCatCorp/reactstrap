@@ -9,9 +9,9 @@ import type { PolymorphicClassExtras } from './utils';
 
 export interface UncontrolledButtonDropdownOwnProps extends DropdownOwnProps {
   /** Initial open state. */
-  defaultOpen?: boolean;
+  readonly defaultOpen?: boolean;
   /** The underlying `Dropdown` instance. */
-  ref?: Ref<Dropdown>;
+  readonly ref?: Ref<Dropdown>;
 }
 
 export type UncontrolledButtonDropdownProps<T extends ElementType = 'div'> =
@@ -27,6 +27,7 @@ function UncontrolledButtonDropdown<T extends ElementType = 'div'>({
     <ButtonDropdown
       isOpen={isOpen}
       toggle={() => setIsOpen((o) => !o)}
+      // oxlint-disable-next-line typescript/no-unnecessary-type-assertion -- false positive: the generic spread needs it
       {...(props as DropdownProps)}
     />
   );

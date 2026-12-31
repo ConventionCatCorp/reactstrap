@@ -9,19 +9,19 @@ import {
 
 export interface ListGroupItemOwnProps {
   /** Add action prop to give effects while hovering over element */
-  action?: boolean;
+  readonly action?: boolean;
   /** Add active prop to make the current selection active */
-  active?: boolean;
+  readonly active?: boolean;
   /** Add custom class */
-  className?: string;
+  readonly className?: string;
   /** Change underlying component's CSS base class name */
-  cssModule?: CSSModule;
+  readonly cssModule?: CSSModule;
   /** Add background colour to the list item */
-  color?: ThemeColor;
+  readonly color?: ThemeColor;
   /** Make the list item appear disabled (also swallows clicks) */
-  disabled?: boolean;
-  href?: string;
-  onClick?: (e: MouseEvent<any>) => void;
+  readonly disabled?: boolean;
+  readonly href?: string;
+  readonly onClick?: (e: MouseEvent<any>) => void;
 }
 
 export type ListGroupItemProps<T extends ElementType = 'li'> =

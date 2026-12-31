@@ -8,20 +8,22 @@ import {
 import Fade, { type FadeProps } from './Fade';
 
 export interface ToastOwnProps {
-  children?: ReactNode;
-  className?: string;
-  cssModule?: CSSModule;
+  readonly children?: ReactNode;
+  readonly className?: string;
+  readonly cssModule?: CSSModule;
   /** Toggle fade animation */
-  fade?: boolean;
-  innerRef?: Ref<HTMLElement>;
+  readonly fade?: boolean;
+  readonly innerRef?: Ref<HTMLElement>;
   /** Control visibility state of Toast */
-  isOpen?: boolean;
+  readonly isOpen?: boolean;
   /** Props to be passed to `Fade` to modify transition */
-  transition?: Partial<FadeProps>;
+  readonly transition?: Partial<FadeProps>;
 }
 
 export type ToastProps<T extends ElementType = 'div'> = ToastOwnProps &
   PolymorphicExtras<ToastOwnProps, T>;
+
+const defaultTransition: Partial<FadeProps> = { unmountOnExit: true };
 
 function Toast<T extends ElementType = 'div'>({
   className,
@@ -29,7 +31,7 @@ function Toast<T extends ElementType = 'div'>({
   tag,
   isOpen = true,
   children,
-  transition = { unmountOnExit: true },
+  transition = defaultTransition,
   fade = true,
   innerRef,
   ref,
@@ -52,7 +54,7 @@ function Toast<T extends ElementType = 'div'>({
       className={classes}
       in={isOpen}
       role="alert"
-      innerRef={innerRef ?? (ref as Ref<HTMLElement> | undefined)}
+      innerRef={innerRef ?? ref}
     >
       {children}
     </Fade>

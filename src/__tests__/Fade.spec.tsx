@@ -29,7 +29,9 @@ describe('Fade', () => {
     expect(screen.getByText('Yo!')).not.toHaveClass('show');
     expect(screen.getByText('Yo 2!')).toHaveClass('fade show');
 
-    act(() => vi.advanceTimersByTime(300));
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
 
     expect(screen.getByText('Yo!')).toHaveClass('fade show');
     expect(screen.getByText('Yo 2!')).toHaveClass('fade show');
@@ -73,7 +75,9 @@ describe('Fade', () => {
     expect(document.getElementsByClassName('fade').length).toBe(2);
     expect(shown()).toBe(1);
 
-    act(() => vi.advanceTimersByTime(300));
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
 
     expect(onEntered).toHaveBeenCalledTimes(1);
     expect(shown()).toBe(2);
@@ -83,7 +87,9 @@ describe('Fade', () => {
     expect(onExit).toHaveBeenCalled();
     expect(shown()).toBe(0);
 
-    act(() => vi.advanceTimersByTime(300));
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
 
     expect(onExited).toHaveBeenCalledTimes(1);
     expect(document.getElementsByClassName('fade').length).toBe(0);
@@ -101,13 +107,17 @@ describe('Fade', () => {
         Yo
       </Fade>,
     );
-    act(() => vi.advanceTimersByTime(50));
+    act(() => {
+      vi.advanceTimersByTime(50);
+    });
     rerender(
       <Fade in onEntered={onEntered}>
         Yo
       </Fade>,
     );
-    act(() => vi.advanceTimersByTime(300));
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
 
     expect(onEntered).toHaveBeenCalledTimes(1);
     expect(screen.getByText('Yo')).toHaveClass('fade show');

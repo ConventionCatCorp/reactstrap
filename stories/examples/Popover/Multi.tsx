@@ -8,8 +8,8 @@ import {
 } from '@conventioncatcorp/reactstrap';
 
 interface PopoverItemProps {
-  id: number;
-  item: { placement: PopoverProps['placement']; text: string };
+  readonly id: number;
+  readonly item: { placement: PopoverProps['placement']; text: string };
 }
 
 function PopoverItem({ id, item }: PopoverItemProps) {

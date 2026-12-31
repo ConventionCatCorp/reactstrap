@@ -8,17 +8,17 @@ import {
 
 export interface NavLinkOwnProps {
   /** Add active class to NavLink */
-  active?: boolean;
+  readonly active?: boolean;
   /** Add custom class */
-  className?: string;
+  readonly className?: string;
   /** Change underlying component's CSS base class name */
-  cssModule?: CSSModule;
+  readonly cssModule?: CSSModule;
   /** Disable the link */
-  disabled?: boolean;
+  readonly disabled?: boolean;
   /** `#` prevents the default click */
-  href?: string;
-  innerRef?: Ref<any>;
-  onClick?: (e: MouseEvent<any>) => void;
+  readonly href?: string;
+  readonly innerRef?: Ref<any>;
+  readonly onClick?: (e: MouseEvent<any>) => void;
 }
 
 export type NavLinkProps<T extends ElementType = 'a'> = NavLinkOwnProps &

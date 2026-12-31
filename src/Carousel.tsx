@@ -18,42 +18,42 @@ const SWIPE_THRESHOLD = 40;
 
 export interface CarouselProps extends HTMLAttributes<HTMLDivElement> {
   /** the current active slide of the carousel */
-  activeIndex?: number;
+  readonly activeIndex?: number;
   /** a function which should advance the carousel to the next slide (via activeIndex) */
-  next: () => void;
+  readonly next: () => void;
   /** a function which should advance the carousel to the previous slide (via activeIndex) */
-  previous: () => void;
+  readonly previous: () => void;
   /** controls if the left and right arrow keys should control the carousel */
-  keyboard?: boolean;
+  readonly keyboard?: boolean;
   /** If set to "hover", pauses the cycling of the carousel on mouseenter and resumes the cycling of the carousel on
    * mouseleave. If set to false, hovering over the carousel won't pause it.
    */
-  pause?: 'hover' | false;
+  readonly pause?: 'hover' | false;
   /** Autoplays the carousel after the user manually cycles the first item. If "carousel", autoplays the carousel on load. */
-  ride?: 'carousel';
+  readonly ride?: 'carousel';
   /** the interval at which the carousel automatically cycles */
-  interval?: number | string | boolean;
+  readonly interval?: number | string | boolean;
   /**
    * Either `CarouselItem`s only, or `[items, prevControl, nextControl]`,
    * or `[indicators, items, prevControl, nextControl]`.
    */
-  children?: ReactNode[];
+  readonly children?: ReactNode[];
   /** called when the mouse enters the Carousel */
-  mouseEnter?: (e: MouseEvent<HTMLDivElement>) => void;
+  readonly mouseEnter?: (e: MouseEvent<HTMLDivElement>) => void;
   /** called when the mouse exits the Carousel */
-  mouseLeave?: (e: MouseEvent<HTMLDivElement>) => void;
+  readonly mouseLeave?: (e: MouseEvent<HTMLDivElement>) => void;
   /** controls whether the slide animation on the Carousel works or not */
-  slide?: boolean;
+  readonly slide?: boolean;
   /** make the controls, indicators and captions dark on the Carousel */
-  dark?: boolean;
+  readonly dark?: boolean;
   /** crossfade slides instead of sliding */
-  fade?: boolean;
+  readonly fade?: boolean;
   /** Change underlying component's CSS base class name */
-  cssModule?: CSSModule;
+  readonly cssModule?: CSSModule;
   /** Add custom class */
-  className?: string;
+  readonly className?: string;
   /** Enable touch support */
-  enableTouch?: boolean;
+  readonly enableTouch?: boolean;
 }
 
 interface CarouselState {

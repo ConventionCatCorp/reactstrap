@@ -9,15 +9,15 @@ import {
 
 export interface ListGroupOwnProps {
   /** Add custom class */
-  className?: string;
+  readonly className?: string;
   /** Change underlying component's CSS base class name */
-  cssModule?: CSSModule;
+  readonly cssModule?: CSSModule;
   /** Remove borders to make the list appear flush */
-  flush?: boolean;
+  readonly flush?: boolean;
   /** Make the list horizontal instead of vertical; pass a breakpoint (e.g. `md`) to make it responsive */
-  horizontal?: boolean | Breakpoint;
+  readonly horizontal?: boolean | Breakpoint;
   /** Add number to the ListItems */
-  numbered?: boolean;
+  readonly numbered?: boolean;
 }
 
 export type ListGroupProps<T extends ElementType = 'ul'> = ListGroupOwnProps &

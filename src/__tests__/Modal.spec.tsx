@@ -54,7 +54,7 @@ describe('Modal', () => {
       screen
         .getByText(/crazy button/i)
         .nextElementSibling!.className.split(' ')
-        .indexOf('modal-dialog') > -1,
+        .includes('modal-dialog'),
     ).toBe(true);
   });
 
@@ -119,7 +119,9 @@ describe('Modal', () => {
       </Modal>,
     );
 
-    act(() => vi.advanceTimersByTime(300));
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
     expect(document.getElementsByClassName('modal-dialog').length).toBe(1);
     expect(
       document.getElementsByClassName('modal-dialog-centered').length,
@@ -213,7 +215,7 @@ describe('Modal', () => {
 
     expect(matchedModals.length).toBe(1);
     // Modal should not have the 'fade' class
-    expect(matchedModal.className.split(' ').indexOf('fade') < 0).toBe(true);
+    expect(matchedModal.className.split(' ').includes('fade')).toBe(false);
   });
 
   it('should render when expected when passed modalTransition and backdropTransition props', () => {
@@ -390,7 +392,9 @@ describe('Modal', () => {
         Yo!
       </Modal>,
     );
-    act(() => vi.advanceTimersByTime(300));
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
     expect(onOpened).toHaveBeenCalledTimes(1);
 
     rerender(
@@ -404,7 +408,9 @@ describe('Modal', () => {
       </Modal>,
     );
 
-    act(() => vi.advanceTimersByTime(300));
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
     expect(onOpened).toHaveBeenCalledTimes(1);
     expect(onClosed).toHaveBeenCalledTimes(1);
   });
@@ -438,7 +444,9 @@ describe('Modal', () => {
         Yo!
       </Modal>,
     );
-    act(() => vi.advanceTimersByTime(1));
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
 
     expect(onOpened).toHaveBeenCalledTimes(1);
     expect(onClosed).not.toHaveBeenCalled();
@@ -454,7 +462,9 @@ describe('Modal', () => {
         Yo!
       </Modal>,
     );
-    act(() => vi.advanceTimersByTime(1));
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
 
     expect(onClosed).toHaveBeenCalledTimes(1);
     expect(onOpened).toHaveBeenCalledTimes(1);
@@ -564,7 +574,9 @@ describe('Modal', () => {
       'modal-static',
     );
 
-    act(() => vi.advanceTimersByTime(300));
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
 
     expect(screen.getByTestId('mandalorian').parentElement).not.toHaveClass(
       'modal-static',
@@ -585,7 +597,9 @@ describe('Modal', () => {
       'modal-static',
     );
 
-    act(() => vi.advanceTimersByTime(300));
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
 
     expect(screen.getByTestId('mandalorian').parentElement).not.toHaveClass(
       'modal-static',
@@ -623,7 +637,9 @@ describe('Modal', () => {
         <button id="clicker">Does Nothing</button>
       </Modal>,
     );
-    act(() => vi.advanceTimersByTime(300));
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
     expect(element).not.toBeInTheDocument();
   });
 
@@ -648,7 +664,9 @@ describe('Modal', () => {
         <button id="clicker">Does Nothing</button>
       </Modal>,
     );
-    act(() => vi.advanceTimersByTime(300));
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
     expect(element).not.toBeInTheDocument();
   });
 
@@ -688,7 +706,9 @@ describe('Modal', () => {
       </Modal>,
     );
     unmount();
-    act(() => vi.advanceTimersByTime(300));
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
     expect(document.getElementsByClassName('modal').length).toBe(0);
   });
 
@@ -743,7 +763,9 @@ describe('Modal', () => {
       </Modal>,
     );
 
-    act(() => vi.advanceTimersByTime(300));
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
     expect(document.body.className).toBe('my-modal-opened modal-opened');
   });
 
@@ -903,7 +925,9 @@ describe('Modal', () => {
       </>,
     );
 
-    act(() => vi.runAllTimers());
+    act(() => {
+      vi.runAllTimers();
+    });
     expect(screen.getByText(/focused/i)).toHaveFocus();
   });
 
@@ -939,7 +963,9 @@ describe('Modal', () => {
       </>,
     );
 
-    act(() => vi.runAllTimers());
+    act(() => {
+      vi.runAllTimers();
+    });
     expect(screen.getByText(/focused/i)).not.toHaveFocus();
   });
 
@@ -975,7 +1001,9 @@ describe('Modal', () => {
       </>,
     );
 
-    act(() => vi.runAllTimers());
+    act(() => {
+      vi.runAllTimers();
+    });
     expect(screen.getByText(/focused/i)).toHaveFocus();
   });
 
@@ -1019,7 +1047,9 @@ describe('Modal', () => {
       </>,
     );
 
-    act(() => vi.runAllTimers());
+    act(() => {
+      vi.runAllTimers();
+    });
     expect(screen.getByText(/focused/i)).not.toHaveFocus();
   });
 
@@ -1085,7 +1115,9 @@ describe('Modal', () => {
       </>,
     );
 
-    act(() => vi.runAllTimers());
+    act(() => {
+      vi.runAllTimers();
+    });
     expect(screen.getByText(/focused/i)).not.toHaveFocus();
 
     expect(screen.getByTestId('modal').parentElement).toHaveFocus();

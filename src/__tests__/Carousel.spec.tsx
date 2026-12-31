@@ -89,7 +89,9 @@ describe('Carousel', () => {
         expect(screen.getByText(/the mandalorian/i)).toHaveClass(
           'carousel-item carousel-item-start carousel-item-next',
         );
-        act(() => vi.advanceTimersByTime(DEFAULT_TIMER_TIME));
+        act(() => {
+          vi.advanceTimersByTime(DEFAULT_TIMER_TIME);
+        });
         expect(screen.getByText(/the mandalorian/i)).toHaveClass(
           'carousel-item active',
         );
@@ -97,7 +99,9 @@ describe('Carousel', () => {
         expect(screen.getByText(/the mandalorian/i)).toHaveClass(
           'carousel-item active carousel-item-start',
         );
-        act(() => vi.advanceTimersByTime(DEFAULT_TIMER_TIME));
+        act(() => {
+          vi.advanceTimersByTime(DEFAULT_TIMER_TIME);
+        });
         expect(screen.getByText(/the mandalorian/i)).toHaveClass(
           'carousel-item',
         );
@@ -118,7 +122,9 @@ describe('Carousel', () => {
         expect(screen.getByText(/the mandalorian/i)).toHaveClass(
           'carousel-item carousel-item-end carousel-item-prev',
         );
-        act(() => vi.advanceTimersByTime(DEFAULT_TIMER_TIME));
+        act(() => {
+          vi.advanceTimersByTime(DEFAULT_TIMER_TIME);
+        });
         expect(screen.getByText(/the mandalorian/i)).toHaveClass(
           'carousel-item active',
         );
@@ -126,7 +132,9 @@ describe('Carousel', () => {
         expect(screen.getByText(/the mandalorian/i)).toHaveClass(
           'carousel-item active carousel-item-end',
         );
-        act(() => vi.advanceTimersByTime(DEFAULT_TIMER_TIME));
+        act(() => {
+          vi.advanceTimersByTime(DEFAULT_TIMER_TIME);
+        });
         expect(screen.getByText(/the mandalorian/i)).toHaveClass(
           'carousel-item',
         );
@@ -146,7 +154,9 @@ describe('Carousel', () => {
         expect(callbacks.onEnter).toHaveBeenCalled();
         expect(callbacks.onEntering).toHaveBeenCalled();
         expect(callbacks.onEntered).not.toHaveBeenCalled();
-        act(() => vi.advanceTimersByTime(DEFAULT_TIMER_TIME));
+        act(() => {
+          vi.advanceTimersByTime(DEFAULT_TIMER_TIME);
+        });
         expect(callbacks.onEntered).toHaveBeenCalled();
         expect(callbacks.onExit).not.toHaveBeenCalled();
 
@@ -154,7 +164,9 @@ describe('Carousel', () => {
         expect(callbacks.onExit).toHaveBeenCalled();
         expect(callbacks.onExiting).toHaveBeenCalled();
         expect(callbacks.onExited).not.toHaveBeenCalled();
-        act(() => vi.advanceTimersByTime(DEFAULT_TIMER_TIME));
+        act(() => {
+          vi.advanceTimersByTime(DEFAULT_TIMER_TIME);
+        });
         expect(callbacks.onExiting).toHaveBeenCalled();
         expect(callbacks.onExited).toHaveBeenCalled();
       });
@@ -178,13 +190,17 @@ describe('Carousel', () => {
         node.addEventListener('slid.bs.carousel', slid);
 
         rerender(ui(true));
-        act(() => vi.advanceTimersByTime(DEFAULT_TIMER_TIME));
+        act(() => {
+          vi.advanceTimersByTime(DEFAULT_TIMER_TIME);
+        });
         expect(onEntered).toHaveBeenCalledWith(node, false);
         expect(node).toHaveClass('carousel-item active');
 
         rerender(ui(false));
         expect(slide).toHaveBeenCalledTimes(1);
-        act(() => vi.advanceTimersByTime(DEFAULT_TIMER_TIME));
+        act(() => {
+          vi.advanceTimersByTime(DEFAULT_TIMER_TIME);
+        });
         expect(onExited).toHaveBeenCalledWith(node);
         expect(slid).toHaveBeenCalledTimes(1);
         expect(node).not.toHaveClass('active');
@@ -459,7 +475,9 @@ describe('Carousel', () => {
       expect(screen.getByText(/boba fett/i)).toHaveClass(
         'carousel-item carousel-item-start carousel-item-next',
       );
-      act(() => vi.advanceTimersByTime(DEFAULT_TIMER_TIME));
+      act(() => {
+        vi.advanceTimersByTime(DEFAULT_TIMER_TIME);
+      });
       expect(screen.getByText(/boba fett/i)).toHaveClass(
         'carousel-item active',
       );
@@ -490,7 +508,9 @@ describe('Carousel', () => {
       expect(screen.getByText(/boba fett/i)).toHaveClass(
         'carousel-item carousel-item-start carousel-item-next',
       );
-      act(() => vi.advanceTimersByTime(DEFAULT_TIMER_TIME));
+      act(() => {
+        vi.advanceTimersByTime(DEFAULT_TIMER_TIME);
+      });
       expect(screen.getByText(/boba fett/i)).toHaveClass('active');
     });
 
@@ -519,7 +539,9 @@ describe('Carousel', () => {
       expect(screen.getByText(/grogu/i)).toHaveClass(
         'carousel-item carousel-item-prev carousel-item-end',
       );
-      act(() => vi.advanceTimersByTime(DEFAULT_TIMER_TIME));
+      act(() => {
+        vi.advanceTimersByTime(DEFAULT_TIMER_TIME);
+      });
       expect(screen.getByText(/grogu/i)).toHaveClass('active');
     });
 
@@ -548,7 +570,9 @@ describe('Carousel', () => {
       expect(screen.getByText(/grogu/i)).toHaveClass(
         'carousel-item carousel-item-start carousel-item-next',
       );
-      act(() => vi.advanceTimersByTime(DEFAULT_TIMER_TIME));
+      act(() => {
+        vi.advanceTimersByTime(DEFAULT_TIMER_TIME);
+      });
       expect(screen.getByText(/grogu/i)).toHaveClass('active');
     });
 
@@ -639,7 +663,9 @@ describe('Carousel', () => {
       expect(screen.getByText(/the mandalorian/i)).toHaveClass(
         'carousel-item carousel-item-end carousel-item-prev',
       );
-      act(() => vi.advanceTimersByTime(DEFAULT_TIMER_TIME));
+      act(() => {
+        vi.advanceTimersByTime(DEFAULT_TIMER_TIME);
+      });
       expect(screen.getByText(/the mandalorian/i)).toHaveClass('active');
     });
 
@@ -702,7 +728,9 @@ describe('Carousel', () => {
       expect(screen.getByText(/the mandalorian/i)).toHaveClass(
         'carousel-item carousel-item-start carousel-item-next',
       );
-      act(() => vi.advanceTimersByTime(DEFAULT_TIMER_TIME));
+      act(() => {
+        vi.advanceTimersByTime(DEFAULT_TIMER_TIME);
+      });
       expect(screen.getByText(/the mandalorian/i)).toHaveClass('active');
     });
   });
@@ -720,7 +748,9 @@ describe('Carousel', () => {
           {slides}
         </Carousel>,
       );
-      act(() => vi.advanceTimersByTime(1000));
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
       expect(next).not.toHaveBeenCalled();
     });
 
@@ -737,7 +767,9 @@ describe('Carousel', () => {
           {slides}
         </Carousel>,
       );
-      act(() => vi.advanceTimersByTime(1000));
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
       expect(next).toHaveBeenCalled();
     });
 
@@ -754,7 +786,9 @@ describe('Carousel', () => {
           {slides}
         </Carousel>,
       );
-      act(() => vi.advanceTimersByTime(1000));
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
       expect(next).toHaveBeenCalled();
     });
 
@@ -770,7 +804,9 @@ describe('Carousel', () => {
           {slides}
         </Carousel>,
       );
-      act(() => vi.advanceTimersByTime(5000));
+      act(() => {
+        vi.advanceTimersByTime(5000);
+      });
       expect(next).not.toHaveBeenCalled();
     });
 
@@ -786,7 +822,9 @@ describe('Carousel', () => {
           {slides}
         </Carousel>,
       );
-      act(() => vi.advanceTimersByTime(5000));
+      act(() => {
+        vi.advanceTimersByTime(5000);
+      });
       expect(next).toHaveBeenCalled();
     });
 
@@ -803,7 +841,9 @@ describe('Carousel', () => {
           {slides}
         </Carousel>,
       );
-      act(() => vi.advanceTimersByTime(1000));
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
       expect(next).toHaveBeenCalled();
     });
   });

@@ -122,7 +122,9 @@ describe('Tooltip', () => {
       </TooltipPopoverWrapper>,
     );
 
-    act(() => vi.advanceTimersByTime(150));
+    act(() => {
+      vi.advanceTimersByTime(150);
+    });
     expect(screen.queryByText(/tooltip content/i)).not.toBeInTheDocument();
   });
 
@@ -135,7 +137,9 @@ describe('Tooltip', () => {
     );
 
     await user.click(screen.getByText(/this is the Tooltip/i));
-    act(() => vi.advanceTimersByTime(150));
+    act(() => {
+      vi.advanceTimersByTime(150);
+    });
     expect(toggle).toHaveBeenCalled();
     toggle.mockClear();
 
@@ -146,7 +150,9 @@ describe('Tooltip', () => {
     );
 
     await user.click(screen.getByText(/this is the Tooltip/i));
-    act(() => vi.advanceTimersByTime(150));
+    act(() => {
+      vi.advanceTimersByTime(150);
+    });
     expect(toggle).toHaveBeenCalled();
   });
 
@@ -159,7 +165,9 @@ describe('Tooltip', () => {
     );
 
     await user.click(screen.getByText(/target/i));
-    act(() => vi.advanceTimersByTime(150));
+    act(() => {
+      vi.advanceTimersByTime(150);
+    });
     expect(toggle).toHaveBeenCalled();
   });
 
@@ -189,7 +197,9 @@ describe('Tooltip', () => {
     );
 
     await user.click(screen.getByText(/target/i));
-    act(() => vi.advanceTimersByTime(200));
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
 
     expect(toggle).toHaveBeenCalled();
 
@@ -210,7 +220,9 @@ describe('Tooltip', () => {
     );
 
     await user.click(screen.getByText(/target/i));
-    act(() => vi.advanceTimersByTime(200));
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
 
     expect(toggle).toHaveBeenCalled();
 
@@ -320,7 +332,9 @@ describe('Tooltip', () => {
       );
 
       await user.click(screen.getByText(/target/i));
-      act(() => vi.advanceTimersByTime(200));
+      act(() => {
+        vi.advanceTimersByTime(200);
+      });
       expect(toggle).toHaveBeenCalled();
 
       rerender(
@@ -408,11 +422,15 @@ describe('Tooltip', () => {
       );
 
       await user.click(targets[0]);
-      act(() => vi.advanceTimersByTime(200));
+      act(() => {
+        vi.advanceTimersByTime(200);
+      });
       expect(toggle).toHaveBeenCalledTimes(1);
 
       await user.click(targets[1]);
-      act(() => vi.advanceTimersByTime(200));
+      act(() => {
+        vi.advanceTimersByTime(200);
+      });
       expect(toggle).toHaveBeenCalledTimes(2);
     });
 
@@ -430,7 +448,9 @@ describe('Tooltip', () => {
       );
 
       await user.click(targets[0]);
-      act(() => vi.advanceTimersByTime(200));
+      act(() => {
+        vi.advanceTimersByTime(200);
+      });
       expect(toggle).toHaveBeenCalledTimes(1);
     });
   });
@@ -451,9 +471,13 @@ describe('Tooltip', () => {
 
       await user.click(screen.getByText(/target/i));
 
-      act(() => vi.advanceTimersByTime(100));
+      act(() => {
+        vi.advanceTimersByTime(100);
+      });
       expect(toggle).not.toHaveBeenCalled();
-      act(() => vi.advanceTimersByTime(100));
+      act(() => {
+        vi.advanceTimersByTime(100);
+      });
       expect(toggle).toHaveBeenCalled();
     });
 
@@ -472,9 +496,13 @@ describe('Tooltip', () => {
 
       await user.click(screen.getByText(/target/i));
 
-      act(() => vi.advanceTimersByTime(200));
+      act(() => {
+        vi.advanceTimersByTime(200);
+      });
       expect(toggle).not.toHaveBeenCalled();
-      act(() => vi.advanceTimersByTime(200));
+      act(() => {
+        vi.advanceTimersByTime(200);
+      });
       expect(toggle).toHaveBeenCalled();
     });
 
@@ -493,9 +521,13 @@ describe('Tooltip', () => {
 
       await user.click(screen.getByText(/target/i));
 
-      act(() => vi.advanceTimersByTime(10));
+      act(() => {
+        vi.advanceTimersByTime(10);
+      });
       expect(toggle).not.toHaveBeenCalled();
-      act(() => vi.advanceTimersByTime(40)); // default hide value is 50
+      act(() => {
+        vi.advanceTimersByTime(40);
+      }); // default hide value is 50
       expect(toggle).toHaveBeenCalled();
     });
   });
@@ -511,7 +543,9 @@ describe('Tooltip', () => {
 
       await user.click(screen.getByText(/target/i));
 
-      act(() => vi.advanceTimersByTime(200));
+      act(() => {
+        vi.advanceTimersByTime(200);
+      });
       expect(toggle).toHaveBeenCalled();
     });
   });
@@ -527,7 +561,9 @@ describe('Tooltip', () => {
 
       await user.click(screen.getByText(/target/i));
 
-      act(() => vi.advanceTimersByTime(200));
+      act(() => {
+        vi.advanceTimersByTime(200);
+      });
       expect(toggle).toHaveBeenCalled();
     });
   });
@@ -563,7 +599,9 @@ describe('Tooltip', () => {
 
       await user.unhover(screen.getByText(/target/i));
 
-      act(() => vi.advanceTimersByTime(200));
+      act(() => {
+        vi.advanceTimersByTime(200);
+      });
       expect(toggle).toHaveBeenCalledTimes(1);
     });
 
@@ -582,7 +620,9 @@ describe('Tooltip', () => {
       );
 
       await user.hover(screen.getByText(/target/i));
-      act(() => vi.advanceTimersByTime(200));
+      act(() => {
+        vi.advanceTimersByTime(200);
+      });
       expect(toggle).not.toHaveBeenCalled();
     });
   });
@@ -620,7 +660,9 @@ describe('Tooltip', () => {
 
       await user.hover(screen.getByText(/target/i));
 
-      act(() => vi.advanceTimersByTime(200));
+      act(() => {
+        vi.advanceTimersByTime(200);
+      });
       expect(toggle).toHaveBeenCalledTimes(1);
     });
 
@@ -641,7 +683,9 @@ describe('Tooltip', () => {
       // user-event 14 only fires mouseout if the pointer is over the element.
       await user.hover(screen.getByText(/target/i));
       await user.unhover(screen.getByText(/target/i));
-      act(() => vi.advanceTimersByTime(200));
+      act(() => {
+        vi.advanceTimersByTime(200);
+      });
       expect(toggle).not.toHaveBeenCalled();
     });
   });
@@ -663,10 +707,14 @@ describe('Tooltip', () => {
       );
 
       await user.hover(screen.getByText(/tooltip content/i));
-      act(() => vi.advanceTimersByTime(200));
+      act(() => {
+        vi.advanceTimersByTime(200);
+      });
       expect(toggle).not.toHaveBeenCalled();
       await user.unhover(screen.getByText(/tooltip content/i));
-      act(() => vi.advanceTimersByTime(200));
+      act(() => {
+        vi.advanceTimersByTime(200);
+      });
       expect(toggle).toHaveBeenCalled();
     });
 
@@ -691,7 +739,9 @@ describe('Tooltip', () => {
       await user.hover(screen.getByText(/tooltip content/i));
       await user.unhover(screen.getByText(/tooltip content/i));
 
-      act(() => vi.advanceTimersByTime(200));
+      act(() => {
+        vi.advanceTimersByTime(200);
+      });
 
       expect(toggle).toHaveBeenCalledTimes(1);
     });
@@ -715,7 +765,9 @@ describe('Tooltip', () => {
       await user.hover(screen.getByText(/target/i));
       await user.hover(screen.getByText(/tooltip content/i));
 
-      act(() => vi.advanceTimersByTime(200));
+      act(() => {
+        vi.advanceTimersByTime(200);
+      });
 
       expect(toggle).toHaveBeenCalled();
     });

@@ -9,17 +9,17 @@ import {
 
 export interface ButtonGroupOwnProps {
   /** Aria label */
-  'aria-label'?: string;
+  readonly 'aria-label'?: string;
   /** Add custom class */
-  className?: string;
+  readonly className?: string;
   /** Change underlying component's CSS base class name */
-  cssModule?: CSSModule;
+  readonly cssModule?: CSSModule;
   /** In order for assistive technologies (such as screen readers) to convey that a series of buttons is grouped, an appropriate role attribute needs to be provided. For button groups, this would be role="group", while toolbars should have a role="toolbar". */
-  role?: AriaRole;
+  readonly role?: AriaRole;
   /** Make the button bigger or smaller */
-  size?: Size;
+  readonly size?: Size;
   /** Make button group vertical */
-  vertical?: boolean;
+  readonly vertical?: boolean;
 }
 
 export type ButtonGroupProps<T extends ElementType = 'div'> =

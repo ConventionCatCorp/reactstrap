@@ -7,8 +7,8 @@ import {
 } from './utils';
 
 export interface PopoverHeaderOwnProps {
-  className?: string;
-  cssModule?: CSSModule;
+  readonly className?: string;
+  readonly cssModule?: CSSModule;
 }
 
 export type PopoverHeaderProps<T extends ElementType = 'h3'> =

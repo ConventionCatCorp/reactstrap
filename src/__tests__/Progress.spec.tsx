@@ -152,7 +152,7 @@ describe('Progress', () => {
     expect(screen.getByRole('progressbar')).not.toHaveClass('progress');
   });
 
-  it('should render additional classes', () => {
+  it('should render additional classes on a bar', () => {
     render(<Progress bar className="yo" data-testid="sandman" />);
 
     expect(screen.getByTestId('sandman')).toHaveClass('progress-bar');

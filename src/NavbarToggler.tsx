@@ -8,11 +8,11 @@ import {
 
 export interface NavbarTogglerOwnProps {
   /** Add custom class */
-  className?: string;
+  readonly className?: string;
   /** Change underlying component's CSS base class name */
-  cssModule?: CSSModule;
+  readonly cssModule?: CSSModule;
   /** Replaces the default `.navbar-toggler-icon` */
-  children?: ReactNode;
+  readonly children?: ReactNode;
 }
 
 export type NavbarTogglerProps<T extends ElementType = 'button'> =

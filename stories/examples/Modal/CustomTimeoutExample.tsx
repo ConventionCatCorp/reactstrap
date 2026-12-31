@@ -7,7 +7,7 @@ import {
   ModalFooter,
 } from '@conventioncatcorp/reactstrap';
 
-function Example({ className }: { className?: string }) {
+function Example({ className }: { readonly className?: string }) {
   const [modal, setModal] = useState(false);
 
   const toggle = () => setModal(!modal);

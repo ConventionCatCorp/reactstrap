@@ -68,11 +68,15 @@ describe('Tooltip', () => {
       );
 
       element.click();
-      act(() => vi.runAllTimers());
+      act(() => {
+        vi.runAllTimers();
+      });
       expect(toggle).not.toHaveBeenCalled();
 
       fireEvent.mouseOver(element);
-      act(() => vi.runAllTimers());
+      act(() => {
+        vi.runAllTimers();
+      });
       expect(toggle).toHaveBeenCalledTimes(1);
 
       fireEvent.focusIn(element);
@@ -89,7 +93,9 @@ describe('Tooltip', () => {
 
       fireEvent.mouseOut(element);
       fireEvent.mouseOver(screen.getByText('Content'));
-      act(() => vi.runAllTimers());
+      act(() => {
+        vi.runAllTimers();
+      });
       expect(toggle).toHaveBeenCalledTimes(1);
     });
 

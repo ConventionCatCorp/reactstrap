@@ -9,21 +9,21 @@ import { mapToCssModules, type CSSModule } from './utils';
 
 /** Props go to the wrapper (`wrapTag`, a `div` by default). */
 export interface ModalHeaderProps extends ComponentPropsWithRef<'div'> {
-  children?: ReactNode;
+  readonly children?: ReactNode;
   /** Add custom class */
-  className?: string;
+  readonly className?: string;
   /** Custom close button */
-  close?: ReactNode;
+  readonly close?: ReactNode;
   /** Aria label for the default close button */
-  closeAriaLabel?: string;
+  readonly closeAriaLabel?: string;
   /** Change underlying component's CSS base class name */
-  cssModule?: CSSModule;
+  readonly cssModule?: CSSModule;
   /** Set a custom element for the title */
-  tag?: ElementType;
+  readonly tag?: ElementType;
   /** Function to be triggered when close button is clicked */
-  toggle?: MouseEventHandler<any>;
+  readonly toggle?: MouseEventHandler<any>;
   /** Set a custom element for the wrapper */
-  wrapTag?: ElementType;
+  readonly wrapTag?: ElementType;
 }
 
 function ModalHeader({

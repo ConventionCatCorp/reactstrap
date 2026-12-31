@@ -8,9 +8,9 @@ import {
 
 export interface OffcanvasBodyOwnProps {
   /** Add custom class */
-  className?: string;
+  readonly className?: string;
   /** Change existing className with a new className */
-  cssModule?: CSSModule;
+  readonly cssModule?: CSSModule;
 }
 
 export type OffcanvasBodyProps<T extends ElementType = 'div'> =

@@ -109,8 +109,8 @@ npm start           # Storybook docs at http://localhost:8080/
 npm test            # Vitest watch
 npm run cover       # tests + coverage
 npm run lint        # oxlint
-npm run typecheck   # tsc
-npm run build       # dist/ (Vite lib build + tsc declarations)
+npm run typecheck   # tsrs
+npm run build       # dist/ (Vite lib build + tsrs declarations)
 ```
 
 ## Releasing

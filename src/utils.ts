@@ -62,7 +62,7 @@ export type PolymorphicProps<Own, T extends ElementType> = Own &
  */
 export type PolymorphicExtras<Own, T extends ElementType> = {
   /** Element or component to render. */
-  tag?: T;
+  readonly tag?: T;
 } & Omit<ComponentPropsWithRef<T>, keyof Own | 'tag'>;
 
 /**
@@ -75,7 +75,7 @@ export type PolymorphicClassProps<Own, T extends ElementType> = Own &
 /** The `tag` half of `PolymorphicClassProps` (see `PolymorphicExtras`). */
 export type PolymorphicClassExtras<Own, T extends ElementType> = {
   /** Element or component to render. */
-  tag?: T;
+  readonly tag?: T;
 } & Omit<ComponentPropsWithoutRef<T>, keyof Own | 'tag'>;
 
 // https://github.com/twbs/bootstrap/blob/v4.0.0-alpha.4/js/src/modal.js#L436-L443
@@ -270,7 +270,7 @@ export function getTarget(
   const els = findDOMElements(target);
   if (allElements) {
     if (isArrayOrNodeList(els)) return els;
-    return els === null ? [] : [els as Element];
+    return els === null ? [] : [els];
   }
   return isArrayOrNodeList(els) ? (els[0] ?? null) : els;
 }

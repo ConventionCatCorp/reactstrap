@@ -8,12 +8,12 @@ import {
 } from './utils';
 
 export interface FormTextOwnProps {
-  className?: string;
+  readonly className?: string;
   /** Omit the `.form-text` class */
-  inline?: boolean;
+  readonly inline?: boolean;
   /** Text color (`text-${color}`); empty string for none */
-  color?: ThemeColor | 'muted' | 'body' | 'white' | '';
-  cssModule?: CSSModule;
+  readonly color?: ThemeColor | 'muted' | 'body' | 'white' | '';
+  readonly cssModule?: CSSModule;
 }
 
 export type FormTextProps<T extends ElementType = 'small'> = FormTextOwnProps &

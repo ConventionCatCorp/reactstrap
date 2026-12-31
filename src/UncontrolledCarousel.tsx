@@ -21,21 +21,21 @@ export interface UncontrolledCarouselProps extends Omit<
   'next' | 'previous' | 'children'
 > {
   /** Slides to render */
-  items: UncontrolledCarouselItem[];
+  readonly items: UncontrolledCarouselItem[];
   /** Show the indicators */
-  indicators?: boolean;
+  readonly indicators?: boolean;
   /** Show the previous/next controls */
-  controls?: boolean;
+  readonly controls?: boolean;
   /** Start cycling on load (`ride="carousel"`) */
-  autoPlay?: boolean;
+  readonly autoPlay?: boolean;
   /** Initially active slide */
-  defaultActiveIndex?: number;
+  readonly defaultActiveIndex?: number;
   /** Override the built-in "next" handler */
-  next?: () => void;
+  readonly next?: () => void;
   /** Override the built-in "previous" handler */
-  previous?: () => void;
+  readonly previous?: () => void;
   /** Override the built-in indicator click handler */
-  goToIndex?: (idx: number) => void;
+  readonly goToIndex?: (idx: number) => void;
 }
 
 function UncontrolledCarousel({

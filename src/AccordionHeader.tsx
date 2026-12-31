@@ -9,12 +9,12 @@ import { AccordionContext } from './AccordionContext';
 
 export interface AccordionHeaderOwnProps {
   /** Add custom class */
-  className?: string;
+  readonly className?: string;
   /** Change existing base class name with a new class name */
-  cssModule?: CSSModule;
-  innerRef?: Ref<any>;
+  readonly cssModule?: CSSModule;
+  readonly innerRef?: Ref<any>;
   /** Unique key used to control item's collapse/expand */
-  targetId: string;
+  readonly targetId: string;
 }
 
 export type AccordionHeaderProps<T extends ElementType = 'h2'> =

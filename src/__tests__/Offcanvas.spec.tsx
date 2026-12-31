@@ -22,7 +22,9 @@ describe('Offcanvas', () => {
       </Offcanvas>,
     );
 
-    act(() => vi.advanceTimersByTime(300));
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
 
     expect(screen.getByText(/yo/i)).toBeInTheDocument();
   });
@@ -128,7 +130,9 @@ describe('Offcanvas', () => {
       document.getElementsByClassName('offcanvas-backdrop')[0],
     ).not.toHaveClass('show');
 
-    act(() => vi.advanceTimersByTime(20));
+    act(() => {
+      vi.advanceTimersByTime(20);
+    });
     expect(
       document.getElementsByClassName('custom-timeout-offcanvas')[0],
     ).toHaveClass('show');
@@ -264,7 +268,9 @@ describe('Offcanvas', () => {
       </Offcanvas>,
     );
 
-    act(() => vi.advanceTimersByTime(300));
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
 
     expect(onOpened).toHaveBeenCalledTimes(1);
     expect(onClosed).not.toHaveBeenCalled();
@@ -283,7 +289,9 @@ describe('Offcanvas', () => {
       </Offcanvas>,
     );
 
-    act(() => vi.advanceTimersByTime(300));
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
 
     expect(onClosed).toHaveBeenCalledTimes(1);
     expect(onOpened).not.toHaveBeenCalled();
@@ -319,7 +327,9 @@ describe('Offcanvas', () => {
       </Offcanvas>,
     );
 
-    act(() => vi.advanceTimersByTime(300));
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
 
     expect(onOpened).toHaveBeenCalledTimes(1);
     expect(onClosed).not.toHaveBeenCalled();
@@ -339,7 +349,9 @@ describe('Offcanvas', () => {
       </Offcanvas>,
     );
 
-    act(() => vi.advanceTimersByTime(300));
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
 
     expect(onClosed).toHaveBeenCalledTimes(1);
     expect(onOpened).not.toHaveBeenCalled();
@@ -422,7 +434,9 @@ describe('Offcanvas', () => {
         thor and dr.johns
       </Offcanvas>,
     );
-    act(() => vi.advanceTimersByTime(300));
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
     expect(element).not.toBeInTheDocument();
   });
 
@@ -441,7 +455,9 @@ describe('Offcanvas', () => {
         thor and dr.johns
       </Offcanvas>,
     );
-    act(() => vi.advanceTimersByTime(300));
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
     expect(element).not.toBeInTheDocument();
   });
 
@@ -460,7 +476,9 @@ describe('Offcanvas', () => {
         thor and dr.johns
       </Offcanvas>,
     );
-    act(() => vi.advanceTimersByTime(300));
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
     expect(element).toBeInTheDocument();
   });
 
@@ -475,7 +493,9 @@ describe('Offcanvas', () => {
     expect(element).toBeInTheDocument();
 
     unmount();
-    act(() => vi.advanceTimersByTime(300));
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
     expect(element).not.toBeInTheDocument();
   });
 
@@ -490,7 +510,9 @@ describe('Offcanvas', () => {
     );
 
     // assert that the offcanvas is closed and the body class is what was set initially
-    act(() => vi.advanceTimersByTime(300));
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
     expect(document.body.style.background).toBe('blue');
     expect(document.body.style.overflow).toBe('');
 
@@ -501,7 +523,9 @@ describe('Offcanvas', () => {
     );
 
     // assert that the offcanvas is open and the body class is what was set initially + offcanvas-open
-    act(() => vi.advanceTimersByTime(300));
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
     expect(document.body.style.background).toBe('blue');
     expect(document.body.style.overflow).toBe('hidden');
 
@@ -519,7 +543,9 @@ describe('Offcanvas', () => {
     );
 
     // assert that the offcanvas is closed and the body class is what was set initially
-    act(() => vi.advanceTimersByTime(301));
+    act(() => {
+      vi.advanceTimersByTime(301);
+    });
     expect(document.body.style.background).toBe('blue');
     expect(document.body.style.color).toBe('red');
     expect(document.body.style.overflow).toBe('');
@@ -550,7 +576,9 @@ describe('Offcanvas', () => {
         Yo!
       </Offcanvas>,
     );
-    act(() => vi.advanceTimersByTime(300));
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
 
     expect(onEnter).not.toHaveBeenCalled();
     expect(onExit).not.toHaveBeenCalled();
@@ -668,7 +696,9 @@ describe('Offcanvas', () => {
       </>,
     );
 
-    act(() => vi.runAllTimers());
+    act(() => {
+      vi.runAllTimers();
+    });
     expect(screen.getByText(/focused/i)).toHaveFocus();
   });
 
@@ -706,7 +736,9 @@ describe('Offcanvas', () => {
       </>,
     );
 
-    act(() => vi.runAllTimers());
+    act(() => {
+      vi.runAllTimers();
+    });
     expect(screen.getByText(/focused/i)).not.toHaveFocus();
   });
 
@@ -744,7 +776,9 @@ describe('Offcanvas', () => {
       </>,
     );
 
-    act(() => vi.runAllTimers());
+    act(() => {
+      vi.runAllTimers();
+    });
     expect(screen.getByText(/focused/i)).toHaveFocus();
   });
 
@@ -790,7 +824,9 @@ describe('Offcanvas', () => {
       </>,
     );
 
-    act(() => vi.runAllTimers());
+    act(() => {
+      vi.runAllTimers();
+    });
     expect(screen.getByText(/focused/i)).not.toHaveFocus();
   });
 

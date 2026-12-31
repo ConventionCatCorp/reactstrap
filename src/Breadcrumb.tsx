@@ -8,16 +8,16 @@ import {
 
 export interface BreadcrumbOwnProps {
   /** Aria label */
-  'aria-label'?: string;
-  children?: ReactNode;
+  readonly 'aria-label'?: string;
+  readonly children?: ReactNode;
   /** Add custom class */
-  className?: string;
+  readonly className?: string;
   /** Change existing className with a new className */
-  cssModule?: CSSModule;
+  readonly cssModule?: CSSModule;
   /** Add custom class to list tag */
-  listClassName?: string;
+  readonly listClassName?: string;
   /** Set a custom element for list tag */
-  listTag?: ElementType;
+  readonly listTag?: ElementType;
 }
 
 export type BreadcrumbProps<T extends ElementType = 'nav'> =

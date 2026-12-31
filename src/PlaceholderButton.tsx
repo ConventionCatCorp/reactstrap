@@ -8,8 +8,8 @@ export interface PlaceholderButtonOwnProps extends Omit<
   ColumnSizeProps,
   'widths'
 > {
-  className?: string;
-  cssModule?: CSSModule;
+  readonly className?: string;
+  readonly cssModule?: CSSModule;
 }
 
 /**
@@ -19,7 +19,7 @@ export interface PlaceholderButtonOwnProps extends Omit<
 export type PlaceholderButtonProps<T extends ElementType = typeof Button> =
   PlaceholderButtonOwnProps & {
     /** Element or component to render. */
-    tag?: T;
+    readonly tag?: T;
   } & Omit<
       T extends typeof Button ? ButtonProps : ComponentPropsWithRef<T>,
       keyof PlaceholderButtonOwnProps | 'tag'

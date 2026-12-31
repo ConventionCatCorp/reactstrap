@@ -4,7 +4,7 @@ import { Button, UncontrolledTooltip } from '@conventioncatcorp/reactstrap';
 const shortText = 'Hi';
 const longText = 'Long tooltip content to test update';
 
-function TooltipContent({ update }: { update: () => void }) {
+function TooltipContent({ update }: { readonly update: () => void }) {
   const [text, setText] = useState(shortText);
 
   useEffect(() => {

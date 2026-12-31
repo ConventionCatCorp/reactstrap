@@ -30,67 +30,67 @@ import {
 
 export interface ModalProps extends HTMLAttributes<HTMLDivElement> {
   /** Focus the modal when it opens */
-  autoFocus?: boolean;
+  readonly autoFocus?: boolean;
   /** Add backdrop to modal; `'static'` keeps it open on backdrop click */
-  backdrop?: boolean | 'static';
+  readonly backdrop?: boolean | 'static';
   /** Add custom classname to backdrop */
-  backdropClassName?: string;
+  readonly backdropClassName?: string;
   /** Props passed to the backdrop `Fade` */
-  backdropTransition?: Partial<FadeProps>;
+  readonly backdropTransition?: Partial<FadeProps>;
   /** Vertically center the modal */
-  centered?: boolean;
+  readonly centered?: boolean;
   /** Add children for the modal to wrap */
-  children?: ReactNode;
+  readonly children?: ReactNode;
   /** Add custom className for modal content */
-  contentClassName?: string;
+  readonly contentClassName?: string;
   /** Add custom className for modal dialog */
-  className?: string;
+  readonly className?: string;
   /** Element the modal is appended to */
-  container?: Target;
-  cssModule?: CSSModule;
+  readonly container?: Target;
+  readonly cssModule?: CSSModule;
   /** Content rendered inside `.modal`, before the dialog */
-  external?: ReactNode;
+  readonly external?: ReactNode;
   /** Enable/Disable animation */
-  fade?: boolean;
+  readonly fade?: boolean;
   /** Make the modal fullscreen, optionally only below a breakpoint */
-  fullscreen?: boolean | 'sm' | 'md' | 'lg' | 'xl' | 'xxl';
+  readonly fullscreen?: boolean | 'sm' | 'md' | 'lg' | 'xl' | 'xxl';
   /** Ref to the `.modal` element */
-  innerRef?: Ref<HTMLElement>;
+  readonly innerRef?: Ref<HTMLElement>;
   /** The status of the modal, either open or close */
-  isOpen?: boolean;
+  readonly isOpen?: boolean;
   /** Allow modal to be closed with escape key. */
-  keyboard?: boolean;
+  readonly keyboard?: boolean;
   /** Identifies the element (or elements) that labels the current element. */
-  labelledBy?: string;
+  readonly labelledBy?: string;
   /** Add custom className to `.modal` */
-  modalClassName?: string;
+  readonly modalClassName?: string;
   /** Props passed to the modal `Fade` */
-  modalTransition?: Partial<FadeProps>;
+  readonly modalTransition?: Partial<FadeProps>;
   /** Function to be triggered on close */
-  onClosed?: () => void;
+  readonly onClosed?: () => void;
   /** Function to be triggered on enter */
-  onEnter?: () => void;
+  readonly onEnter?: () => void;
   /** Function to be triggered on exit */
-  onExit?: () => void;
+  readonly onExit?: () => void;
   /** Function to be triggered on open */
-  onOpened?: () => void;
+  readonly onOpened?: () => void;
   /** Returns focus to the element that triggered opening of the modal */
-  returnFocusAfterClose?: boolean;
+  readonly returnFocusAfterClose?: boolean;
   /** Accessibility role */
-  role?: AriaRole;
+  readonly role?: AriaRole;
   /** Make the modal scrollable */
-  scrollable?: boolean;
+  readonly scrollable?: boolean;
   /** Two optional sizes `lg` and `sm` */
-  size?: 'sm' | 'lg' | 'xl';
+  readonly size?: 'sm' | 'lg' | 'xl';
   /** Function to toggle modal visibility */
-  toggle?: KeyboardEventHandler<any> | MouseEventHandler<any>;
+  readonly toggle?: KeyboardEventHandler<any> | MouseEventHandler<any>;
   /** Keep focus inside the modal */
-  trapFocus?: boolean;
+  readonly trapFocus?: boolean;
   /** Unmounts the modal when modal is closed */
-  unmountOnClose?: boolean;
+  readonly unmountOnClose?: boolean;
   /** Add custom className to the wrapper */
-  wrapClassName?: string;
-  zIndex?: number | string;
+  readonly wrapClassName?: string;
+  readonly zIndex?: number | string;
 }
 
 interface ModalState {
@@ -178,7 +178,7 @@ class Modal extends Component<ModalProps, ModalState> {
 
   private element: HTMLDivElement | null = null;
   private mountContainer: Element | null = null;
-  private dialog = createRef<HTMLDivElement>();
+  private readonly dialog = createRef<HTMLDivElement>();
   private originalBodyPadding = 0;
   private triggeringElement: Element | null = null;
   private mouseDownElement: EventTarget | null = null;
@@ -251,7 +251,7 @@ class Modal extends Component<ModalProps, ModalState> {
   }
 
   // not mouseUp because scrollbar fires it, shouldn't close when user scrolls
-  private handleBackdropClick = (e: MouseEvent<HTMLElement>) => {
+  private readonly handleBackdropClick = (e: MouseEvent<HTMLElement>) => {
     if (e.target !== this.mouseDownElement) return;
     e.stopPropagation();
 
@@ -269,7 +269,7 @@ class Modal extends Component<ModalProps, ModalState> {
     }
   };
 
-  private handleTab = (e: KeyboardEvent<HTMLElement>) => {
+  private readonly handleTab = (e: KeyboardEvent<HTMLElement>) => {
     if (e.key !== 'Tab' && e.keyCode !== keyCodes.tab) return;
     if (this.modalIndex < Modal.openCount - 1) return; // last opened modal
 
@@ -290,11 +290,11 @@ class Modal extends Component<ModalProps, ModalState> {
     }
   };
 
-  private handleBackdropMouseDown = (e: MouseEvent<HTMLElement>) => {
+  private readonly handleBackdropMouseDown = (e: MouseEvent<HTMLElement>) => {
     this.mouseDownElement = e.target;
   };
 
-  private handleEscape = (e: KeyboardEvent<HTMLElement>) => {
+  private readonly handleEscape = (e: KeyboardEvent<HTMLElement>) => {
     const { isOpen, keyboard, backdrop, toggle } = this.p;
     if (
       isOpen &&
@@ -323,13 +323,13 @@ class Modal extends Component<ModalProps, ModalState> {
     }, 100);
   }
 
-  private onOpened = (node: HTMLElement, isAppearing: boolean) => {
+  private readonly onOpened = (node: HTMLElement, isAppearing: boolean) => {
     const { onOpened, modalTransition } = this.p;
     onOpened?.();
     modalTransition.onEntered?.(node, isAppearing);
   };
 
-  private onClosed = (node: HTMLElement) => {
+  private readonly onClosed = (node: HTMLElement) => {
     const { onClosed, modalTransition, unmountOnClose } = this.p;
     // so all methods get called before it is unmounted
     onClosed?.();
@@ -355,7 +355,7 @@ class Modal extends Component<ModalProps, ModalState> {
     );
   }
 
-  private trapFocus = (ev: FocusEvent) => {
+  private readonly trapFocus = (ev: FocusEvent) => {
     if (!this.props.trapFocus) {
       return;
     }

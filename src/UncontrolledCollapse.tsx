@@ -12,11 +12,11 @@ import {
 
 export interface UncontrolledCollapseOwnProps extends CollapseOwnProps {
   /** Set if Collapse is open by default */
-  defaultOpen?: boolean;
+  readonly defaultOpen?: boolean;
   /** Selector of the element(s) that should trigger toggle */
-  toggler: string;
+  readonly toggler: string;
   /** Events that should trigger the toggle */
-  toggleEvents?: string[];
+  readonly toggleEvents?: string[];
 }
 
 export type UncontrolledCollapseProps<T extends ElementType = 'div'> =
@@ -47,6 +47,7 @@ function UncontrolledCollapse<T extends ElementType = 'div'>({
     [],
   );
 
+  // oxlint-disable-next-line typescript/no-unnecessary-type-assertion -- false positive: the generic spread needs it
   return <Collapse isOpen={isOpen} {...(props as CollapseProps)} />;
 }
 
