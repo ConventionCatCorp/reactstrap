@@ -30,7 +30,7 @@ export default defineConfig({
     clearMocks: true,
     // Inlined so the `@floating-ui/dom` mock in setup.ts reaches its import of computePosition.
     server: { deps: { inline: ['@floating-ui/react-dom'] } },
-    include: ['src/**/*.spec.{ts,tsx}'],
+    include: ['src/**/*.spec.{ts,tsx}', 'tooling/**/*.spec.js'],
     coverage: {
       reporter: ['text', 'lcov'],
       include: ['src/**'],

@@ -53,9 +53,8 @@ CI (`.github/workflows/ci.yml`) runs lint, format:check, typecheck, cover, build
 PolymorphicExtras<XOwnProps, T>` (spell `XOwnProps` out, or Storybook docgen loses the props table);
   classes use `PolymorphicClassExtras` and `declare props: XProps<T>`. Add ok/`@ts-expect-error` cases to
   `src/__tests__/polymorphic.*.tsx`.
-- Props members are `readonly` (`react-js/prefer-read-only-props`, from `eslint-plugin-react` via oxlint `jsPlugins`). The rule
-  can't see through every type (e.g. unions, `PolymorphicExtras`), so mark those by hand.
-  Exception: `FloatingContentDefaultProps`, which apps mutate.
+- Props members are `readonly`, enforced by our own oxlint rule (`tooling/oxlint/readonly-props.js`). Name props types
+  `XProps` so it finds them. Exception: `FloatingContentDefaultProps`, which apps mutate.
 - `innerRef` is public API; function components render `ref={innerRef ?? ref}` so React 19 `ref` works too.
 - Transitions: use `Transition` with a `nodeRef` (never `findDOMNode`). Callbacks receive `(node, isAppearing)`.
 - Use `import type` for types (`verbatimModuleSyntax`). Named React imports, no `import React` unless needed.

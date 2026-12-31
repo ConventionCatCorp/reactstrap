@@ -16,9 +16,9 @@ export type ColumnProps =
   | ColumnSize
   | boolean
   | {
-      size?: boolean | ColumnSize;
-      offset?: string | number;
-      order?: number | 'first' | 'last' | (string & {});
+      readonly size?: boolean | ColumnSize;
+      readonly offset?: string | number;
+      readonly order?: number | 'first' | 'last' | (string & {});
     };
 
 /** Breakpoint column props shared by `Col`, `Placeholder` and `PlaceholderButton`. */

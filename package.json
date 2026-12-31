@@ -288,7 +288,6 @@
     "@types/react-dom": "^19.3.0",
     "@vitest/coverage-v8": "^5.1.0",
     "bootstrap": "^5.3.9",
-    "eslint-plugin-react": "^7.37.5",
     "jsdom": "^31.3.0",
     "oxlint": "^1.100.0",
     "prettier": "^3.10.3",

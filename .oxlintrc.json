@@ -10,10 +10,7 @@
     "vitest"
   ],
   // Only for rules oxlint doesn't implement natively.
-  "jsPlugins": [{ "name": "react-js", "specifier": "eslint-plugin-react" }],
-  "settings": {
-    "react": { "version": "19.3" }
-  },
+  "jsPlugins": ["./tooling/oxlint/readonly-props.js"],
   // Runs on tsrs (tsrs-lint), which oxlint picks up because it is installed.
   "options": { "typeAware": true },
   "categories": {
@@ -52,7 +49,11 @@
       }
     ],
 
-    "react-js/prefer-read-only-props": "error",
+    // Apps patch FloatingContent.defaultProps, so its type stays mutable.
+    "local/prefer-readonly-props": [
+      "error",
+      { "ignore": ["FloatingContentDefaultProps"] }
+    ],
     "react/button-has-type": "error",
     "react/hook-use-state": "error",
     "react/jsx-curly-brace-presence": "error",
