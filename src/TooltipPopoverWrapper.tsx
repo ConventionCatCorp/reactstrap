@@ -215,12 +215,12 @@ class TooltipPopoverWrapper extends Component<
     if (this.props.isOpen) return;
     this.clearShowTimeout();
     this.currentTargetElement = e
-      ? (e.currentTarget as Element | null) ||
-        this.getCurrentTarget(e.target as Element)
+      ? ((e.currentTarget as Element | null) ??
+        this.getCurrentTarget(e.target as Element))
       : null;
     if (e && 'composedPath' in e && typeof e.composedPath === 'function') {
       this.currentTargetElement =
-        (e.composedPath()[0] as Element | undefined) ||
+        (e.composedPath()[0] as Element | undefined) ??
         this.currentTargetElement;
     }
     this.toggle(e);
@@ -262,8 +262,9 @@ class TooltipPopoverWrapper extends Component<
   }
 
   addTargetEvents() {
-    const triggers = this.trigger.split(' ');
-    if (!this.trigger || triggers.includes('manual')) return;
+    const trigger: string = this.trigger;
+    const triggers = trigger.split(' ');
+    if (!trigger || triggers.includes('manual')) return;
 
     if (triggers.includes('click') || triggers.includes('legacy')) {
       document.addEventListener('click', this.handleDocumentClick, true);
@@ -294,7 +295,7 @@ class TooltipPopoverWrapper extends Component<
   updateTarget() {
     this.removeTargetEvents();
     this.targets = Array.from(getTarget(this.props.target, true));
-    this.currentTargetElement = this.currentTargetElement || this.targets[0];
+    this.currentTargetElement ??= this.targets[0];
     this.addTargetEvents();
   }
 
@@ -309,7 +310,7 @@ class TooltipPopoverWrapper extends Component<
   override render() {
     if (this.props.isOpen) this.updateTarget();
 
-    const target = this.currentTargetElement || this.targets[0];
+    const target = this.currentTargetElement ?? this.targets.at(0);
     if (!target) return null;
 
     const {

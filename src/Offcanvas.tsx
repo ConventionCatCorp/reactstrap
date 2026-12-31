@@ -19,7 +19,6 @@ import {
   focusableElements,
   getOriginalBodyPadding,
   getTarget,
-  keyCodes,
   mapToCssModules,
   omit,
   setScrollbarWidth,
@@ -255,7 +254,7 @@ class Offcanvas extends Component<OffcanvasProps, OffcanvasState> {
   }
 
   private readonly handleTab = (e: KeyboardEvent<HTMLElement>) => {
-    if (e.key !== 'Tab' && e.keyCode !== keyCodes.tab) return;
+    if (e.key !== 'Tab') return;
     if (this.offcanvasIndex < Offcanvas.openCount - 1) return; // last opened offcanvas
 
     const focusableChildren = this.getFocusableChildren();
@@ -281,12 +280,7 @@ class Offcanvas extends Component<OffcanvasProps, OffcanvasState> {
 
   private readonly handleEscape = (e: KeyboardEvent<HTMLElement>) => {
     const { isOpen, keyboard, toggle } = this.p;
-    if (
-      isOpen &&
-      (e.key === 'Escape' || e.keyCode === keyCodes.esc) &&
-      toggle &&
-      keyboard
-    ) {
+    if (isOpen && e.key === 'Escape' && toggle && keyboard) {
       e.preventDefault();
       e.stopPropagation();
 
@@ -317,7 +311,7 @@ class Offcanvas extends Component<OffcanvasProps, OffcanvasState> {
   };
 
   private setFocus() {
-    this.dialog?.focus?.();
+    this.dialog?.focus();
   }
 
   private getFocusableChildren() {
@@ -395,7 +389,7 @@ class Offcanvas extends Component<OffcanvasProps, OffcanvasState> {
   private manageFocusAfterClose() {
     if (this.triggeringElement) {
       if (this.p.returnFocusAfterClose) {
-        (this.triggeringElement as HTMLElement).focus?.();
+        (this.triggeringElement as Partial<HTMLElement>).focus?.();
       }
       this.triggeringElement = null;
     }

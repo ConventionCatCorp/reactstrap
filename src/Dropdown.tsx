@@ -240,7 +240,9 @@ class Dropdown<T extends ElementType = 'div'> extends Component<
       } else if (isAlphanumeric(which)) {
         const charPressed = String.fromCharCode(which).toLowerCase();
         this.getMenuItems()
-          .find((item) => item.textContent?.[0]?.toLowerCase() === charPressed)
+          .find(
+            (item) => item.textContent.charAt(0).toLowerCase() === charPressed,
+          )
           ?.focus();
       }
     }
@@ -275,7 +277,7 @@ class Dropdown<T extends ElementType = 'div'> extends Component<
   getMenuItems(): HTMLElement[] {
     // The menu should never be null with a child DropdownMenu, but it can be
     // in tests; fall back to the container.
-    const menuContainer = this.menuRef.current || this.containerRef.current;
+    const menuContainer = this.menuRef.current ?? this.containerRef.current;
     const itemRole = this.props.menuRole === 'listbox' ? 'option' : 'menuitem';
     return Array.from(
       menuContainer?.querySelectorAll<HTMLElement>(`[role="${itemRole}"]`) ??
@@ -327,21 +329,19 @@ class Dropdown<T extends ElementType = 'div'> extends Component<
 
     const Tag: ElementType = tag || (nav ? 'li' : 'div');
 
-    let subItemIsActive = false;
-    if (setActiveFromChild) {
+    const hasActiveItem = () => {
       const menu = (this.props.children as ReactElement<any>[])[1];
-      Children.forEach(menu.props.children, (item) => {
-        if (isValidElement<{ active?: boolean }>(item) && item.props.active) {
-          subItemIsActive = true;
-        }
-      });
-    }
+      return Children.toArray(menu.props.children).some(
+        (item) =>
+          isValidElement<{ active?: boolean }>(item) && item.props.active,
+      );
+    };
 
     const classes = mapToCssModules(
       classNames(
         className,
         nav && active ? 'active' : false,
-        setActiveFromChild && subItemIsActive ? 'active' : false,
+        setActiveFromChild && hasActiveItem() ? 'active' : false,
         {
           'btn-group': group,
           [`btn-group-${size}`]: !!size,

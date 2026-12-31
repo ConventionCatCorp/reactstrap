@@ -24,7 +24,7 @@ function Example() {
     >
       Container with overflow: hidden.
       <br />
-      Last clicked: {lastClicked || 'null'}
+      Last clicked: {lastClicked ?? 'null'}
       <Dropdown isOpen={dropdownOpen} toggle={toggle}>
         <DropdownToggle caret>Dropdown</DropdownToggle>
         <DropdownMenu container="body">

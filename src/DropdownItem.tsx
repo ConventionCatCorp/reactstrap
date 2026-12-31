@@ -47,7 +47,7 @@ function DropdownItem<T extends ElementType = 'button'>({
   ...props
 }: DropdownItemProps<T>) {
   const context = useContext(DropdownContext);
-  const inert = props.disabled || header || divider || text;
+  const inert = Boolean(props.disabled) || header || divider || text;
   const tabIndex = inert ? '-1' : '0';
   const role = inert
     ? undefined

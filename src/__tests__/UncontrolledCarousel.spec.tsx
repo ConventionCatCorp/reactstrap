@@ -41,6 +41,18 @@ describe('UncontrolledCarousel', () => {
     expect(screen.getByAltText('a').parentElement).toHaveClass('active');
   });
 
+  it('should highlight the first indicator when activeIndex is 0', () => {
+    render(
+      <UncontrolledCarousel
+        items={items}
+        activeIndex={0}
+        defaultActiveIndex={2}
+      />,
+    );
+    expect(screen.getByLabelText('caption 1')).toHaveClass('active');
+    expect(screen.getByLabelText('caption 3')).not.toHaveClass('active');
+  });
+
   it('should autoplay by default', () => {
     render(<UncontrolledCarousel items={items} />);
     expect(screen.getByAltText('a').parentElement).toHaveClass('active');

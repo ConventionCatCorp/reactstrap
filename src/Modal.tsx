@@ -22,7 +22,6 @@ import {
   omit,
   focusableElements,
   TransitionTimeouts,
-  keyCodes,
   getTarget,
   type CSSModule,
   type Target,
@@ -270,7 +269,7 @@ class Modal extends Component<ModalProps, ModalState> {
   };
 
   private readonly handleTab = (e: KeyboardEvent<HTMLElement>) => {
-    if (e.key !== 'Tab' && e.keyCode !== keyCodes.tab) return;
+    if (e.key !== 'Tab') return;
     if (this.modalIndex < Modal.openCount - 1) return; // last opened modal
 
     const focusableChildren = this.getFocusableChildren();
@@ -296,11 +295,7 @@ class Modal extends Component<ModalProps, ModalState> {
 
   private readonly handleEscape = (e: KeyboardEvent<HTMLElement>) => {
     const { isOpen, keyboard, backdrop, toggle } = this.p;
-    if (
-      isOpen &&
-      (e.key === 'Escape' || e.keyCode === keyCodes.esc) &&
-      toggle
-    ) {
+    if (isOpen && e.key === 'Escape' && toggle) {
       if (keyboard) {
         e.preventDefault();
         e.stopPropagation();
@@ -346,7 +341,7 @@ class Modal extends Component<ModalProps, ModalState> {
   };
 
   private setFocus() {
-    (this.dialog.current?.parentNode as HTMLElement | null)?.focus?.();
+    (this.dialog.current?.parentNode as Partial<HTMLElement> | null)?.focus?.();
   }
 
   private getFocusableChildren() {
@@ -433,7 +428,7 @@ class Modal extends Component<ModalProps, ModalState> {
   private manageFocusAfterClose() {
     if (this.triggeringElement) {
       if (this.p.returnFocusAfterClose) {
-        (this.triggeringElement as HTMLElement).focus?.();
+        (this.triggeringElement as Partial<HTMLElement>).focus?.();
       }
       this.triggeringElement = null;
     }

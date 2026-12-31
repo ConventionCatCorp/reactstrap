@@ -47,7 +47,7 @@ function UncontrolledCarousel({
   goToIndex,
   ...props
 }: UncontrolledCarouselProps) {
-  const [activeIndex, setActiveIndex] = useState(defaultActiveIndex || 0);
+  const [activeIndex, setActiveIndex] = useState(defaultActiveIndex ?? 0);
   const animating = useRef(false);
 
   const next = () => {
@@ -88,8 +88,8 @@ function UncontrolledCarousel({
       {indicators && (
         <CarouselIndicators
           items={items}
-          activeIndex={props.activeIndex || activeIndex}
-          onClickHandler={goToIndex || goTo}
+          activeIndex={props.activeIndex ?? activeIndex}
+          onClickHandler={goToIndex ?? goTo}
         />
       )}
       {slides}
@@ -97,14 +97,14 @@ function UncontrolledCarousel({
         <CarouselControl
           direction="prev"
           directionText="Previous"
-          onClickHandler={props.previous || previous}
+          onClickHandler={props.previous ?? previous}
         />
       )}
       {controls && (
         <CarouselControl
           direction="next"
           directionText="Next"
-          onClickHandler={props.next || next}
+          onClickHandler={props.next ?? next}
         />
       )}
     </Carousel>
