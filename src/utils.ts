@@ -13,7 +13,10 @@ export type Tag = ElementType;
 
 /** Something that resolves to a DOM element: selector, element, ref or getter. */
 export type Target =
-  string | Element | RefObject<Element | null> | (() => Element | null);
+  | string
+  | Element
+  | RefObject<Element | null>
+  | (() => Element | null);
 
 /**
  * Bootstrap theme color. Open-ended (`string & {}`) so colors added to `$theme-colors` still
@@ -32,7 +35,13 @@ export type ThemeColor =
 
 /** Grid breakpoint. Open-ended so custom `$grid-breakpoints` (and `widths`) still type-check. */
 export type Breakpoint =
-  'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | (string & {});
+  | 'xs'
+  | 'sm'
+  | 'md'
+  | 'lg'
+  | 'xl'
+  | 'xxl'
+  | (string & {});
 
 /** Component size modifier shared by buttons, input groups, pagination and form labels. */
 export type Size = 'sm' | 'lg';

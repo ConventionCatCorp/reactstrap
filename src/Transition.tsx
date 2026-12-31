@@ -14,13 +14,18 @@ import {
  */
 
 export type TransitionStatus =
-  'unmounted' | 'exited' | 'entering' | 'entered' | 'exiting';
+  | 'unmounted'
+  | 'exited'
+  | 'entering'
+  | 'entered'
+  | 'exiting';
 
 export type EnterHandler = (node: HTMLElement, isAppearing: boolean) => void;
 export type ExitHandler = (node: HTMLElement) => void;
 
 export type TransitionTimeout =
-  number | { appear?: number; enter?: number; exit?: number };
+  | number
+  | { appear?: number; enter?: number; exit?: number };
 
 export interface TransitionProps {
   /** Show the component; triggers enter or exit. */

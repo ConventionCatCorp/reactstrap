@@ -18,7 +18,12 @@ export interface NavOwnProps {
   readonly fill?: boolean;
   /** Change the horizontal alignment of your nav (`justify-content-${horizontal}`), e.g. `center`, `end` */
   readonly horizontal?:
-    'start' | 'end' | 'center' | 'between' | 'around' | 'evenly';
+    | 'start'
+    | 'end'
+    | 'center'
+    | 'between'
+    | 'around'
+    | 'evenly';
   /** All horizontal space will be occupied by nav links, but unlike the `fill` above, every nav item will be the same width. */
   readonly justified?: boolean;
   /** Add navbar for a full-height and lightweight navigation */

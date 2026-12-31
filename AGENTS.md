@@ -11,7 +11,7 @@ Positioning via Floating UI (`@floating-ui/react-dom`, `useFloating` called dire
 
 - Node 26 (`.nvmrc`), npm (no yarn). TypeScript 7 via `tsrs` (Oxc's Rust port; no `tsc`).
 - Library build: Vite 8 lib mode (oxc, no Babel), ESM only, `preserveModules` → `dist/`; `.d.ts` from `tsrs -p tsconfig.build.json`.
-- Tests: Vitest + jsdom + Testing Library (user-event 14, async). Lint: oxlint, type-aware through `tsrs`. Format: Prettier. Docs: Storybook 10 (Vite).
+- Tests: Vitest + jsdom + Testing Library (user-event 14, async). Lint: oxlint, type-aware through `tsrs`. Format: oxfmt. Docs: Storybook 10 (Vite).
 
 ## Commands
 
@@ -22,7 +22,7 @@ npm run test:ci       # vitest run
 npm run cover         # with coverage (lcov → coveralls in CI)
 npm run typecheck     # tsrs, whole repo incl. tests + stories
 npm run lint          # oxlint --deny-warnings
-npm run format        # prettier --write .
+npm run format        # oxfmt
 npm run build         # dist/
 npm start             # storybook on :8080
 npm run build:docs    # storybook static build → build/
@@ -50,7 +50,7 @@ CI (`.github/workflows/ci.yml`) runs lint, format:check, typecheck, cover, build
   Class components may keep `static defaultProps`; `FloatingContent.defaultProps` is public API (apps patch `offset`).
 - `data-popper-placement` / `data-bs-popper` attributes are Bootstrap 5 CSS hooks, not Popper: keep them.
 - No index signatures on props. Components with `tag`: `XOwnProps` + `XProps<T = default tag> = XOwnProps &
-PolymorphicExtras<XOwnProps, T>` (spell `XOwnProps` out, or Storybook docgen loses the props table);
+  PolymorphicExtras<XOwnProps, T>` (spell `XOwnProps` out, or Storybook docgen loses the props table);
   classes use `PolymorphicClassExtras` and `declare props: XProps<T>`. Add ok/`@ts-expect-error` cases to
   `src/__tests__/polymorphic.*.tsx`.
 - Props members are `readonly`, enforced by our own oxlint rule (`tooling/oxlint/readonly-props.js`). Name props types

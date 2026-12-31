@@ -24,18 +24,14 @@
     "build": "vite build && tsrs -p tsconfig.build.json",
     "typecheck": "tsrs",
     "lint": "oxlint --deny-warnings",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
     "test": "vitest",
     "test:ci": "vitest run",
     "cover": "vitest run --coverage",
     "start": "storybook dev -p 8080",
     "build:docs": "storybook build -o build",
     "prepublishOnly": "npm run typecheck && npm run lint && npm run test:ci && npm run build"
-  },
-  "prettier": {
-    "singleQuote": true,
-    "trailingComma": "all"
   },
   "repository": {
     "type": "git",
@@ -289,8 +285,8 @@
     "@vitest/coverage-v8": "^5.1.0",
     "bootstrap": "^5.3.9",
     "jsdom": "^31.3.0",
+    "oxfmt": "^0.85.0",
     "oxlint": "^1.100.0",
-    "prettier": "^3.10.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "storybook": "^10.6.11",
