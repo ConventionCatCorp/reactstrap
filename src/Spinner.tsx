@@ -9,17 +9,17 @@ import {
 
 export interface SpinnerOwnProps {
   /** Change animation of spinner: `border` or `grow` */
-  type?: 'border' | 'grow';
+  readonly type?: 'border' | 'grow';
   /** Change size of spinner (`sm`) */
-  size?: 'sm';
+  readonly size?: 'sm';
   /** Change color of spinner (`primary`, `secondary`, `success`, `danger`, `warning`, `info`, `light`, `dark`) */
-  color?: ThemeColor;
+  readonly color?: ThemeColor;
   /** Add custom class */
-  className?: string;
+  readonly className?: string;
   /** Change existing className with a new className */
-  cssModule?: CSSModule;
+  readonly cssModule?: CSSModule;
   /** Visually hidden label, defaults to `Loading...` */
-  children?: ReactNode;
+  readonly children?: ReactNode;
 }
 
 export type SpinnerProps<T extends ElementType = 'div'> = SpinnerOwnProps &

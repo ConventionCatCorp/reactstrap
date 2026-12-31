@@ -8,10 +8,10 @@ import {
 
 export interface AccordionItemOwnProps {
   /** To add custom class */
-  className?: string;
+  readonly className?: string;
   /** Change existing base class name with a new class name */
-  cssModule?: CSSModule;
-  innerRef?: Ref<any>;
+  readonly cssModule?: CSSModule;
+  readonly innerRef?: Ref<any>;
 }
 
 export type AccordionItemProps<T extends ElementType = 'div'> =

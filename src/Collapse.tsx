@@ -18,14 +18,14 @@ import {
 
 export interface CollapseOwnProps extends Omit<TransitionProps, 'in'> {
   /** Make content animation appear horizontally */
-  horizontal?: boolean;
+  readonly horizontal?: boolean;
   /** Set if Collapse is open or closed */
-  isOpen?: boolean;
-  children?: ReactNode;
-  className?: string;
-  navbar?: boolean;
-  cssModule?: CSSModule;
-  innerRef?: Ref<HTMLElement>;
+  readonly isOpen?: boolean;
+  readonly children?: ReactNode;
+  readonly className?: string;
+  readonly navbar?: boolean;
+  readonly cssModule?: CSSModule;
+  readonly innerRef?: Ref<HTMLElement>;
 }
 
 export type CollapseProps<T extends ElementType = 'div'> = CollapseOwnProps &
@@ -62,9 +62,7 @@ function Collapse<T extends ElementType = 'div'>({
 }: CollapseProps<T>) {
   const Tag: ElementType = tag ?? 'div';
   const [dimension, setDimension] = useState<number | null>(null);
-  const [nodeRef, ref] = useNodeRef(
-    innerRef ?? (refProp as Ref<HTMLElement> | undefined),
-  );
+  const [nodeRef, ref] = useNodeRef(innerRef ?? refProp);
   const size = (node: HTMLElement) =>
     horizontal ? node.scrollWidth : node.scrollHeight;
 

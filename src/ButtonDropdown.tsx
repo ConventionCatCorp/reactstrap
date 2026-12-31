@@ -5,7 +5,7 @@ import Dropdown, { type DropdownProps } from './Dropdown';
 export type ButtonDropdownProps<T extends ElementType = 'div'> =
   DropdownProps<T> & {
     /** The underlying `Dropdown` instance. */
-    ref?: Ref<Dropdown>;
+    readonly ref?: Ref<Dropdown>;
   };
 
 function ButtonDropdown<T extends ElementType = 'div'>(

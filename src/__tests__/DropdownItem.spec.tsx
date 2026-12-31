@@ -35,7 +35,7 @@ describe('DropdownItem', () => {
   });
 
   it('should render custom element', async () => {
-    function Link(props: { children?: ReactNode }) {
+    function Link(props: { readonly children?: ReactNode }) {
       return (
         <a href="/home" {...props}>
           {props.children}

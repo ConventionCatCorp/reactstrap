@@ -10,9 +10,9 @@ import { mapToCssModules, type PolymorphicExtras } from './utils';
 
 export interface ButtonToggleOwnProps extends ButtonOwnProps {
   /** Initial toggled (active) state */
-  defaultValue?: boolean;
-  onBlur?: (e: FocusEvent<any>) => void;
-  onFocus?: (e: FocusEvent<any>) => void;
+  readonly defaultValue?: boolean;
+  readonly onBlur?: (e: FocusEvent<any>) => void;
+  readonly onFocus?: (e: FocusEvent<any>) => void;
 }
 
 export type ButtonToggleProps<T extends ElementType = 'button'> =

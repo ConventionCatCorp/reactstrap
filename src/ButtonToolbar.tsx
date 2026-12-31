@@ -8,13 +8,13 @@ import {
 
 export interface ButtonToolbarOwnProps {
   /** Aria label */
-  'aria-label'?: string;
+  readonly 'aria-label'?: string;
   /** Add custom class */
-  className?: string;
+  readonly className?: string;
   /** Change existing className with a new className */
-  cssModule?: CSSModule;
+  readonly cssModule?: CSSModule;
   /** In order for assistive technologies (such as screen readers) to convey that a series of buttons is grouped, an appropriate role attribute needs to be provided. For button groups, this would be role="group", while toolbars should have a role="toolbar". */
-  role?: AriaRole;
+  readonly role?: AriaRole;
 }
 
 export type ButtonToolbarProps<T extends ElementType = 'div'> =

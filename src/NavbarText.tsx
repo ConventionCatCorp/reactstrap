@@ -8,11 +8,11 @@ import {
 
 export interface NavbarTextOwnProps {
   /** Ignored (kept from older versions; not passed to the DOM) */
-  active?: boolean;
+  readonly active?: boolean;
   /** Add custom class */
-  className?: string;
+  readonly className?: string;
   /** Change underlying component's CSS base class name */
-  cssModule?: CSSModule;
+  readonly cssModule?: CSSModule;
 }
 
 export type NavbarTextProps<T extends ElementType = 'span'> =

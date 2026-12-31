@@ -8,11 +8,11 @@ import {
 
 export interface BreadcrumbItemOwnProps {
   /** Adds a visual "active" state to a Breadcrumb Item */
-  active?: boolean;
+  readonly active?: boolean;
   /** Add custom class to the element */
-  className?: string;
+  readonly className?: string;
   /** Change existing className with a new className */
-  cssModule?: CSSModule;
+  readonly cssModule?: CSSModule;
 }
 
 export type BreadcrumbItemProps<T extends ElementType = 'li'> =

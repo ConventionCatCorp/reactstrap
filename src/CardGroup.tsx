@@ -8,9 +8,9 @@ import {
 
 export interface CardGroupOwnProps {
   /** Add custom class */
-  className?: string;
+  readonly className?: string;
   /** Change underlying component's CSS base class name */
-  cssModule?: CSSModule;
+  readonly cssModule?: CSSModule;
 }
 
 export type CardGroupProps<T extends ElementType = 'div'> = CardGroupOwnProps &

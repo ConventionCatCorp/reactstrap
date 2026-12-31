@@ -12,7 +12,9 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  act(() => vi.runOnlyPendingTimers());
+  act(() => {
+    vi.runOnlyPendingTimers();
+  });
   vi.useRealTimers();
 });
 
@@ -65,7 +67,9 @@ describe('UncontrolledAccordion', () => {
       'collapsing',
     );
 
-    act(() => vi.advanceTimersByTime(350));
+    act(() => {
+      vi.advanceTimersByTime(350);
+    });
     expect(accordion1.querySelector('.accordion-collapse')).not.toHaveClass(
       'show',
     );
@@ -102,7 +106,9 @@ describe('UncontrolledAccordion', () => {
       'collapsing',
     );
 
-    act(() => vi.advanceTimersByTime(350));
+    act(() => {
+      vi.advanceTimersByTime(350);
+    });
     expect(accordion1.querySelector('.accordion-collapse')).toHaveClass('show');
     expect(accordion2.querySelector('.accordion-collapse')).toHaveClass('show');
   });

@@ -9,18 +9,18 @@ import {
 
 export interface CardOwnProps {
   /** Toggles card padding using `.card-body` */
-  body?: boolean;
+  readonly body?: boolean;
   /** Add custom class */
-  className?: string;
+  readonly className?: string;
   /** Change background color of component */
-  color?: ThemeColor;
+  readonly color?: ThemeColor;
   /** Change underlying component's CSS base class name */
-  cssModule?: CSSModule;
-  innerRef?: Ref<any>;
+  readonly cssModule?: CSSModule;
+  readonly innerRef?: Ref<any>;
   /** Inverts the color */
-  inverse?: boolean;
+  readonly inverse?: boolean;
   /** Changes the card to have only outline */
-  outline?: boolean;
+  readonly outline?: boolean;
 }
 
 export type CardProps<T extends ElementType = 'div'> = CardOwnProps &

@@ -7,22 +7,22 @@ import {
 } from './utils';
 
 export interface PaginationLinkOwnProps {
-  'aria-label'?: string;
-  children?: ReactNode;
+  readonly 'aria-label'?: string;
+  readonly children?: ReactNode;
   /** Add custom class */
-  className?: string;
+  readonly className?: string;
   /** Change underlying component's CSS base class name */
-  cssModule?: CSSModule;
+  readonly cssModule?: CSSModule;
   /** Without it, the default `a` renders as a `button` */
-  href?: string;
+  readonly href?: string;
   /** Add to next button to add default aria label and icon */
-  next?: boolean;
+  readonly next?: boolean;
   /** Add to previous button to add default aria label and icon */
-  previous?: boolean;
+  readonly previous?: boolean;
   /** Add to first button to add default aria label and icon */
-  first?: boolean;
+  readonly first?: boolean;
   /** Add to last button to add default aria label and icon */
-  last?: boolean;
+  readonly last?: boolean;
 }
 
 /** Default `tag` is `a`, rendered as `button` when there is no `href`. */

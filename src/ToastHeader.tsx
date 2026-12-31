@@ -9,23 +9,23 @@ import { mapToCssModules, type CSSModule } from './utils';
 
 /** Props go to the wrapper (`wrapTag`, a `div` by default). */
 export interface ToastHeaderProps extends ComponentPropsWithRef<'div'> {
-  children?: ReactNode;
-  className?: string;
+  readonly children?: ReactNode;
+  readonly className?: string;
   /** Custom close button */
-  close?: ReactNode;
+  readonly close?: ReactNode;
   /** Aria label for the default close button */
-  closeAriaLabel?: string;
-  cssModule?: CSSModule;
+  readonly closeAriaLabel?: string;
+  readonly cssModule?: CSSModule;
   /** Bootstrap color for a square icon, or a custom icon node */
-  icon?: string | ReactNode;
+  readonly icon?: string | ReactNode;
   /** Set a custom element for the title */
-  tag?: ElementType;
+  readonly tag?: ElementType;
   /** Class name of the title element */
-  tagClassName?: string;
+  readonly tagClassName?: string;
   /** Function to be triggered when close button is clicked */
-  toggle?: MouseEventHandler<any>;
+  readonly toggle?: MouseEventHandler<any>;
   /** Set a custom element for the wrapper */
-  wrapTag?: ElementType;
+  readonly wrapTag?: ElementType;
 }
 
 function ToastHeader({

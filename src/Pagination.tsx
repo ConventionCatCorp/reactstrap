@@ -4,16 +4,16 @@ import { mapToCssModules, type CSSModule, type Size } from './utils';
 
 export interface PaginationOwnProps {
   /** Add custom class */
-  className?: string;
+  readonly className?: string;
   /** Add custom class for list */
-  listClassName?: string;
+  readonly listClassName?: string;
   /** Change underlying component's CSS base class name */
-  cssModule?: CSSModule;
+  readonly cssModule?: CSSModule;
   /** Make the Pagination bigger or smaller (`pagination-${size}`) */
-  size?: Size;
+  readonly size?: Size;
   /** Set a custom element for this component */
-  tag?: ElementType;
-  'aria-label'?: string;
+  readonly tag?: ElementType;
+  readonly 'aria-label'?: string;
 }
 
 /**
@@ -23,7 +23,7 @@ export interface PaginationOwnProps {
 export type PaginationProps<L extends ElementType = 'ul'> =
   PaginationOwnProps & {
     /** Set a custom element for list component */
-    listTag?: L;
+    readonly listTag?: L;
   } & Omit<ComponentPropsWithRef<L>, keyof PaginationOwnProps | 'listTag'>;
 
 function Pagination<L extends ElementType = 'ul'>({

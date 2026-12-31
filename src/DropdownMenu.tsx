@@ -30,27 +30,27 @@ import {
 } from './utils';
 
 export interface DropdownMenuOwnProps {
-  children?: ReactNode;
-  className?: string;
+  readonly children?: ReactNode;
+  readonly className?: string;
   /** Render as `.dropdown-menu-dark`. */
-  dark?: boolean;
+  readonly dark?: boolean;
   /** Align the menu to the end of the toggle. */
-  end?: boolean;
+  readonly end?: boolean;
   /** Flips the menu to the opposite side if there is not enough space to fit */
-  flip?: boolean;
+  readonly flip?: boolean;
   /**
    * Extra Floating UI middleware, run after the defaults (`flip`, `shift`); a same-named one replaces
    * that default in place, and a custom `offset` runs first.
    */
-  middleware?: FloatingMiddleware[];
-  cssModule?: CSSModule;
+  readonly middleware?: FloatingMiddleware[];
+  readonly cssModule?: CSSModule;
   /** Keep the menu mounted (and positioned) while closed. */
-  persist?: boolean;
-  strategy?: Strategy;
+  readonly persist?: boolean;
+  readonly strategy?: Strategy;
   /** Portal the menu into this element. */
-  container?: Target;
+  readonly container?: Target;
   /** Reposition the menu on click inside it (e.g. when an item changes its size). */
-  updateOnSelect?: boolean;
+  readonly updateOnSelect?: boolean;
 }
 
 /** Extra props are typed by `tag` (default `div`). */
@@ -67,14 +67,14 @@ const directionPositionMap: Record<DropdownDirection, string> = {
 };
 
 type FloatingMenuProps = HTMLAttributes<HTMLElement> & {
-  tag: ElementType;
-  reference: Element | null;
-  placement: Placement;
-  flip: boolean;
-  middleware: FloatingMiddleware[];
-  strategy?: Strategy;
-  updateOnSelect?: boolean;
-  onMenuRef?: (el: HTMLElement | null) => void;
+  readonly tag: ElementType;
+  readonly reference: Element | null;
+  readonly placement: Placement;
+  readonly flip: boolean;
+  readonly middleware: FloatingMiddleware[];
+  readonly strategy?: Strategy;
+  readonly updateOnSelect?: boolean;
+  readonly onMenuRef?: (el: HTMLElement | null) => void;
 };
 
 function FloatingMenu({

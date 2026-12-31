@@ -20,24 +20,24 @@ import Button from './Button';
 
 export interface DropdownToggleOwnProps {
   /** Render as `.dropdown-toggle` (with caret). */
-  caret?: boolean;
+  readonly caret?: boolean;
   /** Button color, when rendered as the default `Button`. @default 'secondary' */
-  color?: ThemeColor | 'link';
-  className?: string;
-  cssModule?: CSSModule;
-  disabled?: boolean;
+  readonly color?: ThemeColor | 'link';
+  readonly className?: string;
+  readonly cssModule?: CSSModule;
+  readonly disabled?: boolean;
   /** Forwarded to `Button`. */
-  outline?: boolean;
+  readonly outline?: boolean;
   /** Forwarded to `Button`. */
-  size?: Size;
+  readonly size?: Size;
   /** @default true */
-  'aria-haspopup'?: boolean;
+  readonly 'aria-haspopup'?: boolean;
   /** Render as `.dropdown-toggle-split`. */
-  split?: boolean;
+  readonly split?: boolean;
   /** Render as `a.nav-link`. */
-  nav?: boolean;
-  innerRef?: Ref<HTMLElement>;
-  onClick?: MouseEventHandler<any>;
+  readonly nav?: boolean;
+  readonly innerRef?: Ref<HTMLElement>;
+  readonly onClick?: MouseEventHandler<any>;
 }
 
 /** Default rendered component: `Button` (as a `button`), or `a` when `nav`. */
@@ -48,7 +48,7 @@ export type DropdownToggleProps<T extends ElementType = DefaultTag> =
   DropdownToggleOwnProps & PolymorphicClassExtras<DropdownToggleOwnProps, T>;
 
 type DropdownToggleImplProps = DropdownToggleOwnProps & {
-  tag?: ElementType;
+  readonly tag?: ElementType;
 } & HTMLAttributes<HTMLElement>;
 
 function setRef<V>(ref: Ref<V> | undefined, value: V) {

@@ -13,21 +13,21 @@ import {
 } from './utils';
 
 export interface DropdownItemOwnProps {
-  active?: boolean;
-  className?: string;
-  disabled?: boolean;
+  readonly active?: boolean;
+  readonly className?: string;
+  readonly disabled?: boolean;
   /** Render as `.dropdown-divider`. */
-  divider?: boolean;
+  readonly divider?: boolean;
   /** Render as `h6.dropdown-header`. */
-  header?: boolean;
-  cssModule?: CSSModule;
+  readonly header?: boolean;
+  readonly cssModule?: CSSModule;
   /** Renders an `a` when the tag is the default. */
-  href?: string;
-  onClick?: MouseEventHandler<any>;
+  readonly href?: string;
+  readonly onClick?: MouseEventHandler<any>;
   /** Close the dropdown on click. @default true */
-  toggle?: boolean;
+  readonly toggle?: boolean;
   /** Render as `span.dropdown-item-text`. */
-  text?: boolean;
+  readonly text?: boolean;
 }
 
 /** Extra props are typed by `tag` (default `button`; `h6`/`div`/`a`/`span` per `header`/`divider`/`href`/`text`). */

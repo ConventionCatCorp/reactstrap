@@ -43,20 +43,20 @@ export type InputType =
   | 'color';
 
 export interface InputOwnProps {
-  className?: string;
-  children?: ReactNode;
+  readonly className?: string;
+  readonly children?: ReactNode;
   /** Bootstrap sizing (`form-control-*` / `form-select-*`) */
-  bsSize?: 'lg' | 'sm';
+  readonly bsSize?: 'lg' | 'sm';
   /** Adds `.is-valid` */
-  valid?: boolean;
+  readonly valid?: boolean;
   /** Adds `.is-invalid` and `aria-invalid` */
-  invalid?: boolean;
-  innerRef?: Ref<any>;
+  readonly invalid?: boolean;
+  readonly innerRef?: Ref<any>;
   /** Render as read-only plain text (`.form-control-plaintext`) */
-  plaintext?: boolean;
+  readonly plaintext?: boolean;
   /** Checkbox/radio inside an input group: omit `.form-check-input` */
-  addon?: boolean;
-  cssModule?: CSSModule;
+  readonly addon?: boolean;
+  readonly cssModule?: CSSModule;
 }
 
 /** Element rendered for a given `type` when no `tag` is set. */
@@ -85,7 +85,7 @@ type IsUnion<T, U = T> = T extends unknown
 
 type InputTypeProps<K extends InputType> = InputOwnProps & {
   /** Input type; `select`/`textarea` render those elements, `switch` renders a checkbox */
-  type?: K;
+  readonly type?: K;
 };
 
 /**

@@ -3,7 +3,7 @@ import Popover, { type PopoverProps } from './Popover';
 
 export interface UncontrolledPopoverProps extends PopoverProps {
   /** Initial open state. */
-  defaultOpen?: boolean;
+  readonly defaultOpen?: boolean;
 }
 
 function UncontrolledPopover({

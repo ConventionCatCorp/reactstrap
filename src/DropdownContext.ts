@@ -1,7 +1,12 @@
 import { createContext, type SyntheticEvent } from 'react';
 
 export type DropdownDirection =
-  'up' | 'down' | 'start' | 'end' | 'left' | 'right';
+  | 'up'
+  | 'down'
+  | 'start'
+  | 'end'
+  | 'left'
+  | 'right';
 
 export interface DropdownContextValue {
   toggle: (e?: SyntheticEvent | Event) => void;

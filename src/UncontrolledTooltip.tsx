@@ -3,7 +3,7 @@ import Tooltip, { type TooltipProps } from './Tooltip';
 
 export interface UncontrolledTooltipProps extends TooltipProps {
   /** Initial open state. */
-  defaultOpen?: boolean;
+  readonly defaultOpen?: boolean;
 }
 
 function UncontrolledTooltip({

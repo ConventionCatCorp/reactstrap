@@ -8,11 +8,11 @@ import {
 
 export interface NavItemOwnProps {
   /** Add active class to element */
-  active?: boolean;
+  readonly active?: boolean;
   /** Add custom class */
-  className?: string;
+  readonly className?: string;
   /** Change underlying component's CSS base class name */
-  cssModule?: CSSModule;
+  readonly cssModule?: CSSModule;
 }
 
 export type NavItemProps<T extends ElementType = 'li'> = NavItemOwnProps &

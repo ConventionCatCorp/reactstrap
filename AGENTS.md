@@ -9,9 +9,9 @@ Positioning via Floating UI (`@floating-ui/react-dom`, `useFloating` called dire
 
 ## Stack
 
-- Node 26 (`.nvmrc`), npm (no yarn). TypeScript 7 (`tsc` is the native compiler, no JS API).
-- Library build: Vite 8 lib mode (oxc, no Babel), ESM only, `preserveModules` → `dist/`; `.d.ts` from `tsc -p tsconfig.build.json`.
-- Tests: Vitest + jsdom + Testing Library (user-event 14, async). Lint: oxlint. Format: Prettier. Docs: Storybook 10 (Vite).
+- Node 26 (`.nvmrc`), npm (no yarn). TypeScript 7 via `tsrs` (Oxc's Rust port; no `tsc`).
+- Library build: Vite 8 lib mode (oxc, no Babel), ESM only, `preserveModules` → `dist/`; `.d.ts` from `tsrs -p tsconfig.build.json`.
+- Tests: Vitest + jsdom + Testing Library (user-event 14, async). Lint: oxlint, type-aware through `tsrs`. Format: oxfmt. Docs: Storybook 10 (Vite).
 
 ## Commands
 
@@ -20,9 +20,9 @@ npm ci
 npm test              # vitest watch
 npm run test:ci       # vitest run
 npm run cover         # with coverage (lcov → coveralls in CI)
-npm run typecheck     # tsc, whole repo incl. tests + stories
+npm run typecheck     # tsrs, whole repo incl. tests + stories
 npm run lint          # oxlint --deny-warnings
-npm run format        # prettier --write .
+npm run format        # oxfmt
 npm run build         # dist/
 npm start             # storybook on :8080
 npm run build:docs    # storybook static build → build/
@@ -50,9 +50,11 @@ CI (`.github/workflows/ci.yml`) runs lint, format:check, typecheck, cover, build
   Class components may keep `static defaultProps`; `FloatingContent.defaultProps` is public API (apps patch `offset`).
 - `data-popper-placement` / `data-bs-popper` attributes are Bootstrap 5 CSS hooks, not Popper: keep them.
 - No index signatures on props. Components with `tag`: `XOwnProps` + `XProps<T = default tag> = XOwnProps &
-PolymorphicExtras<XOwnProps, T>` (spell `XOwnProps` out, or Storybook docgen loses the props table);
+  PolymorphicExtras<XOwnProps, T>` (spell `XOwnProps` out, or Storybook docgen loses the props table);
   classes use `PolymorphicClassExtras` and `declare props: XProps<T>`. Add ok/`@ts-expect-error` cases to
   `src/__tests__/polymorphic.*.tsx`.
+- Props members are `readonly`, enforced by our own oxlint rule (`tooling/oxlint/readonly-props.js`). Name props types
+  `XProps` so it finds them. Exception: `FloatingContentDefaultProps`, which apps mutate.
 - `innerRef` is public API; function components render `ref={innerRef ?? ref}` so React 19 `ref` works too.
 - Transitions: use `Transition` with a `nodeRef` (never `findDOMNode`). Callbacks receive `(node, isAppearing)`.
 - Use `import type` for types (`verbatimModuleSyntax`). Named React imports, no `import React` unless needed.
@@ -64,8 +66,8 @@ PolymorphicExtras<XOwnProps, T>` (spell `XOwnProps` out, or Storybook docgen los
 
 ## Gotchas
 
-- `tsc` has no JS API in TS 7: tools needing the TS compiler API (e.g. vite-plugin-dts, react-docgen-typescript) won't work.
-  Declarations come from `tsc`; Storybook uses `react-docgen`.
+- No classic TypeScript JS API (TS 7 dropped it): tools needing the TS compiler API (e.g. vite-plugin-dts, react-docgen-typescript) won't work.
+  Declarations come from `tsrs`; Storybook uses `react-docgen`.
 - Specs must leave stderr clean (no act/React warnings). Vitest's agent reporter hides console output of passing tests:
   check with `npm run cover -- --reporter=default`. Assert intentional `warnOnce` output with a `console.error` spy.
 - Fake timers + user-event: `userEvent.setup({ advanceTimers: vi.advanceTimersByTime })` and wrap timer advances in `act`.

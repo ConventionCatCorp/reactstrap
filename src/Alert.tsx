@@ -10,30 +10,32 @@ import Fade, { type FadeProps } from './Fade';
 
 export interface AlertOwnProps {
   /** Pass children so this component can wrap the child elements */
-  children?: ReactNode;
+  readonly children?: ReactNode;
   /** Add custom class */
-  className?: string;
+  readonly className?: string;
   /** Add custom class for close button */
-  closeClassName?: string;
+  readonly closeClassName?: string;
   /** Aria label for close button */
-  closeAriaLabel?: string;
+  readonly closeAriaLabel?: string;
   /** Change color of alert */
-  color?: ThemeColor;
+  readonly color?: ThemeColor;
   /** Change existing className with a new className */
-  cssModule?: CSSModule;
+  readonly cssModule?: CSSModule;
   /** Toggle fade animation */
-  fade?: boolean;
-  innerRef?: Ref<HTMLElement>;
+  readonly fade?: boolean;
+  readonly innerRef?: Ref<HTMLElement>;
   /** Control visibility state of Alert */
-  isOpen?: boolean;
+  readonly isOpen?: boolean;
   /** Function to toggle visibility */
-  toggle?: MouseEventHandler<any>;
+  readonly toggle?: MouseEventHandler<any>;
   /** Props to be passed to `Fade` to modify transition */
-  transition?: Partial<FadeProps>;
+  readonly transition?: Partial<FadeProps>;
 }
 
 export type AlertProps<T extends ElementType = 'div'> = AlertOwnProps &
   PolymorphicExtras<AlertOwnProps, T>;
+
+const defaultTransition: Partial<FadeProps> = { unmountOnExit: true };
 
 function Alert<T extends ElementType = 'div'>({
   className,
@@ -45,7 +47,7 @@ function Alert<T extends ElementType = 'div'>({
   isOpen = true,
   toggle,
   children,
-  transition = { unmountOnExit: true },
+  transition = defaultTransition,
   fade = true,
   innerRef,
   ref,
@@ -78,7 +80,7 @@ function Alert<T extends ElementType = 'div'>({
       className={classes}
       in={isOpen}
       role="alert"
-      innerRef={innerRef ?? (ref as Ref<HTMLElement> | undefined)}
+      innerRef={innerRef ?? ref}
     >
       {toggle ? (
         <button

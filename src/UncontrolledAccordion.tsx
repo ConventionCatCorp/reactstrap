@@ -7,9 +7,9 @@ import type { PolymorphicExtras } from './utils';
 
 export interface UncontrolledAccordionOwnProps extends AccordionBaseOwnProps {
   /** Item id(s) open on mount */
-  defaultOpen?: string | string[];
+  readonly defaultOpen?: string | string[];
   /** Allow multiple items to be open at once */
-  stayOpen?: boolean;
+  readonly stayOpen?: boolean;
 }
 
 export type UncontrolledAccordionProps<T extends ElementType = 'div'> =

@@ -8,13 +8,13 @@ import {
 
 export interface CardImgOwnProps {
   /** Add `bottom` prop if image is at bottom of card */
-  bottom?: boolean;
+  readonly bottom?: boolean;
   /** Add custom class */
-  className?: string;
+  readonly className?: string;
   /** Change existing className with a new className */
-  cssModule?: CSSModule;
+  readonly cssModule?: CSSModule;
   /** Add `top` prop if image is at top of card */
-  top?: boolean;
+  readonly top?: boolean;
 }
 
 export type CardImgProps<T extends ElementType = 'img'> = CardImgOwnProps &

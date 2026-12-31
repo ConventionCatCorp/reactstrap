@@ -9,16 +9,16 @@ import {
 } from './utils';
 
 export interface LabelOwnProps extends ColumnSizeProps {
-  className?: string;
+  readonly className?: string;
   /** Visually hide the label (`.visually-hidden`), keeping it for screen readers */
-  hidden?: boolean;
+  readonly hidden?: boolean;
   /** Label for a checkbox/radio (`.form-check-label`) */
-  check?: boolean;
+  readonly check?: boolean;
   /** Horizontal form label size (`col-form-label-${size}`) */
-  size?: Size;
+  readonly size?: Size;
   /** Alias of `htmlFor` */
-  for?: string;
-  cssModule?: CSSModule;
+  readonly for?: string;
+  readonly cssModule?: CSSModule;
 }
 
 export type LabelProps<T extends ElementType = 'label'> = LabelOwnProps &

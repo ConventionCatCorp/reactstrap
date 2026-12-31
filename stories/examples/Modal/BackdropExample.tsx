@@ -11,7 +11,7 @@ import {
   FormGroup,
 } from '@conventioncatcorp/reactstrap';
 
-function Example({ className }: { className?: string }) {
+function Example({ className }: { readonly className?: string }) {
   const [modal, setModal] = useState(false);
   const [backdrop, setBackdrop] = useState<boolean | 'static'>(true);
   const [keyboard, setKeyboard] = useState(true);

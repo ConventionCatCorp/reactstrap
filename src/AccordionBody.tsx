@@ -10,9 +10,9 @@ export interface AccordionBodyProps extends Omit<
   'isOpen' | 'tag'
 > {
   /** Unique key used to control item's collapse/expand */
-  accordionId: string;
+  readonly accordionId: string;
   /** Set a custom element for the body (inside the `Collapse`) */
-  tag?: ElementType;
+  readonly tag?: ElementType;
 }
 
 function AccordionBody({

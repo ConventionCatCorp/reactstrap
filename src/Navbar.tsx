@@ -9,25 +9,25 @@ import {
 } from './utils';
 
 export interface NavbarOwnProps {
-  children?: ReactNode;
+  readonly children?: ReactNode;
   /** Add custom class */
-  className?: string;
+  readonly className?: string;
   /** Theme the navbar by adding a background color */
-  color?: ThemeColor;
+  readonly color?: ThemeColor;
   /** Use any of the responsive containers to change how wide the content in your navbar is presented. */
-  container?: boolean | 'fluid' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl';
+  readonly container?: boolean | 'fluid' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl';
   /** Change underlying component's CSS base class name */
-  cssModule?: CSSModule;
+  readonly cssModule?: CSSModule;
   /** This prop is passed if the background is dark, to make the text lighter */
-  dark?: boolean;
+  readonly dark?: boolean;
   /** Breakpoint from which the navbar expands (`true` = always) */
-  expand?: boolean | Breakpoint;
+  readonly expand?: boolean | Breakpoint;
   /** Make the navbar fixed (`fixed-${fixed}`), e.g. `top`, `bottom` */
-  fixed?: 'top' | 'bottom';
+  readonly fixed?: 'top' | 'bottom';
   /** Add `.navbar-light` class */
-  light?: boolean;
+  readonly light?: boolean;
   /** Use `position: sticky` (`sticky-${sticky}`), e.g. `top` */
-  sticky?: 'top' | 'bottom';
+  readonly sticky?: 'top' | 'bottom';
 }
 
 export type NavbarProps<T extends ElementType = 'nav'> = NavbarOwnProps &

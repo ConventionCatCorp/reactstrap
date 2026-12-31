@@ -35,7 +35,7 @@ describe('DropdownToggle', () => {
     expect(screen.getByText(/toggle dropdown/i)).toHaveClass('visually-hidden');
   });
 
-  it('should add default visually-hidden content', async () => {
+  it('should use aria-label as visually-hidden content', async () => {
     customDropdownRender(
       <DropdownToggle aria-label="Dropup Toggle" />,
       contextProps,

@@ -44,22 +44,30 @@ describe('UncontrolledCarousel', () => {
   it('should autoplay by default', () => {
     render(<UncontrolledCarousel items={items} />);
     expect(screen.getByAltText('a').parentElement).toHaveClass('active');
-    act(() => vi.advanceTimersByTime(5000));
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
     expect(screen.getByAltText('b').parentElement).toHaveClass(
       'carousel-item carousel-item-start carousel-item-next',
     );
-    act(() => vi.advanceTimersByTime(600));
+    act(() => {
+      vi.advanceTimersByTime(600);
+    });
     expect(screen.getByAltText('b').parentElement).toHaveClass('active');
   });
 
   it('should not play automatically when autoPlay is false', () => {
     render(<UncontrolledCarousel items={items} autoPlay={false} />);
     expect(screen.getByAltText('a').parentElement).toHaveClass('active');
-    act(() => vi.advanceTimersByTime(5000));
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
     expect(screen.getByAltText('b').parentElement).not.toHaveClass(
       'carousel-item carousel-item-start carousel-item-next',
     );
-    act(() => vi.advanceTimersByTime(600));
+    act(() => {
+      vi.advanceTimersByTime(600);
+    });
     expect(screen.getByAltText('b').parentElement).not.toHaveClass('active');
   });
 
@@ -67,7 +75,9 @@ describe('UncontrolledCarousel', () => {
     const user = setupUser();
     render(<UncontrolledCarousel items={items} autoPlay={false} />);
     await user.click(screen.getByText(/next/i));
-    act(() => vi.advanceTimersByTime(600));
+    act(() => {
+      vi.advanceTimersByTime(600);
+    });
     expect(screen.getByAltText('b').parentElement).toHaveClass(
       'carousel-item active',
     );
@@ -90,15 +100,21 @@ describe('UncontrolledCarousel', () => {
     const user = setupUser();
     render(<UncontrolledCarousel items={items} autoPlay={false} />);
     await user.click(screen.getByText(/next/i));
-    act(() => vi.advanceTimersByTime(600));
+    act(() => {
+      vi.advanceTimersByTime(600);
+    });
     expect(screen.getByAltText('b').parentElement).toHaveClass('active');
 
     await user.click(screen.getByText(/next/i));
-    act(() => vi.advanceTimersByTime(600));
+    act(() => {
+      vi.advanceTimersByTime(600);
+    });
     expect(screen.getByAltText('c').parentElement).toHaveClass('active');
 
     await user.click(screen.getByText(/next/i));
-    act(() => vi.advanceTimersByTime(600));
+    act(() => {
+      vi.advanceTimersByTime(600);
+    });
     expect(screen.getByAltText('a').parentElement).toHaveClass('active');
   });
 
@@ -106,13 +122,17 @@ describe('UncontrolledCarousel', () => {
     const user = setupUser();
     render(<UncontrolledCarousel items={items} autoPlay={false} />);
     await user.click(screen.getByText(/next/i));
-    act(() => vi.advanceTimersByTime(600));
+    act(() => {
+      vi.advanceTimersByTime(600);
+    });
     expect(screen.getByAltText('b').parentElement).toHaveClass(
       'carousel-item active',
     );
 
     await user.click(screen.getByText(/previous/i));
-    act(() => vi.advanceTimersByTime(600));
+    act(() => {
+      vi.advanceTimersByTime(600);
+    });
     expect(screen.getByAltText('a').parentElement).toHaveClass(
       'carousel-item active',
     );
@@ -135,7 +155,9 @@ describe('UncontrolledCarousel', () => {
     const user = setupUser();
     render(<UncontrolledCarousel items={items} autoPlay={false} />);
     await user.click(screen.getByText(/previous/i));
-    act(() => vi.advanceTimersByTime(600));
+    act(() => {
+      vi.advanceTimersByTime(600);
+    });
     expect(screen.getByAltText('c').parentElement).toHaveClass('active');
   });
 });

@@ -12,12 +12,12 @@ import {
 } from './utils';
 
 export interface FadeOwnProps extends TransitionProps {
-  children?: ReactNode;
-  baseClass?: string;
-  baseClassActive?: string;
-  className?: string;
-  cssModule?: CSSModule;
-  innerRef?: Ref<HTMLElement>;
+  readonly children?: ReactNode;
+  readonly baseClass?: string;
+  readonly baseClassActive?: string;
+  readonly className?: string;
+  readonly cssModule?: CSSModule;
+  readonly innerRef?: Ref<HTMLElement>;
 }
 
 export type FadeProps<T extends ElementType = 'div'> = FadeOwnProps &
@@ -40,9 +40,7 @@ function Fade<T extends ElementType = 'div'>({
   ...otherProps
 }: FadeProps<T>) {
   const Tag: ElementType = tag ?? 'div';
-  const [nodeRef, ref] = useNodeRef(
-    innerRef ?? (refProp as Ref<HTMLElement> | undefined),
-  );
+  const [nodeRef, ref] = useNodeRef(innerRef ?? refProp);
 
   const transitionProps = {
     ...pick(otherProps as TransitionProps, TransitionPropTypeKeys),

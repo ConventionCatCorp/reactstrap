@@ -6,8 +6,8 @@ import {
 } from '@conventioncatcorp/reactstrap';
 
 interface TooltipItemProps {
-  id: string;
-  item: { placement: TooltipProps['placement']; text: string };
+  readonly id: string;
+  readonly item: { placement: TooltipProps['placement']; text: string };
 }
 
 function TooltipItem({ item, id }: TooltipItemProps) {

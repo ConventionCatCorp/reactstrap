@@ -14,40 +14,47 @@ import {
  */
 
 export type TransitionStatus =
-  'unmounted' | 'exited' | 'entering' | 'entered' | 'exiting';
+  | 'unmounted'
+  | 'exited'
+  | 'entering'
+  | 'entered'
+  | 'exiting';
 
 export type EnterHandler = (node: HTMLElement, isAppearing: boolean) => void;
 export type ExitHandler = (node: HTMLElement) => void;
 
 export type TransitionTimeout =
-  number | { appear?: number; enter?: number; exit?: number };
+  | number
+  | { appear?: number; enter?: number; exit?: number };
 
 export interface TransitionProps {
   /** Show the component; triggers enter or exit. */
-  in?: boolean;
+  readonly in?: boolean;
   /** Mount the child lazily, on first `in`. */
-  mountOnEnter?: boolean;
+  readonly mountOnEnter?: boolean;
   /** Unmount the child once it has exited. */
-  unmountOnExit?: boolean;
+  readonly unmountOnExit?: boolean;
   /** Run the enter transition on mount when `in` is already true. */
-  appear?: boolean;
+  readonly appear?: boolean;
   /** Enable enter transitions. */
-  enter?: boolean;
+  readonly enter?: boolean;
   /** Enable exit transitions. */
-  exit?: boolean;
+  readonly exit?: boolean;
   /** Transition duration in ms. */
-  timeout?: TransitionTimeout;
-  onEnter?: EnterHandler;
-  onEntering?: EnterHandler;
-  onEntered?: EnterHandler;
-  onExit?: ExitHandler;
-  onExiting?: ExitHandler;
-  onExited?: ExitHandler;
+  readonly timeout?: TransitionTimeout;
+  readonly onEnter?: EnterHandler;
+  readonly onEntering?: EnterHandler;
+  readonly onEntered?: EnterHandler;
+  readonly onExit?: ExitHandler;
+  readonly onExiting?: ExitHandler;
+  readonly onExited?: ExitHandler;
 }
 
 export interface TransitionComponentProps extends TransitionProps {
-  nodeRef: RefObject<HTMLElement | null>;
-  children: (status: Exclude<TransitionStatus, 'unmounted'>) => ReactNode;
+  readonly nodeRef: RefObject<HTMLElement | null>;
+  readonly children: (
+    status: Exclude<TransitionStatus, 'unmounted'>,
+  ) => ReactNode;
 }
 
 export function Transition({
@@ -77,8 +84,10 @@ export function Transition({
   if (inProp && status === 'unmounted') setState({ status: 'exited' });
 
   const statusRef = useRef(status);
+  // oxlint-disable-next-line react/refs -- latest-value ref: read only from effects and timers
   statusRef.current = status;
   const latest = useRef({ handlers, enter, exit, timeout, unmountOnExit });
+  // oxlint-disable-next-line react/refs -- latest-value ref: read only from effects and timers
   latest.current = { handlers, enter, exit, timeout, unmountOnExit };
 
   const gen = useRef(0);

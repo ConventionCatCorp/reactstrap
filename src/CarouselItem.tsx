@@ -22,17 +22,17 @@ export interface CarouselItemProps
     TransitionProps,
     Omit<HTMLAttributes<HTMLElement>, keyof TransitionProps> {
   /** Set a custom element for this component (other HTML attributes are not forwarded) */
-  tag?: Tag;
+  readonly tag?: Tag;
   /** Whether this slide is the active one (set by `Carousel`) */
-  in?: boolean;
+  readonly in?: boolean;
   /** Change underlying component's CSS base class name */
-  cssModule?: CSSModule;
-  children?: ReactNode;
+  readonly cssModule?: CSSModule;
+  readonly children?: ReactNode;
   /** Enable/disable animation */
-  slide?: boolean;
+  readonly slide?: boolean;
   /** Add custom class */
-  className?: string;
-  ref?: Ref<HTMLElement>;
+  readonly className?: string;
+  readonly ref?: Ref<HTMLElement>;
 }
 
 function CarouselItem({

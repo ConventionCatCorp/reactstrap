@@ -4,16 +4,16 @@ import { mapToCssModules, type CSSModule } from './utils';
 
 export interface CarouselControlProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
   /** Set the direction of control button */
-  direction: 'prev' | 'next';
+  readonly direction: 'prev' | 'next';
   /** Function to be triggered on click */
-  onClickHandler: () => void;
+  readonly onClickHandler: () => void;
   /** Change underlying component's CSS base class name */
-  cssModule?: CSSModule;
+  readonly cssModule?: CSSModule;
   /** Screen reader text */
-  directionText?: string;
+  readonly directionText?: string;
   /** Add custom class */
-  className?: string;
-  ref?: Ref<HTMLAnchorElement>;
+  readonly className?: string;
+  readonly ref?: Ref<HTMLAnchorElement>;
 }
 
 function CarouselControl({

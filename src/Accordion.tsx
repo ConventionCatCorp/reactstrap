@@ -10,12 +10,12 @@ import { AccordionContext } from './AccordionContext';
 /** Own props shared by `Accordion` and `UncontrolledAccordion`. */
 export interface AccordionBaseOwnProps {
   /** Add custom class */
-  className?: string;
+  readonly className?: string;
   /** Change existing className with a new className */
-  cssModule?: CSSModule;
+  readonly cssModule?: CSSModule;
   /** Render accordions edge-to-edge with their parent container */
-  flush?: boolean;
-  innerRef?: Ref<any>;
+  readonly flush?: boolean;
+  readonly innerRef?: Ref<any>;
 }
 
 /** Props shared by `Accordion` and `UncontrolledAccordion`. */
@@ -24,9 +24,9 @@ export type AccordionBaseProps<T extends ElementType = 'div'> =
 
 export interface AccordionOwnProps extends AccordionBaseOwnProps {
   /** The current active key that corresponds to the currently expanded card */
-  open: string | string[];
+  readonly open: string | string[];
   /** Function that's triggered on clicking `AccordionHeader` */
-  toggle: (targetId: string) => void;
+  readonly toggle: (targetId: string) => void;
 }
 
 export type AccordionProps<T extends ElementType = 'div'> = AccordionOwnProps &

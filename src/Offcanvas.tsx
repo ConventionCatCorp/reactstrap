@@ -31,53 +31,53 @@ export type Direction = 'start' | 'end' | 'bottom' | 'top';
 
 export interface OffcanvasProps extends HTMLAttributes<HTMLDivElement> {
   /** Focus the offcanvas when it opens */
-  autoFocus?: boolean;
+  readonly autoFocus?: boolean;
   /** Add backdrop; `'static'` keeps the offcanvas open on backdrop click */
-  backdrop?: boolean | 'static';
+  readonly backdrop?: boolean | 'static';
   /** Add custom classname to backdrop */
-  backdropClassName?: string;
+  readonly backdropClassName?: string;
   /** Props passed to the backdrop `Fade` */
-  backdropTransition?: Partial<FadeProps>;
-  children?: ReactNode;
-  className?: string;
+  readonly backdropTransition?: Partial<FadeProps>;
+  readonly children?: ReactNode;
+  readonly className?: string;
   /** Element the offcanvas is appended to */
-  container?: Target;
-  cssModule?: CSSModule;
+  readonly container?: Target;
+  readonly cssModule?: CSSModule;
   /** Side the offcanvas slides in from */
-  direction?: Direction;
+  readonly direction?: Direction;
   /** Enable/Disable animation */
-  fade?: boolean;
+  readonly fade?: boolean;
   /** Ref to the `.offcanvas` element */
-  innerRef?: Ref<HTMLElement>;
+  readonly innerRef?: Ref<HTMLElement>;
   /** The status of the offcanvas, either open or close */
-  isOpen?: boolean;
+  readonly isOpen?: boolean;
   /** Allow offcanvas to be closed with escape key. */
-  keyboard?: boolean;
+  readonly keyboard?: boolean;
   /** Identifies the element (or elements) that labels the current element. */
-  labelledBy?: string;
+  readonly labelledBy?: string;
   /** Props passed to the offcanvas `Fade` */
-  offcanvasTransition?: Partial<FadeProps>;
+  readonly offcanvasTransition?: Partial<FadeProps>;
   /** Function to be triggered on close */
-  onClosed?: () => void;
+  readonly onClosed?: () => void;
   /** Function to be triggered on enter */
-  onEnter?: () => void;
+  readonly onEnter?: () => void;
   /** Function to be triggered on exit */
-  onExit?: () => void;
+  readonly onExit?: () => void;
   /** Function to be triggered on open */
-  onOpened?: () => void;
+  readonly onOpened?: () => void;
   /** Returns focus to the element that triggered opening of the offcanvas */
-  returnFocusAfterClose?: boolean;
+  readonly returnFocusAfterClose?: boolean;
   /** Accessibility role */
-  role?: AriaRole;
+  readonly role?: AriaRole;
   /** Allow body scrolling while open */
-  scrollable?: boolean;
+  readonly scrollable?: boolean;
   /** Function to toggle offcanvas visibility */
-  toggle?: KeyboardEventHandler<any> | MouseEventHandler<any>;
+  readonly toggle?: KeyboardEventHandler<any> | MouseEventHandler<any>;
   /** Keep focus inside the offcanvas */
-  trapFocus?: boolean;
+  readonly trapFocus?: boolean;
   /** Unmounts the offcanvas when it is closed */
-  unmountOnClose?: boolean;
-  zIndex?: number | string;
+  readonly unmountOnClose?: boolean;
+  readonly zIndex?: number | string;
 }
 
 interface OffcanvasState {
@@ -226,12 +226,12 @@ class Offcanvas extends Component<OffcanvasProps, OffcanvasState> {
     this.isMounted = false;
   }
 
-  private setBackdrop = (el: HTMLElement | null) => {
+  private readonly setBackdrop = (el: HTMLElement | null) => {
     this.backdrop = el;
   };
 
   /** Keeps our own handle on the dialog and forwards it to `innerRef`. */
-  private setDialog = (el: HTMLElement | null) => {
+  private readonly setDialog = (el: HTMLElement | null) => {
     this.dialog = el;
     const { innerRef } = this.props;
     if (typeof innerRef === 'function') innerRef(el);
@@ -239,7 +239,7 @@ class Offcanvas extends Component<OffcanvasProps, OffcanvasState> {
   };
 
   // not mouseUp because scrollbar fires it, shouldn't close when user scrolls
-  private handleBackdropClick = (e: MouseEvent<HTMLElement>) => {
+  private readonly handleBackdropClick = (e: MouseEvent<HTMLElement>) => {
     if (e.target !== this.mouseDownElement) return;
     e.stopPropagation();
 
@@ -254,7 +254,7 @@ class Offcanvas extends Component<OffcanvasProps, OffcanvasState> {
     (this.props.toggle as ((e: SyntheticEvent) => void) | undefined)?.(e);
   }
 
-  private handleTab = (e: KeyboardEvent<HTMLElement>) => {
+  private readonly handleTab = (e: KeyboardEvent<HTMLElement>) => {
     if (e.key !== 'Tab' && e.keyCode !== keyCodes.tab) return;
     if (this.offcanvasIndex < Offcanvas.openCount - 1) return; // last opened offcanvas
 
@@ -275,11 +275,11 @@ class Offcanvas extends Component<OffcanvasProps, OffcanvasState> {
     }
   };
 
-  private handleBackdropMouseDown = (e: MouseEvent<HTMLElement>) => {
+  private readonly handleBackdropMouseDown = (e: MouseEvent<HTMLElement>) => {
     this.mouseDownElement = e.target;
   };
 
-  private handleEscape = (e: KeyboardEvent<HTMLElement>) => {
+  private readonly handleEscape = (e: KeyboardEvent<HTMLElement>) => {
     const { isOpen, keyboard, toggle } = this.p;
     if (
       isOpen &&
@@ -294,13 +294,13 @@ class Offcanvas extends Component<OffcanvasProps, OffcanvasState> {
     }
   };
 
-  private onOpened = (node: HTMLElement, isAppearing: boolean) => {
+  private readonly onOpened = (node: HTMLElement, isAppearing: boolean) => {
     const { onOpened, offcanvasTransition } = this.p;
     onOpened?.();
     offcanvasTransition.onEntered?.(node, isAppearing);
   };
 
-  private onClosed = (node: HTMLElement) => {
+  private readonly onClosed = (node: HTMLElement) => {
     const { onClosed, offcanvasTransition, unmountOnClose } = this.p;
     // so all methods get called before it is unmounted
     onClosed?.();
@@ -326,7 +326,7 @@ class Offcanvas extends Component<OffcanvasProps, OffcanvasState> {
     );
   }
 
-  private trapFocus = (ev: FocusEvent) => {
+  private readonly trapFocus = (ev: FocusEvent) => {
     if (!this.props.trapFocus) {
       return;
     }

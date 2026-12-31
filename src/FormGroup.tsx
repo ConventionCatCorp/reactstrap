@@ -7,22 +7,22 @@ import {
 } from './utils';
 
 export interface FormGroupOwnProps {
-  className?: string;
+  readonly className?: string;
   /** Lay out as a grid row */
-  row?: boolean;
+  readonly row?: boolean;
   /** Wrap a checkbox/radio (`.form-check`) */
-  check?: boolean;
+  readonly check?: boolean;
   /** Wrap a switch (`.form-check.form-switch`) */
-  switch?: boolean;
+  readonly switch?: boolean;
   /** Inline check/switch */
-  inline?: boolean;
+  readonly inline?: boolean;
   /** Floating label wrapper (`.form-floating`) */
-  floating?: boolean;
+  readonly floating?: boolean;
   /** Omit the default `mb-3` margin */
-  noMargin?: boolean;
+  readonly noMargin?: boolean;
   /** Adds `.disabled` to check/switch groups; sets `disabled` on a `fieldset` tag */
-  disabled?: boolean;
-  cssModule?: CSSModule;
+  readonly disabled?: boolean;
+  readonly cssModule?: CSSModule;
 }
 
 export type FormGroupProps<T extends ElementType = 'div'> = FormGroupOwnProps &

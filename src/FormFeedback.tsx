@@ -7,12 +7,12 @@ import {
 } from './utils';
 
 export interface FormFeedbackOwnProps {
-  className?: string;
-  cssModule?: CSSModule;
+  readonly className?: string;
+  readonly cssModule?: CSSModule;
   /** Render as `valid-*` instead of `invalid-*` */
-  valid?: boolean;
+  readonly valid?: boolean;
   /** Render as a tooltip instead of block feedback */
-  tooltip?: boolean;
+  readonly tooltip?: boolean;
 }
 
 export type FormFeedbackProps<T extends ElementType = 'div'> =

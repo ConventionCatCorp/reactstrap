@@ -8,10 +8,10 @@ import {
 
 export interface CardBodyOwnProps {
   /** Add custom class */
-  className?: string;
+  readonly className?: string;
   /** Change underlying component's CSS base class name */
-  cssModule?: CSSModule;
-  innerRef?: Ref<any>;
+  readonly cssModule?: CSSModule;
+  readonly innerRef?: Ref<any>;
 }
 
 export type CardBodyProps<T extends ElementType = 'div'> = CardBodyOwnProps &

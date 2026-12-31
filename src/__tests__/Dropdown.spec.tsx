@@ -22,7 +22,9 @@ describe('Dropdown', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
-    act(() => vi.runOnlyPendingTimers());
+    act(() => {
+      vi.runOnlyPendingTimers();
+    });
     vi.useRealTimers();
   });
 
@@ -252,7 +254,7 @@ describe('Dropdown', () => {
       expect(toggle).toHaveBeenCalled();
     });
 
-    it('should call toggle on container click', async () => {
+    it('should call toggle on container click when the toggle has element children', async () => {
       const toggle = vi.fn();
 
       render(
@@ -395,7 +397,9 @@ describe('Dropdown', () => {
       await user.keyboard('{Enter}');
       expect(toggle).toHaveBeenCalled();
 
-      act(() => vi.runAllTimers());
+      act(() => {
+        vi.runAllTimers();
+      });
       expect(focus).toHaveBeenCalled();
     });
 
@@ -423,7 +427,9 @@ describe('Dropdown', () => {
       await user.keyboard('{ArrowDown}');
       expect(toggle).toHaveBeenCalled();
 
-      act(() => vi.runAllTimers());
+      act(() => {
+        vi.runAllTimers();
+      });
       expect(focus).toHaveBeenCalled();
     });
 
@@ -451,7 +457,9 @@ describe('Dropdown', () => {
       await user.keyboard('{ArrowUp}');
       expect(toggle).toHaveBeenCalled();
 
-      act(() => vi.runAllTimers());
+      act(() => {
+        vi.runAllTimers();
+      });
       expect(focus).toHaveBeenCalled();
       expect(screen.getByText('Test')).toHaveFocus();
     });
@@ -497,7 +505,9 @@ describe('Dropdown', () => {
         </Dropdown>,
       );
 
-      act(() => vi.runAllTimers());
+      act(() => {
+        vi.runAllTimers();
+      });
       expect(focus).toHaveBeenCalled();
       expect(screen.getByText('Test')).toHaveFocus();
 
@@ -1185,7 +1195,7 @@ describe('Dropdown', () => {
       expect(screen.getByRole('menuitem')).toBeInTheDocument();
     });
 
-    it('should set correct roles for children when menuRole is menu', async () => {
+    it('should set correct roles for children when menuRole is listbox', async () => {
       render(
         <Dropdown menuRole="listbox" isOpen>
           <DropdownToggle nav caret>

@@ -9,9 +9,9 @@ import {
 
 export interface ContainerOwnProps {
   /** `true` for `.container-fluid`, or a breakpoint (e.g. `md`) for `.container-md` */
-  fluid?: boolean | Breakpoint;
-  className?: string;
-  cssModule?: CSSModule;
+  readonly fluid?: boolean | Breakpoint;
+  readonly className?: string;
+  readonly cssModule?: CSSModule;
 }
 
 export type ContainerProps<T extends ElementType = 'div'> = ContainerOwnProps &

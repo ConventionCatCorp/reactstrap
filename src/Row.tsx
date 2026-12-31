@@ -11,17 +11,17 @@ const rowColWidths = ['xs', 'sm', 'md', 'lg', 'xl', 'xxl'];
 type RowCols = number | 'auto' | (string & {});
 
 export interface RowOwnProps {
-  className?: string;
-  cssModule?: CSSModule;
+  readonly className?: string;
+  readonly cssModule?: CSSModule;
   /** Columns per row (`.row-cols-*`) */
-  xs?: RowCols;
-  sm?: RowCols;
-  md?: RowCols;
-  lg?: RowCols;
-  xl?: RowCols;
-  xxl?: RowCols;
+  readonly xs?: RowCols;
+  readonly sm?: RowCols;
+  readonly md?: RowCols;
+  readonly lg?: RowCols;
+  readonly xl?: RowCols;
+  readonly xxl?: RowCols;
   /** Custom breakpoint names; the first one is treated as the base breakpoint */
-  widths?: string[];
+  readonly widths?: string[];
 }
 
 export type RowProps<T extends ElementType = 'div'> = RowOwnProps &

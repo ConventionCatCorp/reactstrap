@@ -8,11 +8,11 @@ import {
 
 export interface ListOwnProps {
   /** Add custom class */
-  className?: string;
+  readonly className?: string;
   /** Change underlying component's CSS base class name */
-  cssModule?: CSSModule;
+  readonly cssModule?: CSSModule;
   /** Type of list `unstyled` or `inline` */
-  type?: 'unstyled' | 'inline';
+  readonly type?: 'unstyled' | 'inline';
 }
 
 export type ListProps<T extends ElementType = 'ul'> = ListOwnProps &

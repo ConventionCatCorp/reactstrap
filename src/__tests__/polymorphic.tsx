@@ -3,9 +3,9 @@ import type { ReactNode } from 'react';
 import { Badge, Button } from '..';
 
 const Link = (props: {
-  to: string;
-  replace?: boolean;
-  children?: ReactNode;
+  readonly to: string;
+  readonly replace?: boolean;
+  readonly children?: ReactNode;
 }) => <a href={props.to}>{props.children}</a>;
 
 export const ok = (

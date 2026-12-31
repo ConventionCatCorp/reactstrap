@@ -7,7 +7,9 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  act(() => vi.runOnlyPendingTimers());
+  act(() => {
+    vi.runOnlyPendingTimers();
+  });
   vi.useRealTimers();
 });
 
@@ -121,7 +123,9 @@ describe('Accordion', () => {
       screen.getByTestId('item-1').querySelector('.accordion-collapse'),
     ).toHaveClass('collapsing');
 
-    act(() => vi.advanceTimersByTime(350));
+    act(() => {
+      vi.advanceTimersByTime(350);
+    });
     expect(
       screen.getByTestId('item-1').querySelector('.accordion-collapse'),
     ).not.toHaveClass('show');
@@ -137,7 +141,9 @@ describe('Accordion', () => {
       </Accordion>,
     );
 
-    act(() => vi.advanceTimersByTime(350));
+    act(() => {
+      vi.advanceTimersByTime(350);
+    });
     expect(screen.getByTestId('body-1')).toHaveClass('show');
     expect(screen.getByTestId('body-2')).toHaveClass('show');
   });

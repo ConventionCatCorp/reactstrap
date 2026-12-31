@@ -86,14 +86,18 @@ describe('Collapse', () => {
     expect(callbacks.onEnter).toHaveBeenCalled();
     expect(callbacks.onEntering).toHaveBeenCalled();
     expect(callbacks.onEntered).not.toHaveBeenCalled();
-    act(() => vi.advanceTimersByTime(350));
+    act(() => {
+      vi.advanceTimersByTime(350);
+    });
     expect(callbacks.onEntered).toHaveBeenCalled();
     expect(callbacks.onExit).not.toHaveBeenCalled();
     rerender(<Collapse isOpen={false} {...callbacks} />);
     expect(callbacks.onExit).toHaveBeenCalled();
     expect(callbacks.onExiting).toHaveBeenCalled();
     expect(callbacks.onExited).not.toHaveBeenCalled();
-    act(() => vi.advanceTimersByTime(350));
+    act(() => {
+      vi.advanceTimersByTime(350);
+    });
     expect(callbacks.onExiting).toHaveBeenCalled();
     expect(callbacks.onExited).toHaveBeenCalled();
   });
@@ -104,12 +108,16 @@ describe('Collapse', () => {
     );
     rerender(<Collapse isOpen data-testid="collapse" />);
     expect(screen.getByTestId('collapse')).toHaveClass('collapsing');
-    act(() => vi.advanceTimersByTime(350));
+    act(() => {
+      vi.advanceTimersByTime(350);
+    });
     expect(screen.getByTestId('collapse')).toHaveClass('collapse show');
 
     rerender(<Collapse isOpen={false} data-testid="collapse" />);
     expect(screen.getByTestId('collapse')).toHaveClass('collapsing');
-    act(() => vi.advanceTimersByTime(350));
+    act(() => {
+      vi.advanceTimersByTime(350);
+    });
     expect(screen.getByTestId('collapse')).toHaveClass('collapse');
   });
 
@@ -117,7 +125,9 @@ describe('Collapse', () => {
     const { rerender } = render(<Collapse isOpen data-testid="collapse" />);
     rerender(<Collapse isOpen={false} data-testid="collapse" />);
     expect(screen.getByTestId('collapse').style.height).toBe('0px');
-    act(() => vi.advanceTimersByTime(380));
+    act(() => {
+      vi.advanceTimersByTime(380);
+    });
     expect(screen.getByTestId('collapse').style.height).toBe('');
   });
 });

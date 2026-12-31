@@ -11,28 +11,28 @@ import CloseButton from './CloseButton';
 
 export interface ButtonOwnProps {
   /** Manually set the visual state of the button to active */
-  active?: boolean;
+  readonly active?: boolean;
   /** Make the button full width (`.d-block.w-100`) */
-  block?: boolean;
+  readonly block?: boolean;
   /** Add custom class */
-  className?: string;
+  readonly className?: string;
   /** Change existing className with a new className */
-  cssModule?: CSSModule;
+  readonly cssModule?: CSSModule;
   /** Use the button as a close button */
-  close?: boolean;
+  readonly close?: boolean;
   /** Change color of Button to one of the available colors */
-  color?: ThemeColor | 'link';
+  readonly color?: ThemeColor | 'link';
   /** Disables the button */
-  disabled?: boolean;
+  readonly disabled?: boolean;
   /** Renders an `<a>` when `tag` is left as `button` */
-  href?: string;
-  innerRef?: Ref<any>;
+  readonly href?: string;
+  readonly innerRef?: Ref<any>;
   /** Function to be triggered on click */
-  onClick?: (e: MouseEvent<any>) => any;
+  readonly onClick?: (e: MouseEvent<any>) => any;
   /** Adds outline to the button */
-  outline?: boolean;
+  readonly outline?: boolean;
   /** Make the button bigger or smaller */
-  size?: Size;
+  readonly size?: Size;
 }
 
 export type ButtonProps<T extends ElementType = 'button'> = ButtonOwnProps &
@@ -66,7 +66,7 @@ function Button<T extends ElementType = 'button'>({
       e.preventDefault();
       return;
     }
-    return onClick?.(e);
+    onClick?.(e);
   };
 
   const classes = mapToCssModules(
